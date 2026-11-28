@@ -95,7 +95,7 @@ export function parseTranscript(markdown: string): ParseResult {
 		for (let i = 0; i < segments.length; i++) {
 			const seg = segments[i]
 
-			// Code spans stay as single words (even with spaces like `Effect<A, E>`)
+			// Code spans stay as single words (even with spaces like `Result<A, E>`)
 			// Other segments split by whitespace
 			const segWords = seg.style?.code
 				? [seg.text.trim()].filter((w) => w.length > 0)

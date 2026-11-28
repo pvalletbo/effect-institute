@@ -60,7 +60,7 @@ Use inline slots within `concat()` to animate parts of a line without losing lin
 ```typescript
 line("random", concat(
   slot("indent", { normal: text("  "), indented: text("    ") }),
-  text("const n = yield* Random.nextIntBetween(1, 7)"),
+  text("const n = await dice.roll(1, 7)"),
 ))
 ```
 
@@ -68,7 +68,7 @@ line("random", concat(
 Animate just the changing part, not the whole type:
 ```typescript
 line("sig", concat(
-  text("const slowDie: Effect<number"),
+  text("const slowDie: Result<number"),
   slot.optional("errorType", text(", VeryBadRoll")),
   text("> ="),
 ))
@@ -79,7 +79,7 @@ line("sig", concat(
 line("comment", concat(
   text("// "),
   slot("commentText", {
-    intro: text("Effect version"),
+    intro: text("New version"),
     error: text("> VeryBadRoll is not assignable to never"),
     fixed: text("It compiles!"),
   }),
@@ -118,17 +118,17 @@ Split inline code to multiple lines by toggling slots.
 ```typescript
 animation: stack(
   line("sig", concat(
-    text("const slowDie: Effect<number> ="),
+    text("const slowDie: Result<number> ="),
     slot("genInline", {
-      inline: text(" Effect.gen(function* () {"),
+      inline: text(" retry(async () => {"),
       hidden: empty,
     }),
   )),
-  slot.optional("genLine", line("gen", "  Effect.gen(function* () {")),
+  slot.optional("genLine", line("gen", "  retry(async () => {")),
   // Body lines with indent slots
   line("random", concat(
     slot("indent", { normal: text("  "), indented: text("    ") }),
-    text("const n = yield* Random.nextIntBetween(1, 7)"),
+    text("const n = await dice.roll(1, 7)"),
   )),
   // ...
 )
@@ -152,11 +152,11 @@ Most annotations are transient by default. Use `persist: true` where supported, 
 flow: [
   on("error")
     .slots({ commentText: "error" })
-    .squiggle("Effect<number>", { color: "red", persist: true })
+    .squiggle("Result<number>", { color: "red", persist: true })
     .focus("comment", "sig", { persist: true }),
 
   on("propagates")
-    .cursor("Effect.fail"),
+    .cursor("throw"),
 
   // Fix: squiggle gone, error type shown
   on("reckon")
@@ -175,14 +175,14 @@ Keep a line visible, change its content via slot:
 line("comment", concat(
   text("// "),
   slot("commentText", {
-    intro: text("Effect version"),
+    intro: text("New version"),
     error: text("> VeryBadRoll is not assignable to never"),
     fixed: text("It compiles!"),
   }),
 ))
 
 base: {
-  commentText: "intro",  // Starts with "// Effect version"
+  commentText: "intro",  // Starts with "// New version"
 }
 ```
 

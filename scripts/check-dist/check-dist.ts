@@ -14,7 +14,7 @@ export const FORBIDDEN = [
 	"__authoring", // dev server endpoints
 	"api.elevenlabs.io", // ElevenLabs client
 	"ELEVENLABS", // settings names
-	"effect-institute:recorder-device-id", // recording bar
+	"walkthroughs:recorder-device-id", // recording bar
 ] as const
 
 export interface Finding {

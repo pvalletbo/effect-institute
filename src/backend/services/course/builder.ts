@@ -439,6 +439,8 @@ export const makeBuilder = (ctx: CourseContext, loader: Loader, pruner: ReturnTy
 		const courseManifest = yield* decodeCourseManifest({ chapters: builtChapters }).pipe(
 			Effect.mapError((cause) => courseError(`Invalid course manifest: ${cause}`, cause)),
 		)
+		// With every chapter still a draft, no chapter directory has created the output directory yet.
+		yield* fs.makeDirectory(contentOutputDir, { recursive: true }).pipe(Effect.ignore)
 		yield* writeJsonAtomically(
 			fs,
 			path.join(contentOutputDir, "manifest.json"),

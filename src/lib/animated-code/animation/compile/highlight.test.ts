@@ -14,9 +14,7 @@ describe("codeHighlighter", () => {
 	it("highlights Kotlin keywords", async () => {
 		const highlight = await codeHighlighter("kotlin")
 		const tokens = highlight("suspend fun fetchOrder(id: OrderId): Order = repository.find(id)")
-		expect(tokens.map((t) => t.text).join("")).toBe(
-			"suspend fun fetchOrder(id: OrderId): Order = repository.find(id)",
-		)
+		expect(tokens.map((t) => t.text).join("")).toBe("suspend fun fetchOrder(id: OrderId): Order = repository.find(id)")
 		expect(colorOf(tokens, "fun")).toBe(KEYWORD)
 		expect(colorOf(tokens, "suspend")).toBe(KEYWORD)
 	})

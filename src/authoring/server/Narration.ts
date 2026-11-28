@@ -86,7 +86,7 @@ export class Narration extends Context.Service<
 			options?: SpeechOptions,
 		) => Effect.Effect<NarrationResult, NarrationError>
 	}
->()("@effect-institute/authoring/Narration") {
+>()("@app/authoring/Narration") {
 	static readonly layer = Layer.effect(
 		Narration,
 		Effect.gen(function* () {

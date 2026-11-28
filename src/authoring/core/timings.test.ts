@@ -96,7 +96,7 @@ describe("estimateTimings", () => {
 
 describe("makeTimingsFile", () => {
 	it("writes a file the course builder accepts as matched", () => {
-		const { words: parsed } = parseTranscript("Effects are **lazy** descriptions.\n\nRun them with `Effect.runSync`.")
+		const { words: parsed } = parseTranscript("Orders are **cached** locally.\n\nRefresh them with `Cache.refresh`.")
 		const file = makeTimingsFile(parsed, estimateTimings(parsed, 4), "estimated")
 		const parsedWordTimings = parsed.map((w, i) => ({ ...w, start: i, end: i + 1 }))
 		const merged = mergeTimings(JSON.stringify(file), parsedWordTimings)

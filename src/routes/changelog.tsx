@@ -11,9 +11,10 @@ import {
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router"
 import { Fragment, type ReactNode } from "react"
 import { NAV_BAR_HEIGHT } from "@/components/chapters/constants"
-import { FooterEffectLink } from "@/components/chapters/FooterEffectLink"
+import { FooterSiteName } from "@/components/chapters/FooterSiteName"
 import { FooterLinks } from "@/components/FooterLinks"
 import { useHotkeys } from "@/hooks/useHotkeys"
+import { site } from "@/lib/site"
 import changelogData from "../../content/changelog"
 
 export const Route = createFileRoute("/changelog")({
@@ -157,7 +158,7 @@ function ChangelogPage() {
 					</Link>
 					<h1 className="text-xs uppercase tracking-[0.3em] text-white/40">Changelog</h1>
 					<a
-						href="https://github.com/kitlangton/effect-institute"
+						href={site.repoUrl}
 						target="_blank"
 						rel="noopener noreferrer"
 						aria-label="GitHub repository"
@@ -234,7 +235,7 @@ function ChangelogPage() {
 					className="flex-none bg-black border-t border-[var(--border-subtle)] flex items-center justify-between mt-auto"
 					style={{ height: NAV_BAR_HEIGHT }}
 				>
-					<FooterEffectLink />
+					<FooterSiteName />
 					<div className="flex items-center h-full">
 						<FooterLinks />
 					</div>

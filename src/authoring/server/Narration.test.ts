@@ -15,7 +15,7 @@ import { chapter, line, on, section, stack } from ${contentImport}
 
 export default chapter("fixture", "Fixture", [
 	section("lesson", {
-		transcript: "Effects are lazy. Run them explicitly.",
+		transcript: "Orders are cached. Refresh them explicitly.",
 		code: { animation: stack(line("a", "const a = 1")), flow: [on("explicitly").focus("a")] },
 	}),
 ])

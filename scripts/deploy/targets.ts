@@ -15,19 +15,21 @@ export interface DeployTarget {
 	readonly routePatterns: readonly string[]
 }
 
-export const PRODUCTION_WORKER = "effect-institute"
-export const PRODUCTION_CONFIRMATION = "effect.institute"
+export const PRODUCTION_WORKER = "code-walkthroughs"
+export const PRODUCTION_CONFIRMATION = "code-walkthroughs"
 
 export const TARGETS: Record<TargetName, DeployTarget> = {
 	dev: {
 		cloudflareEnv: undefined,
-		workerName: "effect-institute-dev",
+		workerName: "code-walkthroughs-dev",
 		routePatterns: [],
 	},
 	production: {
 		cloudflareEnv: "production",
 		workerName: PRODUCTION_WORKER,
-		routePatterns: ["www.effect.institute/*", "effect.institute/*"],
+		// Add your domain's patterns here (and in wrangler.jsonc env.production.routes) to serve it there.
+		// With none, production is served on workers.dev only.
+		routePatterns: [],
 	},
 }
 
@@ -70,8 +72,9 @@ export const checkDeployConfig = (targetName: TargetName, config: DeployConfig):
 		problems.push(`routes are ${JSON.stringify(patterns)}, expected ${JSON.stringify(expected)}`)
 	}
 	if (routes.some(isCustomDomain)) problems.push("custom domains are not allowed in this config")
-	if (targetName !== "production" && patterns.some((p) => p.includes("effect.institute"))) {
-		problems.push("a non-production config claims an effect.institute route")
+	const productionPatterns = new Set(TARGETS.production.routePatterns)
+	if (targetName !== "production" && patterns.some((p) => productionPatterns.has(p))) {
+		problems.push("a non-production config claims a production route")
 	}
 
 	return problems

@@ -49,12 +49,12 @@ describe("publication compilation", () => {
 		const animated = section("animated", {
 			transcript: "A type.",
 			code: {
-				animation: line("sig", ["Effect<number", slot.optional("error", ", Error"), ">"]),
+				animation: line("sig", ["Result<number", slot.optional("error", ", Error"), ">"]),
 				flow: [],
 			},
 		})
 
-		expect(compileSection(animated).code).toBe("Effect<number>")
+		expect(compileSection(animated).code).toBe("Result<number>")
 	})
 })
 

@@ -133,7 +133,7 @@ export class Audio extends Context.Service<
 		/** The installed ffmpeg version line, or None when ffmpeg is not on PATH. */
 		readonly ffmpegVersion: Effect.Effect<Option.Option<string>>
 	}
->()("@effect-institute/authoring/Audio") {
+>()("@app/authoring/Audio") {
 	static readonly layer = Layer.effect(
 		Audio,
 		Effect.gen(function* () {

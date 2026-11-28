@@ -18,7 +18,7 @@ export const lastChapterAtom = Atom.make<string | null>(null).pipe(Atom.keepAliv
 export const lastSectionFamily = Atom.family((chapter: string) =>
 	Atom.kvs({
 		runtime: frontendKeyValueRuntime,
-		key: `effect-institute:lastSection:${chapter}`,
+		key: `walkthroughs:lastSection:${chapter}`,
 		schema: Schema.String,
 		defaultValue: () => "",
 	}),

@@ -7,15 +7,16 @@
  * ```typescript
  * import { section, chapter } from "./dsl"
  *
- * const succeed = section("succeed", {
+ * const overview = section("overview", {
  *   transcript: `
- *     Let's start with the basics. In **Effect**, we describe
- *     computations using the \`Effect\` type.
+ *     Every order starts here. The **handler** looks up the order
+ *     with \`orders.find\`.
  *   `,
- *   code: `const program = Effect.succeed(42)`,
+ *   code: `val order = orders.find(id)`,
+ *   language: "kotlin",
  * })
  *
- * export default chapter("intro", "Introduction", [succeed])
+ * export default chapter("orders", "Order service", [overview])
  * ```
  *
  * @module
@@ -105,9 +106,9 @@ export interface ChapterDef {
  *
  * @example
  * ```typescript
- * section("succeed", {
- *   transcript: `In **Effect**, we use \`Effect.succeed\`...`,
- *   code: `const x = Effect.succeed(42)`,
+ * section("lookup", {
+ *   transcript: `The handler calls \`orders.find\`...`,
+ *   code: `const order = await orders.find(id)`,
  * })
  * ```
  */
@@ -120,9 +121,9 @@ export function section(id: string, config: Omit<SectionDef, "id">): SectionDef 
  *
  * @example
  * ```typescript
- * group("promise-problems", "Problems with Promises", [
- *   promisesOnlyHappyPath,
- *   errorsAreInvisible,
+ * group("before", "Before the change", [
+ *   requestFlow,
+ *   slowDependency,
  * ])
  * ```
  */
@@ -140,13 +141,13 @@ export function group(
  *
  * @example
  * ```typescript
- * chapter("intro", "Introduction to Effect", [
- *   group("problems", "Problems with Promises", [
- *     succeedSection,
- *     failSection,
+ * chapter("orders", "Order service timeouts", [
+ *   group("before", "Before the change", [
+ *     requestFlow,
+ *     slowDependency,
  *   ]),
- *   group("solution", "The Solution", [
- *     effectSection,
+ *   group("after", "After the change", [
+ *     timeoutFix,
  *   ]),
  * ])
  * ```

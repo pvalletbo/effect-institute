@@ -14,7 +14,7 @@ interface ChapterMeta {
 
 const DEFAULTS = {
 	title: "Chapter Title",
-	description: "Learn about Effect patterns and best practices.",
+	description: "A narrated walkthrough of the code.",
 } as const
 
 type FieldKey = keyof typeof DEFAULTS

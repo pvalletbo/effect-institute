@@ -17,7 +17,6 @@ import { Route as SitemapRouteImport } from './routes/sitemap'
 import { Route as ChaptersIndexRouteImport } from './routes/chapters/index'
 import { Route as ChaptersChapterRouteImport } from './routes/chapters/$chapter'
 import { Route as DebugComponentsRouteImport } from './routes/debug/components'
-import { Route as DebugPixiComparisonRouteImport } from './routes/debug/pixi-comparison'
 import { Route as DebugSoundsRouteImport } from './routes/debug/sounds'
 import { Route as OgChapterRouteImport } from './routes/og/chapter'
 import { Route as OgHomeRouteImport } from './routes/og/home'
@@ -62,11 +61,6 @@ const DebugComponentsRoute = DebugComponentsRouteImport.update({
   path: '/debug/components',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DebugPixiComparisonRoute = DebugPixiComparisonRouteImport.update({
-  id: '/debug/pixi-comparison',
-  path: '/debug/pixi-comparison',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const DebugSoundsRoute = DebugSoundsRouteImport.update({
   id: '/debug/sounds',
   path: '/debug/sounds',
@@ -91,7 +85,6 @@ export interface FileRoutesByFullPath {
   '/sitemap': typeof SitemapRoute
   '/chapters/$chapter': typeof ChaptersChapterRoute
   '/debug/components': typeof DebugComponentsRoute
-  '/debug/pixi-comparison': typeof DebugPixiComparisonRoute
   '/debug/sounds': typeof DebugSoundsRoute
   '/og/chapter': typeof OgChapterRoute
   '/og/home': typeof OgHomeRoute
@@ -105,7 +98,6 @@ export interface FileRoutesByTo {
   '/sitemap': typeof SitemapRoute
   '/chapters/$chapter': typeof ChaptersChapterRoute
   '/debug/components': typeof DebugComponentsRoute
-  '/debug/pixi-comparison': typeof DebugPixiComparisonRoute
   '/debug/sounds': typeof DebugSoundsRoute
   '/og/chapter': typeof OgChapterRoute
   '/og/home': typeof OgHomeRoute
@@ -120,7 +112,6 @@ export interface FileRoutesById {
   '/sitemap': typeof SitemapRoute
   '/chapters/$chapter': typeof ChaptersChapterRoute
   '/debug/components': typeof DebugComponentsRoute
-  '/debug/pixi-comparison': typeof DebugPixiComparisonRoute
   '/debug/sounds': typeof DebugSoundsRoute
   '/og/chapter': typeof OgChapterRoute
   '/og/home': typeof OgHomeRoute
@@ -136,7 +127,6 @@ export interface FileRouteTypes {
     | '/sitemap'
     | '/chapters/$chapter'
     | '/debug/components'
-    | '/debug/pixi-comparison'
     | '/debug/sounds'
     | '/og/chapter'
     | '/og/home'
@@ -150,7 +140,6 @@ export interface FileRouteTypes {
     | '/sitemap'
     | '/chapters/$chapter'
     | '/debug/components'
-    | '/debug/pixi-comparison'
     | '/debug/sounds'
     | '/og/chapter'
     | '/og/home'
@@ -164,7 +153,6 @@ export interface FileRouteTypes {
     | '/sitemap'
     | '/chapters/$chapter'
     | '/debug/components'
-    | '/debug/pixi-comparison'
     | '/debug/sounds'
     | '/og/chapter'
     | '/og/home'
@@ -179,7 +167,6 @@ export interface RootRouteChildren {
   SitemapRoute: typeof SitemapRoute
   ChaptersChapterRoute: typeof ChaptersChapterRoute
   DebugComponentsRoute: typeof DebugComponentsRoute
-  DebugPixiComparisonRoute: typeof DebugPixiComparisonRoute
   DebugSoundsRoute: typeof DebugSoundsRoute
   OgChapterRoute: typeof OgChapterRoute
   OgHomeRoute: typeof OgHomeRoute
@@ -244,13 +231,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DebugComponentsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/debug/pixi-comparison': {
-      id: '/debug/pixi-comparison'
-      path: '/debug/pixi-comparison'
-      fullPath: '/debug/pixi-comparison'
-      preLoaderRoute: typeof DebugPixiComparisonRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/debug/sounds': {
       id: '/debug/sounds'
       path: '/debug/sounds'
@@ -283,7 +263,6 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapRoute: SitemapRoute,
   ChaptersChapterRoute: ChaptersChapterRoute,
   DebugComponentsRoute: DebugComponentsRoute,
-  DebugPixiComparisonRoute: DebugPixiComparisonRoute,
   DebugSoundsRoute: DebugSoundsRoute,
   OgChapterRoute: OgChapterRoute,
   OgHomeRoute: OgHomeRoute,

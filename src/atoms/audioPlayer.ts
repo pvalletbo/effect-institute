@@ -33,7 +33,7 @@ const PlaybackRateSchema = Schema.Union([
 
 export const playbackRateAtom = Atom.kvs({
 	runtime: frontendKeyValueRuntime,
-	key: "effect-institute:playback-rate",
+	key: "walkthroughs:playback-rate",
 	schema: PlaybackRateSchema,
 	defaultValue: () => 1 as PlaybackRate,
 })

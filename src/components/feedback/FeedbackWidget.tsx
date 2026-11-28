@@ -6,10 +6,11 @@ import { createPortal } from "react-dom"
 import { feedbackModalOpenAtom } from "@/atoms/globalState"
 import { chapterAtom } from "@/atoms/narration"
 import { useHotkeys } from "@/hooks/useHotkeys"
+import { site } from "@/lib/site"
 
 export type FeedbackSentiment = "up" | "meh" | "down"
 
-const GITHUB_NEW_ISSUE_URL = "https://github.com/kitlangton/effect-institute/issues/new"
+const GITHUB_NEW_ISSUE_URL = `${site.repoUrl}/issues/new`
 const NOTES_MAX = 2000
 
 type FeedbackWidgetProps = {

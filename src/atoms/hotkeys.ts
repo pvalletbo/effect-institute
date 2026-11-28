@@ -20,7 +20,7 @@ export type HotkeyOverrides = Partial<Record<keyof HotkeyMap, KeySequence[]>>
 
 export const hotkeyOverridesAtom = Atom.kvs({
 	runtime: frontendKeyValueRuntime,
-	key: "effect-institute:hotkeys",
+	key: "walkthroughs:hotkeys",
 	schema: HotkeyOverridesSchema,
 	defaultValue: () => ({}),
 })

@@ -5,4 +5,4 @@ Disallow: /og/home
 Disallow: /og/chapter
 Allow: /og/*.png
 
-Sitemap: https://www.effect.institute/sitemap
+Sitemap: https://walkthroughs.example.com/sitemap

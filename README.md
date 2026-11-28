@@ -1,10 +1,12 @@
-# Effect Institute
+# Code Walkthroughs
 
-Voice-narrated, semi-interactive lessons for learning [Effect](https://effect.website). Code on the right changes in step with the narration on the left, word by word. Live at [www.effect.institute](https://www.effect.institute).
+Voice-narrated, semi-interactive walkthroughs of code. Code on the right changes in step with the narration on the left, word by word. Use it to explain a change you made, a service you built, or how the parts of a system fit together.
+
+Code can be highlighted as TypeScript, Kotlin or Rust (see [Code language](#code-language)).
 
 No accounts, no database, and no API keys are needed to run, study, test or build it. The site deploys as a Cloudflare Worker that serves static files. An ElevenLabs key is optional and only used by the local authoring tools, if you want automatic word timings or generated narration for your own lessons.
 
-Built with Effect v4, `@effect/atom-react`, TanStack Start, Cloudflare Workers, PixiJS, Shiki and Tone.js.
+Built with TanStack Start, React, Cloudflare Workers, Shiki and Tone.js. The app's own code is written with the Effect v4 TypeScript library and `@effect/atom-react`.
 
 ## 1. Quickstart
 
@@ -32,7 +34,7 @@ To record or process narration you also need [ffmpeg](https://ffmpeg.org) on you
 
 ```text
 content/                    Lesson DSL: one folder per chapter, index.ts lists its sections
-  intro/, basics/
+  example/                  Sample Kotlin and Rust chapter (a draft; delete it once you have your own)
   changelog.ts              The /changelog page
 assets/audio/<chapter>/     Narration audio, one <section>.webm per section
 public/content/             Published build output, served by the Worker
@@ -52,6 +54,7 @@ src/
   lib/content/              section/group/chapter DSL and compiler
   lib/neo-code-block/       Morphing, Shiki-highlighted code renderer
   lib/tooling/              The bun narrate CLI
+  lib/site.ts               Site name, description, URL and repository link
   routes/                   TanStack Start routes
   worker.ts                 Cloudflare Worker entry (serves /content/* with byte ranges)
 scripts/deploy/             Guarded Cloudflare deploy
@@ -87,6 +90,8 @@ A section is a transcript plus the code it narrates. The scaffold looks like thi
 import { line, on, section, slot, stack } from "@/lib/content"
 
 export const mySection = section("my-section", {
+	// The code is highlighted as TypeScript unless you set language: "kotlin" or "rust"
+	// (or set it once for the whole chapter in its index.ts).
 	transcript: `
 		Every section starts with a transcript, written in Markdown.
 		When the narration reaches the word **greet**, the code on the right changes.
@@ -95,18 +100,18 @@ export const mySection = section("my-section", {
 
 	code: {
 		animation: stack(
-			line("import", 'import { Effect } from "effect"'),
+			line("import", 'import { greet } from "./greet"'),
 			line("blank", ""),
 			line("program", [
-				"const program = Effect.succeed(",
+				"const message = greet(",
 				slot("message", { short: '"hi"', long: '"hello, world"' }),
 				")",
 			]),
-			slot.optional("run", line("run", "Effect.runSync(program)")),
+			slot.optional("run", line("run", "console.log(message)")),
 		),
 		flow: [
 			on("greet").slots({ message: "long" }).focus("program"),
-			on("flow").slots({ run: "shown" }).at("runSync", (t) => t.cursor()),
+			on("flow").slots({ run: "shown" }).at("console.log", (t) => t.cursor()),
 		],
 	},
 })
@@ -115,9 +120,25 @@ export const mySection = section("my-section", {
 - `stack(...)` stacks lines vertically. `line(id, content)` is one line with a stable ID; the renderer tracks lines by ID, so keep IDs stable across edits.
 - `slot(name, { value: content, ... })` is a choice point inside a line. The first value is the default. `slot.optional(name, content)` starts hidden and appears when set to `"shown"`.
 - `on("word")` starts a step when the narration reaches that word. `.slots({...})` changes slot values (they persist to later steps), `.focus(...lineIds)` dims the other lines, and `.at(pattern, (t) => t.cursor())` annotates matching code.
-- Keep text that every slot value shares outside the slot, as `"const program = Effect.succeed("` is above. The renderer then morphs only the part that changes.
+- Keep text that every slot value shares outside the slot, as `"const message = greet("` is above. The renderer then morphs only the part that changes.
 
-Sections can also drive an interactive component instead of, or next to, code: `component: { name, base, flow }`, where `flow` uses `on("word").state({...})`. Components live in `src/components/narrated/` and must be added to `componentRegistry.ts` and to the list in `src/lib/content/narrated-components.ts`. See `content/basics/index.ts` for examples.
+Sections can also drive an interactive component instead of, or next to, code: `component: { name, base, flow }`, where `flow` uses `on("word").state({...})`. Components live in `src/components/narrated/` and must be added to `componentRegistry.ts` and to the list in `src/lib/content/narrated-components.ts`. The ones that ship are `KeyboardDiagram`, `WelcomeControls` and `WelcomeFeedback`.
+
+#### Code language
+
+Code is highlighted as TypeScript unless you say otherwise. Set `language` on a section, or once on a chapter (a section's own setting wins):
+
+```ts
+export const timeoutFix = section("timeout-fix", {
+	language: "kotlin",
+	transcript: `...`,
+	code: { animation: stack(/* ... */), flow: [/* ... */] },
+})
+
+export default chapter("couriers", "Courier service", [/* sections or groups */], { language: "rust" })
+```
+
+Supported values are `"typescript"`, `"kotlin"` and `"rust"`. `content/example/` has one Kotlin and one Rust section to copy from. To add another language, import its Shiki grammar in `src/lib/animated-code/animation/compile/highlight.ts` and add its name to `codeLanguages`.
 
 The full reference is in [`docs/animation-dsl.md`](docs/animation-dsl.md), [`docs/animation-flow.md`](docs/animation-flow.md) and [`docs/animation-patterns.md`](docs/animation-patterns.md).
 
@@ -198,11 +219,15 @@ bun narrate doctor
 
 3. Commit the lesson source, its `assets/audio/` files and the regenerated `public/content/`.
 
-To deploy a fork to your own Cloudflare account, change the names and routes that point at effect.institute:
+The site deploys to a Cloudflare Worker named `code-walkthroughs` (`code-walkthroughs-dev` for the dev target), served on workers.dev only.
 
-- `wrangler.jsonc`: the top-level `name` (a workers.dev preview) and `env.production.name` and `routes` (your domain and zone, or no routes to stay on workers.dev).
-- `scripts/deploy/targets.ts`: `PRODUCTION_WORKER`, `PRODUCTION_CONFIRMATION` and the worker names and route patterns in `TARGETS`, so the deploy guard accepts your config.
-- `.github/workflows/deploy.yml`: the repository name in the deploy job's `if: github.repository == 'kitlangton/effect-institute'` (otherwise the job is skipped on your fork), and the `CONFIRM_PRODUCTION_DEPLOY` value, to match your `PRODUCTION_CONFIRMATION`.
+> **Internal code:** a workers.dev URL is public. If your lessons show code that isn't public, put the Worker behind [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/policies/access/), or don't deploy and run `bun dev` locally.
+
+To change the names or serve your own domain:
+
+- `wrangler.jsonc`: the top-level `name` (dev) and `env.production.name` and `routes`.
+- `scripts/deploy/targets.ts`: `PRODUCTION_WORKER`, `PRODUCTION_CONFIRMATION`, and the worker names and route patterns in `TARGETS`, so the deploy guard accepts your config.
+- `.github/workflows/deploy.yml`: the `CONFIRM_PRODUCTION_DEPLOY` value, to match your `PRODUCTION_CONFIRMATION`.
 
 Check the build and config without uploading anything:
 
@@ -210,7 +235,11 @@ Check the build and config without uploading anything:
 bun scripts/deploy/cf-deploy.ts production --dry-run
 ```
 
-To deploy from GitHub Actions, add two secrets to the repository's `production` environment, which the deploy job uses: `CLOUDFLARE_API_TOKEN` (an API token with permission to edit Workers) and `CLOUDFLARE_ACCOUNT_ID`. The Deploy workflow runs on every push to `main` and on manual runs; it typechecks, tests, builds and deploys. Until the token is set, a push only does the dry run and a manual run fails. To deploy from your machine, run `bunx wrangler login`, then `bun run cf:deploy` with `CONFIRM_PRODUCTION_DEPLOY` set to your confirmation string. The site needs no runtime secrets: ElevenLabs settings are only read by the local tools and are never deployed.
+The Deploy workflow is off until you opt in: set the repository variable `CLOUDFLARE_DEPLOY` to `true`, and add two secrets to the repository's `production` environment: `CLOUDFLARE_API_TOKEN` (an API token with permission to edit Workers) and `CLOUDFLARE_ACCOUNT_ID`. It then runs on every push to `main` and on manual runs; it typechecks, tests, builds and deploys. To deploy from your machine, run `bunx wrangler login`, then `bun run cf:deploy` with `CONFIRM_PRODUCTION_DEPLOY=code-walkthroughs`. The site needs no runtime secrets: ElevenLabs settings are only read by the local tools and are never deployed.
+
+### Rename the site
+
+The name, badge words, description, canonical URL and repository link all come from `src/lib/site.ts`. After changing them, also update `public/site.webmanifest` and the sitemap URL in `public/robots.txt`, then regenerate the share image with `bun run og` (it needs Playwright's Chromium: `bunx playwright install chromium`).
 
 ## 4. Guide for coding agents
 
@@ -248,7 +277,7 @@ Before finishing, also run `bun narrate doctor` and `bun run build`. `bun run fi
 
 ## 5. CLI reference
 
-Commands that work on a section take the chapter as `-c <chapter>` (default `intro`) and the section as the argument. `bun narrate <command> --help` lists every flag.
+Commands that work on a section take the chapter as `-c <chapter>` (default `example`) and the section as the argument. `bun narrate <command> --help` lists every flag.
 
 | Command | What it does | Needs |
 | --- | --- | --- |
@@ -277,4 +306,4 @@ Other scripts:
 
 ## License
 
-[MIT](./LICENSE)
+[MIT](./LICENSE). Keep the `LICENSE` file, with its copyright notice, in the repository and in any copy you distribute.

@@ -24,7 +24,7 @@ import { stepsCmd } from "./commands/steps"
 import { wordsCmd } from "./commands/words"
 
 const mainCmd = Command.make("narrate").pipe(
-	Command.withDescription("Course content tooling for effect-institute"),
+	Command.withDescription("Course content tooling for the lesson site"),
 	Command.withSubcommands([
 		buildCmd,
 		wordsCmd,

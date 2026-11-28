@@ -5,8 +5,8 @@
 import { Context, Effect, Layer, Option, Schema } from "effect"
 import { KeyValueStore } from "effect/persistence"
 
-const LOCAL_PROGRESS_KEY = "effect-institute:progress"
-const LEGACY_LOCAL_STORAGE_PREFIX = "effect-institute:progress:"
+const LOCAL_PROGRESS_KEY = "walkthroughs:progress"
+const LEGACY_LOCAL_STORAGE_PREFIX = "walkthroughs:progress:"
 
 const SectionIdsSchema = Schema.Array(Schema.String)
 const LocalProgressMapSchema = Schema.Record(Schema.String, SectionIdsSchema)

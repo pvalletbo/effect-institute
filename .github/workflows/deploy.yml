@@ -12,7 +12,8 @@ concurrency:
 jobs:
   deploy:
     name: Deploy to Cloudflare
-    if: github.repository == 'kitlangton/effect-institute' && (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch')
+    # Off until you opt in: set the repository variable CLOUDFLARE_DEPLOY to "true".
+    if: vars.CLOUDFLARE_DEPLOY == 'true' && (github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     environment: production
     steps:
@@ -34,6 +35,6 @@ jobs:
             bun scripts/deploy/cf-deploy.ts production --dry-run
           fi
         env:
-          CONFIRM_PRODUCTION_DEPLOY: effect.institute
+          CONFIRM_PRODUCTION_DEPLOY: code-walkthroughs
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}

@@ -199,7 +199,7 @@ function StatusIndicatorSection() {
 			<div className="space-y-4">
 				<div className="text-white/60 text-sm">In context (click to cycle):</div>
 				<button onClick={cycleStatus} className="w-full text-left p-4 font-mono text-sm transition-colors space-y-1">
-					<code className="block text-white/70">const topic = "Effect basics"</code>
+					<code className="block text-white/70">const topic = "Order lookup"</code>
 					<CodeLineWithStatus status={activeStatus} />
 					<code className="block text-white/70">console.log(result)</code>
 				</button>
@@ -304,13 +304,13 @@ function ProgressIndicatorSection() {
 				<div className="text-white/60 text-sm">In context:</div>
 				<div className="border border-[var(--border-subtle)] bg-black">
 					<ChapterCardPreview
-						title="Introduction to Effect"
-						description="Learn why Effect exists and what problems it solves"
+						title="Order service overview"
+						description="How an order moves through the system"
 						indicator={<ChapterProgressRing completed={completed} total={total} />}
 					/>
 					<ChapterCardPreview
-						title="Services & Layers"
-						description="Build modular, testable applications"
+						title="Payments integration"
+						description="Timeouts, retries and fallbacks"
 						indicator={<ChapterProgressRing completed={total} total={total} />}
 					/>
 					<ChapterCardPreview

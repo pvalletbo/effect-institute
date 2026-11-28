@@ -1,10 +1,11 @@
 /**
- * Rotating "EFFECT INSTITUTE" badge with pulsing center animation.
+ * Rotating badge showing the site's two badge words, with a pulsing center animation.
  * Extracted to its own file to avoid loading KeyboardDiagram eagerly.
  */
 
 import { ArrowRightIcon } from "@phosphor-icons/react"
 import { motion } from "motion/react"
+import { site } from "@/lib/site"
 
 interface RotatingBadgeProps {
 	activeWord: number
@@ -13,29 +14,31 @@ interface RotatingBadgeProps {
 }
 
 export function RotatingBadge({ activeWord, flowingGlow = false }: RotatingBadgeProps) {
-	const highlightEffect = activeWord === 3
-	const highlightInstitute = activeWord === 4
+	// Word indices of the two badge words in the welcome narration that highlights them
+	const highlightFirst = activeWord === 3
+	const highlightSecond = activeWord === 4
 	// Disable flowing glow if a specific word is being highlighted
 	const showFlowingGlow = flowingGlow && activeWord < 0
 
-	type Group = "effect" | "institute" | "other"
+	type Group = "first" | "second" | "other"
+	const [firstWord, secondWord] = site.badgeWords
 	type Element =
 		| { type: "char"; char: string; group: Group; index: number }
 		| { type: "icon"; group: Group; index: number }
 
 	const buildElements = (): Element[] => {
 		const pattern: Element[] = [
-			...Array.from("EFFECT").map((c, i) => ({
+			...Array.from(firstWord).map((c, i) => ({
 				type: "char" as const,
 				char: c,
-				group: "effect" as const,
+				group: "first" as const,
 				index: i,
 			})),
 			{ type: "char" as const, char: " ", group: "other" as const, index: 0 },
-			...Array.from("INSTITUTE").map((c, i) => ({
+			...Array.from(secondWord).map((c, i) => ({
 				type: "char" as const,
 				char: c,
-				group: "institute" as const,
+				group: "second" as const,
 				index: i,
 			})),
 			{ type: "char" as const, char: " ", group: "other" as const, index: 0 },
@@ -87,14 +90,14 @@ export function RotatingBadge({ activeWord, flowingGlow = false }: RotatingBadge
 					let textShadow = "none"
 					let isActive = false
 
-					if (el.group === "effect") {
-						if (highlightEffect) {
+					if (el.group === "first") {
+						if (highlightFirst) {
 							color = "#ffffff"
 							textShadow = "0 0 10px rgba(255,255,255,0.8)"
 							isActive = true
 						}
-					} else if (el.group === "institute") {
-						if (highlightInstitute) {
+					} else if (el.group === "second") {
+						if (highlightSecond) {
 							color = "#ffffff"
 							textShadow = "0 0 10px rgba(255,255,255,0.8)"
 							isActive = true

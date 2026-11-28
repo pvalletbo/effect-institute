@@ -2,7 +2,7 @@
  * The only supported way to deploy this Worker.
  *
  *   bun scripts/deploy/cf-deploy.ts dev [--dry-run]
- *   CONFIRM_PRODUCTION_DEPLOY=effect.institute bun scripts/deploy/cf-deploy.ts production [--dry-run]
+ *   CONFIRM_PRODUCTION_DEPLOY=code-walkthroughs bun scripts/deploy/cf-deploy.ts production [--dry-run]
  *
  * Builds with the matching CLOUDFLARE_ENV, checks the built config Wrangler will upload (name, environment, routes),
  * deploys, and for non-production targets proves the production deployment did not change.

@@ -66,19 +66,19 @@ const lifecycleDef: AnimationDef = {
 
 const crossfadeDef: AnimationDef = {
 	animation: stack(
-		line("import", 'import { Effect } from "effect"'),
+		line("import", 'import { Client } from "./client"'),
 		line("call", [
 			"const result = ",
 			slot("mode", {
 				promise: "await fetchData()",
-				effect: "Effect.runPromise(getData)",
-				layer: "Effect.runPromise(getData.pipe(Effect.provide(Live)))",
+				client: "Client.run(getData)",
+				layer: "Client.run(getData.pipe(Client.withRetry(Live)))",
 			}),
 		]),
 	),
 	snapshots: [
 		{ slots: { mode: "promise" }, annotations: [] },
-		{ slots: { mode: "effect" }, annotations: [new Focus({ lines: ["call"] })] },
+		{ slots: { mode: "client" }, annotations: [new Focus({ lines: ["call"] })] },
 		{ slots: { mode: "layer" }, annotations: [] },
 	],
 }

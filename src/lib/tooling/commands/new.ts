@@ -37,6 +37,8 @@ const titleCase = (id: string) =>
 export const sectionTemplate = (sectionId: string) => `import { line, on, section, slot, stack } from "@/lib/content"
 
 export const ${camelCase(sectionId)} = section("${sectionId}", {
+	// The code is highlighted as TypeScript unless you set language: "kotlin" or "rust"
+	// (or set it once for the whole chapter in its index.ts).
 	transcript: \`
 		Every section starts with a transcript, written in Markdown.
 		When the narration reaches the word **greet**, the code on the right changes.
@@ -45,18 +47,18 @@ export const ${camelCase(sectionId)} = section("${sectionId}", {
 
 	code: {
 		animation: stack(
-			line("import", 'import { Effect } from "effect"'),
+			line("import", 'import { greet } from "./greet"'),
 			line("blank", ""),
 			line("program", [
-				"const program = Effect.succeed(",
+				"const message = greet(",
 				slot("message", { short: '"hi"', long: '"hello, world"' }),
 				")",
 			]),
-			slot.optional("run", line("run", "Effect.runSync(program)")),
+			slot.optional("run", line("run", "console.log(message)")),
 		),
 		flow: [
 			on("greet").slots({ message: "long" }).focus("program"),
-			on("flow").slots({ run: "shown" }).at("runSync", (t) => t.cursor()),
+			on("flow").slots({ run: "shown" }).at("console.log", (t) => t.cursor()),
 		],
 	},
 })

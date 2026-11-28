@@ -1,21 +1,5 @@
 /** Narrated visualizations that authored content may publish. */
-const narratedComponentNames = [
-	"EffectFailDemo",
-	"EffectIsDescriptionDemo",
-	"ErrorShortCircuitDemo",
-	"EffectPromiseDemo",
-	"EffectRunDemo",
-	"EffectSyncDemo",
-	"EffectTypeDisplay",
-	"GeneratorsDemo",
-	"GetUserDemo",
-	"KeyboardDiagram",
-	"SyncVsSucceedDemo",
-	"WelcomeControls",
-	"WelcomeFeedback",
-	"WhyComposeDemo",
-	"StructuredConcurrencyDemo",
-] as const
+const narratedComponentNames = ["KeyboardDiagram", "WelcomeControls", "WelcomeFeedback"] as const
 
 export type NarratedComponentName = (typeof narratedComponentNames)[number]
 

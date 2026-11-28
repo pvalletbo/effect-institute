@@ -36,7 +36,7 @@ export interface AppConfigShape {
 	readonly publishedContentDir: string
 }
 
-export class AppConfig extends Context.Service<AppConfig, AppConfigShape>()("@effect-institute/AppConfig") {
+export class AppConfig extends Context.Service<AppConfig, AppConfigShape>()("@app/AppConfig") {
 	static readonly layer = Layer.effect(
 		AppConfig,
 		Effect.gen(function* () {
