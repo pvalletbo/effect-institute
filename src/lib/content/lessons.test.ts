@@ -1,18 +1,24 @@
 import { createHash } from "node:crypto"
 import example from "@content/example/index.ts"
+import threadsToTokio from "@content/threads-to-tokio/index.ts"
 import { describe, expect, it } from "vitest"
 import { compileSlideshow } from "@/lib/animated-code/animation"
 import { expandFrame, type Frame } from "@/lib/animated-code/slideshow"
 import { compileSectionsWithGroups } from "./compile"
 
 /**
- * Every lesson's code animation, frame by frame, exactly as the player receives it.
+ * Every lesson's code animation and diagram, frame by frame, exactly as the player receives them.
  * Add your chapters to `render` below so a change to the animation engine can't silently alter them.
  * Update a hash only for an intended visual change, and say which lesson and step changed.
  */
 const expected: Record<string, string> = {
 	"example/kotlin-timeout": "d6e9574a3f00595e",
 	"example/rust-error-handling": "0739e3b22b51a1ba",
+	"threads-to-tokio/async-handler": "d3b253aaa3fdbedf",
+	"threads-to-tokio/blocked-threads": "818de6fc84cf3aa3",
+	"threads-to-tokio/blocking-work": "4732827049c97d83",
+	"threads-to-tokio/spawning-tasks": "ea34328c76748496",
+	"threads-to-tokio/thread-per-connection": "a980f2c360ee4b05",
 }
 
 /** The render frame with overlays resolved to line IDs, so the comparison survives wire-format changes. */
@@ -48,12 +54,13 @@ const canonical = (value: unknown): string =>
 
 const render = async () => {
 	const hashes: Record<string, string> = {}
-	for (const chapter of [example]) {
+	for (const chapter of [example, threadsToTokio]) {
 		for (const section of compileSectionsWithGroups(chapter, { includeDrafts: true })) {
 			const slideshowData = section.animation && (await compileSlideshow(section.animation, section.animation.language))
 			const steps = section.animation?.steps
 			const frames = slideshowData?.frames.map((state) => normalize(expandFrame(state, slideshowData.template)))
-			const digest = createHash("sha256").update(canonical({ frames, steps })).digest("hex")
+			const component = section.componentFlow
+			const digest = createHash("sha256").update(canonical({ frames, steps, component })).digest("hex")
 			hashes[`${chapter.id}/${section.id}`] = digest.slice(0, 16)
 		}
 	}

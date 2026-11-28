@@ -2,7 +2,7 @@
 
 Voice-narrated, semi-interactive walkthroughs of code. Code on the right changes in step with the narration on the left, word by word. Use it to explain a change you made, a service you built, or how the parts of a system fit together.
 
-Code can be highlighted as TypeScript, Kotlin or Rust (see [Code language](#code-language)).
+Code can be highlighted as TypeScript, Kotlin or Rust (see [Code language](#code-language)), and sections can show animated architecture diagrams next to the code (see [Architecture diagrams](#architecture-diagrams)).
 
 No accounts, no database, and no API keys are needed to run, study, test or build it. The site deploys as a Cloudflare Worker that serves static files. An ElevenLabs key is optional and only used by the local authoring tools, if you want automatic word timings or generated narration for your own lessons.
 
@@ -35,6 +35,7 @@ To record or process narration you also need [ffmpeg](https://ffmpeg.org) on you
 ```text
 content/                    Lesson DSL: one folder per chapter, index.ts lists its sections
   example/                  Sample Kotlin and Rust chapter (a draft; delete it once you have your own)
+  threads-to-tokio/         Rust lesson with architecture diagrams: threads to Tokio tasks (a draft)
   changelog.ts              The /changelog page
 assets/audio/<chapter>/     Narration audio, one <section>.webm per section
 public/content/             Published build output, served by the Worker
@@ -42,6 +43,7 @@ public/content/             Published build output, served by the Worker
 recordings/                 Raw takes from the recording bar (gitignored)
 backups/                    Audio replaced by a new take (gitignored)
 docs/animation-*.md         DSL reference: primitives, flow steps, patterns
+docs/architecture-diagrams.md   Architecture diagram DSL reference
 src/
   authoring/                Dev-only authoring tools (never in the production build)
     core/                   Timing alignment and estimation (pure, unit tested)
@@ -51,6 +53,7 @@ src/
   components/chapters/      Chapter page: layouts, cursor, code panel, progress
   components/narrated/      Step-driven interactive demos and their registry
   lib/animated-code/        Code animation ADT, flow compiler, stability checks
+  lib/architecture/         Architecture diagram DSL and layout engine
   lib/content/              section/group/chapter DSL and compiler
   lib/neo-code-block/       Morphing, Shiki-highlighted code renderer
   lib/tooling/              The bun narrate CLI
@@ -122,7 +125,36 @@ export const mySection = section("my-section", {
 - `on("word")` starts a step when the narration reaches that word. `.slots({...})` changes slot values (they persist to later steps), `.focus(...lineIds)` dims the other lines, and `.at(pattern, (t) => t.cursor())` annotates matching code.
 - Keep text that every slot value shares outside the slot, as `"const message = greet("` is above. The renderer then morphs only the part that changes.
 
-Sections can also drive an interactive component instead of, or next to, code: `component: { name, base, flow }`, where `flow` uses `on("word").state({...})`. Components live in `src/components/narrated/` and must be added to `componentRegistry.ts` and to the list in `src/lib/content/narrated-components.ts`. The ones that ship are `KeyboardDiagram`, `WelcomeControls` and `WelcomeFeedback`.
+Sections can also drive an interactive component instead of, or next to, code: `component: { name, base, flow }`, where `flow` uses `on("word").state({...})`. Components live in `src/components/narrated/` and must be added to `componentRegistry.ts` and to the list in `src/lib/content/narrated-components.ts`. The ones that ship are `ArchitectureDiagram` (below), `KeyboardDiagram`, `WelcomeControls` and `WelcomeFeedback`.
+
+#### Architecture diagrams
+
+To explain a system rather than a line of code, give the section an architecture diagram. Build it from nodes, groups and edges, then drive it from the narration like code: spotlight parts, mark them blocked or active, send a packet along a path, move a task from one group to another, or switch to an "after" view where shared elements morph into place.
+
+```ts
+import { arch, section } from "@/lib/content"
+
+const service = arch.diagram(
+	arch.view(
+		arch.row(
+			arch.node("client", "Client", { kind: "client" }),
+			arch.node("api", "API"),
+			arch.node("db", "Postgres", { kind: "database" }),
+		),
+		[arch.edge("client", "api"), arch.edge("api", "db")],
+	),
+)
+
+export const overview = section("overview", {
+	transcript: `Requests reach the **API**, which writes to **Postgres**.`,
+	component: service.flow([
+		service.on("API").focus("api").send("client", "api"),
+		service.on("Postgres").status("db", "active").send("api", "db"),
+	]),
+})
+```
+
+Element IDs are type-checked, and the build fails on steps that reference something not in view. The full reference is [`docs/architecture-diagrams.md`](docs/architecture-diagrams.md); `content/threads-to-tokio/` is a complete five-section lesson that uses it.
 
 #### Code language
 
@@ -150,7 +182,9 @@ bun narrate steps -c my-chapter my-section    # every step's code, what changed,
 bun narrate build my-chapter                  # compile the chapter; fails on unknown words, slots or lines
 ```
 
-`steps` prints each frame of the animation in trigger order, with `Δ` marking slot changes and a stability warning when a slot's values share text that should move outside the slot. If a word appears more than once, `words` shows which occurrence (`#2`, `#3`) a step should target; see `docs/animation-flow.md` for `nth` and `after`.
+`steps` prints each frame of the animation in trigger order, with `Δ` marking slot changes and a stability warning when a slot's values share text that should move outside the slot. For architecture diagrams it prints a `Diagram:` line saying what each step changes. If a word appears more than once, `words` shows which occurrence (`#2`, `#3`) a step should target; see `docs/animation-flow.md` for `nth` and `after`.
+
+To see a section before it has narration, run `bun dev` and open `http://localhost:3210/debug/storyboard`. Pick a chapter and section, then step through the code and component together with ← and →. Add `&all=true` to the URL to see every step at once.
 
 ### Step 4: Add narration
 
@@ -243,7 +277,7 @@ The name, badge words, description, canonical URL and repository link all come f
 
 ## 4. Guide for coding agents
 
-Read [`docs/animation-dsl.md`](docs/animation-dsl.md), [`docs/animation-flow.md`](docs/animation-flow.md) and [`docs/animation-patterns.md`](docs/animation-patterns.md) before editing `content/**`.
+Read [`docs/animation-dsl.md`](docs/animation-dsl.md), [`docs/animation-flow.md`](docs/animation-flow.md) and [`docs/animation-patterns.md`](docs/animation-patterns.md) before editing `content/**`, and [`docs/architecture-diagrams.md`](docs/architecture-diagrams.md) before adding a diagram.
 
 Hard invariants:
 

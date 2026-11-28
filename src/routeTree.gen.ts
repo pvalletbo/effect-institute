@@ -18,6 +18,7 @@ import { Route as ChaptersIndexRouteImport } from './routes/chapters/index'
 import { Route as ChaptersChapterRouteImport } from './routes/chapters/$chapter'
 import { Route as DebugComponentsRouteImport } from './routes/debug/components'
 import { Route as DebugSoundsRouteImport } from './routes/debug/sounds'
+import { Route as DebugStoryboardRouteImport } from './routes/debug/storyboard'
 import { Route as OgChapterRouteImport } from './routes/og/chapter'
 import { Route as OgHomeRouteImport } from './routes/og/home'
 
@@ -66,6 +67,11 @@ const DebugSoundsRoute = DebugSoundsRouteImport.update({
   path: '/debug/sounds',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DebugStoryboardRoute = DebugStoryboardRouteImport.update({
+  id: '/debug/storyboard',
+  path: '/debug/storyboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OgChapterRoute = OgChapterRouteImport.update({
   id: '/og/chapter',
   path: '/og/chapter',
@@ -86,6 +92,7 @@ export interface FileRoutesByFullPath {
   '/chapters/$chapter': typeof ChaptersChapterRoute
   '/debug/components': typeof DebugComponentsRoute
   '/debug/sounds': typeof DebugSoundsRoute
+  '/debug/storyboard': typeof DebugStoryboardRoute
   '/og/chapter': typeof OgChapterRoute
   '/og/home': typeof OgHomeRoute
   '/chapters/': typeof ChaptersIndexRoute
@@ -99,6 +106,7 @@ export interface FileRoutesByTo {
   '/chapters/$chapter': typeof ChaptersChapterRoute
   '/debug/components': typeof DebugComponentsRoute
   '/debug/sounds': typeof DebugSoundsRoute
+  '/debug/storyboard': typeof DebugStoryboardRoute
   '/og/chapter': typeof OgChapterRoute
   '/og/home': typeof OgHomeRoute
   '/chapters': typeof ChaptersIndexRoute
@@ -113,6 +121,7 @@ export interface FileRoutesById {
   '/chapters/$chapter': typeof ChaptersChapterRoute
   '/debug/components': typeof DebugComponentsRoute
   '/debug/sounds': typeof DebugSoundsRoute
+  '/debug/storyboard': typeof DebugStoryboardRoute
   '/og/chapter': typeof OgChapterRoute
   '/og/home': typeof OgHomeRoute
   '/chapters/': typeof ChaptersIndexRoute
@@ -128,6 +137,7 @@ export interface FileRouteTypes {
     | '/chapters/$chapter'
     | '/debug/components'
     | '/debug/sounds'
+    | '/debug/storyboard'
     | '/og/chapter'
     | '/og/home'
     | '/chapters/'
@@ -141,6 +151,7 @@ export interface FileRouteTypes {
     | '/chapters/$chapter'
     | '/debug/components'
     | '/debug/sounds'
+    | '/debug/storyboard'
     | '/og/chapter'
     | '/og/home'
     | '/chapters'
@@ -154,6 +165,7 @@ export interface FileRouteTypes {
     | '/chapters/$chapter'
     | '/debug/components'
     | '/debug/sounds'
+    | '/debug/storyboard'
     | '/og/chapter'
     | '/og/home'
     | '/chapters/'
@@ -168,6 +180,7 @@ export interface RootRouteChildren {
   ChaptersChapterRoute: typeof ChaptersChapterRoute
   DebugComponentsRoute: typeof DebugComponentsRoute
   DebugSoundsRoute: typeof DebugSoundsRoute
+  DebugStoryboardRoute: typeof DebugStoryboardRoute
   OgChapterRoute: typeof OgChapterRoute
   OgHomeRoute: typeof OgHomeRoute
   ChaptersIndexRoute: typeof ChaptersIndexRoute
@@ -238,6 +251,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DebugSoundsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/debug/storyboard': {
+      id: '/debug/storyboard'
+      path: '/debug/storyboard'
+      fullPath: '/debug/storyboard'
+      preLoaderRoute: typeof DebugStoryboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/og/chapter': {
       id: '/og/chapter'
       path: '/og/chapter'
@@ -264,6 +284,7 @@ const rootRouteChildren: RootRouteChildren = {
   ChaptersChapterRoute: ChaptersChapterRoute,
   DebugComponentsRoute: DebugComponentsRoute,
   DebugSoundsRoute: DebugSoundsRoute,
+  DebugStoryboardRoute: DebugStoryboardRoute,
   OgChapterRoute: OgChapterRoute,
   OgHomeRoute: OgHomeRoute,
   ChaptersIndexRoute: ChaptersIndexRoute,

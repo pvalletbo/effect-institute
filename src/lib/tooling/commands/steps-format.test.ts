@@ -1,8 +1,16 @@
 import { describe, expect, it } from "vitest"
 import { line, slot, stack } from "@/lib/animated-code/animation"
 import { previewSteps } from "@/lib/animated-code/animation/preview"
-import { on } from "@/lib/animated-code/flow"
-import { annotateLine, componentStateSummary, formatCodeStepBody, slotSummary, transcriptContext } from "./steps-format"
+import { compileComponentFlow, on } from "@/lib/animated-code/flow"
+import { arch } from "@/lib/architecture/dsl"
+import {
+	annotateLine,
+	architectureStepSummary,
+	componentStateSummary,
+	formatCodeStepBody,
+	slotSummary,
+	transcriptContext,
+} from "./steps-format"
 
 const animation = stack(
 	"// header",
@@ -96,5 +104,32 @@ describe("componentStateSummary", () => {
 		expect(componentStateSummary(0, { a: 1, b: "x" }, {})).toBe('State: a=1, b="x"')
 		expect(componentStateSummary(1, { a: 2, b: "x" }, { a: 1, b: "x" })).toBe("State: a: 1 → 2")
 		expect(componentStateSummary(1, { a: 1 }, { a: 1 })).toBeUndefined()
+	})
+})
+
+describe("architectureStepSummary", () => {
+	const diagram = arch.diagram({
+		one: arch.view(arch.row(arch.node("a", "A"), arch.group("g", "G", arch.row(arch.node("b", "B"))))),
+		two: arch.view(arch.row(arch.node("a", "A"), arch.node("b", "B"))),
+	})
+	const flow = diagram.flow(
+		[
+			diagram.on("x").show("b").status("a", "active").note("g", "busy").focus("a").send("a", "b"),
+			diagram.on("y").view("two").status("a", "normal").note("g", null).label("b", "Bee"),
+		],
+		{ hide: ["b"] },
+	)
+	const snapshots = compileComponentFlow({ name: flow.name, base: flow.base, flow: flow.flow }).snapshots.map(
+		(s) => s.state,
+	)
+
+	it("describes the starting frame, then only what each step changes", () => {
+		expect(architectureStepSummary(0, snapshots[0], {})).toBe("Diagram: view=one (views: one, two) · hidden: b")
+		expect(architectureStepSummary(1, snapshots[1], snapshots[0])).toBe(
+			'Diagram: show: b · status: a=active · note: g="busy" · focus: a · send: a → b',
+		)
+		expect(architectureStepSummary(2, snapshots[2], snapshots[1])).toBe(
+			'Diagram: view: one → two · status: a=normal · note: g=∅ · label: b="Bee"',
+		)
 	})
 })

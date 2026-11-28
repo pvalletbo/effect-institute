@@ -1,0 +1,99 @@
+# Architecture Diagrams
+
+`ArchitectureDiagram` is a step-driven component for explaining systems: services, threads, tasks, queues, databases, and how they change. Like code, it moves on spoken words. It sits above the section's code, or on its own if the section has none.
+
+`content/threads-to-tokio/` is a complete example: five sections that walk a Rust service from one OS thread per connection to Tokio tasks.
+
+## Building a diagram
+
+```ts
+import { arch } from "@/lib/content"
+
+const service = arch.diagram({
+	before: arch.view(
+		arch.row(
+			arch.node("client", "Client", { kind: "client", stack: true }),
+			arch.group("app", "server process", arch.column(
+				arch.node("t1", "thread 1", { kind: "thread" }),
+				arch.node("t2", "thread 2", { kind: "thread" }),
+			)),
+			arch.node("db", "Postgres", { kind: "database" }),
+		),
+		[arch.edge("client", "app"), arch.edge("app", "db")],
+	),
+	after: arch.view(/* same IDs where things carry over */),
+})
+```
+
+| Constructor | Draws |
+| --- | --- |
+| `arch.node(id, label, { sublabel?, kind?, stack?, width? })` | A box. `kind` is `"service"` (default), `"client"`, `"database"`, `"queue"`, `"thread"` (with a lane marker) or `"task"` (a small pill). `stack: true` draws copies behind it for "many of these". |
+| `arch.group(id, label, content?)` | A labeled frame. Pass `arch.row(...)` or `arch.column(...)` to arrange its children, or nothing for an empty frame to move things into later. |
+| `arch.row(...items)` / `arch.column(...items)` | Arrangement only, nothing drawn. Pass `{ gap }` first to change the spacing (default 44 in rows, 12 in columns). |
+| `arch.edge(from, to, { label?, dashed? })` | An arrow between nodes or groups. Its ID is `"from->to"`. |
+| `arch.view(root, edges?)` | One arrangement of the diagram. |
+| `arch.diagram({ name: view, ... })` | The diagram. A single view can be passed directly; it is called `"main"`. |
+
+Layout is automatic: rows run left to right, columns top to bottom, and children are centered on the other axis. Edges leave from the side facing their target. Node widths fit their labels, so keep labels short. A diagram wider than about 700 units scales down and its text gets small.
+
+**IDs are identity.** An element with the same ID in two views is the same element: switching views moves and resizes it, and changes its shape and label if those differ. That is how `thread 1` turns into `task 1` in the example. Elements in only one view fade in or out.
+
+## Driving it from the narration
+
+A section's `component` is the diagram's `flow`: its steps, in narration order, and an optional starting state.
+
+```ts
+section("blocking", {
+	transcript: `A call to \`read\` **blocks** until data arrives ...`,
+	code: { ... },
+	component: service.flow(
+		[
+			service.on("blocks").status("t1", "blocked").note("t1", "read()").focus("t1"),
+			service.on("arrives").send("client", "t1").status("t1", "active"),
+			service.on("Tokio").view("after"),
+		],
+		{ view: "before", hide: ["t2"] },
+	),
+})
+```
+
+`service.on(word, { after?, nth?, offset? })` matches words exactly like `on()` for code (see `docs/animation-flow.md`). Each step can:
+
+| Method | Effect | Lasts |
+| --- | --- | --- |
+| `.view(name)` | Switch views; shared elements morph | until changed |
+| `.show(...ids)` / `.hide(...ids)` | Reveal or hide elements. Hidden elements keep their space, so nothing jumps. | until changed |
+| `.focus(...ids)` | Spotlight: everything else dims. Focusing a group lights everything in it. An edge lights when it or both its ends are focused. | this step |
+| `.status(id \| ids, status)` or `.status({ id: status })` | Color an element (table below). `"normal"` clears it. | until changed |
+| `.note(id, text \| null)` | A small tag pinned to an element | until removed |
+| `.label(id, text \| null)` | Replace a label, e.g. `"10,000 threads"` | until restored |
+| `.move(id, groupId \| null)` | Move a node or group into another frame (appended last); `null` puts it back | until changed |
+| `.send(...ids)` | A packet that travels through the elements in order, looping | this step |
+| `.clear(...what)` | Reset `"status"` and `"notes"` (default), or also `"labels"`, `"moves"` | — |
+| `.as(name)`, `.sound(name)` | Step name in `narrate steps`, and a sound effect | — |
+
+The starting state takes `view`, `hide`, `status`, `notes`, `labels` and `moves`.
+
+| Status | Looks like | Use it for |
+| --- | --- | --- |
+| `active` | blue, pulsing dot | running, handling a request |
+| `waiting` | dashed, dimmed | parked or idle, but harmless |
+| `blocked` | amber | stuck and holding a resource |
+| `error` | red | failing |
+| `success` | green | done |
+| `added` | green, dashed | new in this change |
+| `removed` | red, dashed, struck through | gone in this change |
+
+## Checking your work
+
+- **Types:** step methods only accept IDs and view names that exist in the diagram, so typos fail `bun run typecheck`.
+- **Build:** `bun narrate build` fails, naming the step, if a step focuses or sends through something that isn't in that step's view, sends through a hidden element, or moves something into a node.
+- **`bun narrate steps -c <chapter> <section>`** prints a `Diagram:` line for every step listing what changed: `show: c1 · status: c1=active · send: listener → c1`.
+- **`/debug/storyboard`** (in `bun dev`) steps through a section's code and diagram together with ← and →, no narration needed. Add `&all=true` to see every step at once.
+
+## Patterns
+
+- **Before and after.** Make one view per architecture, reuse IDs for whatever survives the change, and switch views on the word that introduces it.
+- **Show work moving.** Put tasks or requests in groups (`run queue`, `worker`, `parked`) and `move` them as the narration describes scheduling.
+- **Build up gradually.** Start with `hide` and `show` elements as they're mentioned. Their space is reserved, and the visible part stays centered.
+- **One idea per step.** A focus, a status or a packet per step reads better than all three at once.

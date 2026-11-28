@@ -16,6 +16,10 @@ export interface StepDrivenComponentProps<TState = Record<string, unknown>> {
  * This creates separate chunks that only load when a section needs them.
  */
 const lazyComponentLoaders = {
+	ArchitectureDiagram: () =>
+		import("./ArchitectureDiagram").then((m) => ({
+			default: m.ArchitectureDiagram as ComponentType<StepDrivenComponentProps<unknown>>,
+		})),
 	KeyboardDiagram: () =>
 		import("./KeyboardDiagram").then((m) => ({
 			default: m.KeyboardDiagram as ComponentType<StepDrivenComponentProps<unknown>>,

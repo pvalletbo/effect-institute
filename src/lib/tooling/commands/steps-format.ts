@@ -12,6 +12,7 @@ import {
 	type StepPreview,
 } from "@/lib/animated-code/animation/preview"
 import type { Burst, Cursor } from "@/lib/animated-code/annotations"
+import type { ArchDiagramSpec, ArchFrame } from "@/lib/architecture/types"
 
 export const STEPS_LEGEND =
 	"▸ focused | <cursor> <burst> <bright> <glow> <squiggle> <mark> <status> <spotlight> | Δ «slot» changed content"
@@ -187,4 +188,53 @@ export function componentStateSummary(
 		.filter(([key, curr]) => JSON.stringify(prevState[key]) !== JSON.stringify(curr))
 		.map(([key, curr]) => `${key}: ${JSON.stringify(prevState[key])} → ${JSON.stringify(curr)}`)
 	return changes.length > 0 ? `State: ${changes.join(", ")}` : undefined
+}
+
+/** "Diagram:" line for an ArchitectureDiagram step: what the step changes, in words. */
+export function architectureStepSummary(
+	index: number,
+	snapshot: Readonly<Record<string, unknown>>,
+	prevState: Readonly<Record<string, unknown>>,
+): string | undefined {
+	const frame = snapshot.frame as ArchFrame | undefined
+	if (!frame) return componentStateSummary(index, snapshot, prevState)
+	const prev = index === 0 ? undefined : (prevState.frame as ArchFrame | undefined)
+	const parts: string[] = []
+	const list = (ids: readonly string[]) => ids.join(", ")
+	const changed = <T>(curr: Readonly<Record<string, T>>, before: Readonly<Record<string, T>>) => [
+		...Object.entries(curr).filter(([key, value]) => before[key] !== value),
+		...Object.keys(before)
+			.filter((key) => !(key in curr))
+			.map((key) => [key, undefined] as const),
+	]
+
+	if (!prev) {
+		const views = Object.keys((snapshot.diagram as ArchDiagramSpec | undefined)?.views ?? {})
+		parts.push(`view=${frame.view}${views.length > 1 ? ` (views: ${list(views)})` : ""}`)
+		if (frame.hidden.length > 0) parts.push(`hidden: ${list(frame.hidden)}`)
+	} else {
+		if (frame.view !== prev.view) parts.push(`view: ${prev.view} → ${frame.view}`)
+		const shown = prev.hidden.filter((id) => !frame.hidden.includes(id))
+		const hidden = frame.hidden.filter((id) => !prev.hidden.includes(id))
+		if (shown.length > 0) parts.push(`show: ${list(shown)}`)
+		if (hidden.length > 0) parts.push(`hide: ${list(hidden)}`)
+	}
+	const before = prev ?? { status: {}, notes: {}, labels: {}, moves: {} }
+	const statuses = changed(frame.status, before.status)
+	if (statuses.length > 0) parts.push(`status: ${statuses.map(([id, s]) => `${id}=${s ?? "normal"}`).join(", ")}`)
+	const notes = changed(frame.notes, before.notes)
+	if (notes.length > 0)
+		parts.push(`note: ${notes.map(([id, t]) => `${id}=${t === undefined ? "∅" : JSON.stringify(t)}`).join(", ")}`)
+	const labels = changed(frame.labels, before.labels)
+	if (labels.length > 0) {
+		parts.push(
+			`label: ${labels.map(([id, t]) => `${id}=${t === undefined ? "(original)" : JSON.stringify(t)}`).join(", ")}`,
+		)
+	}
+	const moves = changed(frame.moves, before.moves)
+	if (moves.length > 0) parts.push(`move: ${moves.map(([id, into]) => `${id} → ${into ?? "(home)"}`).join(", ")}`)
+	if (frame.focus.length > 0) parts.push(`focus: ${list(frame.focus)}`)
+	for (const packet of frame.packets) parts.push(`send: ${packet.path.join(" → ")}`)
+
+	return parts.length > 0 ? `Diagram: ${parts.join(" · ")}` : undefined
 }
