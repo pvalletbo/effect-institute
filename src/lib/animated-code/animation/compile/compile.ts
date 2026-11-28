@@ -22,7 +22,7 @@ import type {
 } from "@/lib/animated-code/slideshow"
 import type { AnimationDef, Snapshot } from "../animation"
 import { evaluateLinesForSnapshot } from "./evaluate"
-import { type Highlight, plainText, typescriptHighlighter } from "./highlight"
+import { type CodeLanguage, codeHighlighter, defaultCodeLanguage, type Highlight, plainText } from "./highlight"
 import { buildManifest, type ManifestLine } from "./manifest"
 import { compileLineContentFromAST, getPartVersion, hasMultipleVersions, isPartVisible, type Part } from "./parts"
 import { type ResolvedRange, type ResolvedSnapshot, resolveAnnotations } from "./resolve"
@@ -41,9 +41,12 @@ interface LinePartsInfo {
 // Main Compiler
 // ============================================================================
 
-/** Compile with TypeScript highlighting (what the course build ships). */
-export async function compileSlideshow(def: AnimationDef): Promise<CodeSlideshow> {
-	return compile(def, await typescriptHighlighter())
+/** Compile with syntax highlighting for `language` (what the course build ships). */
+export async function compileSlideshow(
+	def: AnimationDef,
+	language: CodeLanguage = defaultCodeLanguage,
+): Promise<CodeSlideshow> {
+	return compile(def, await codeHighlighter(language))
 }
 
 /**

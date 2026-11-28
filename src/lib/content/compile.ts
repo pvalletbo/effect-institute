@@ -13,6 +13,7 @@
 import { createHash } from "node:crypto"
 import { type Animation, type Snapshot, stack } from "@/lib/animated-code/animation/animation"
 import { evaluateCode } from "@/lib/animated-code/animation/compile/evaluate"
+import { type CodeLanguage, defaultCodeLanguage } from "@/lib/animated-code/animation/compile/highlight"
 import type { StepRef } from "@/lib/animated-code/flow"
 import {
 	type CompiledComponentFlow,
@@ -62,6 +63,8 @@ export interface CompiledAnimation {
 	readonly animation: Animation
 	readonly snapshots: readonly Snapshot[]
 	readonly steps: readonly StepRef[]
+	/** Language the build highlights the code as */
+	readonly language: CodeLanguage
 }
 
 // WordTiming imported from @/lib/tooling/types
@@ -189,24 +192,28 @@ export interface GroupContext {
 }
 
 /** Static code as a one-snapshot animation: one auto-ID line per source line */
-const staticAnimation = (code: string): CompiledAnimation => ({
+const staticAnimation = (code: string, language: CodeLanguage): CompiledAnimation => ({
 	animation: stack(...code.split("\n")),
 	snapshots: [{ slots: {}, annotations: [] }],
 	steps: [{ name: "start", at: "start" }],
+	language,
 })
 
 /**
  * Compile a section definition to output format.
+ * @param chapterLanguage - The chapter's default code language, used when the section names none
  */
 export function compileSection(
 	def: SectionDef,
 	groupContext?: GroupContext,
+	chapterLanguage?: CodeLanguage,
 ): CompiledSection & {
 	parsedWords: ParsedWordTiming[]
 	warnings?: FlowWarning[]
 } {
 	const { text, words } = parseTranscript(def.transcript)
 	const code = def.code ? extractCode(def.code) : ""
+	const language = def.language ?? chapterLanguage ?? defaultCodeLanguage
 
 	// Generate placeholder wordTimings from parsed words (no real timing data)
 	const parsedWords: ParsedWordTiming[] = words.map((w, i) => {
@@ -229,7 +236,7 @@ export function compileSection(
 	})
 
 	// Static code becomes a one-step animation so every section renders through the same player
-	let animationData: CompiledAnimation | undefined = code ? staticAnimation(code) : undefined
+	let animationData: CompiledAnimation | undefined = code ? staticAnimation(code, language) : undefined
 	let componentFlowData: CompiledComponentFlow | undefined
 	let warnings: FlowWarning[] | undefined
 	const transcriptWords = words.map((w) => w.word)
@@ -249,6 +256,7 @@ export function compileSection(
 			animation: def.code.animation,
 			snapshots,
 			steps,
+			language,
 		}
 
 		// Validate step words exist in transcript
@@ -405,17 +413,21 @@ export function compileSectionsWithGroups(
 			// Compile each section in the group with group context
 			item.sections.forEach((section, index) => {
 				result.push(
-					compileSection(section, {
-						groupId: item.id,
-						groupTitle: item.title,
-						isFirstInGroup: index === 0,
-						...(item.draft && { groupDraft: item.draft }),
-					}),
+					compileSection(
+						section,
+						{
+							groupId: item.id,
+							groupTitle: item.title,
+							isFirstInGroup: index === 0,
+							...(item.draft && { groupDraft: item.draft }),
+						},
+						def.language,
+					),
 				)
 			})
 		} else {
 			// Ungrouped section
-			result.push(compileSection(item))
+			result.push(compileSection(item, undefined, def.language))
 		}
 	}
 

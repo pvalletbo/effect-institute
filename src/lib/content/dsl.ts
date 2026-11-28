@@ -21,10 +21,11 @@
  * @module
  */
 
-import type { Animation } from "@/lib/animated-code/animation"
+import type { Animation, CodeLanguage } from "@/lib/animated-code/animation"
 import type { StepBuilder } from "@/lib/animated-code/flow"
 import { ChapterId, GroupId, SectionId } from "@/lib/tooling/types"
 
+export type { CodeLanguage } from "@/lib/animated-code/animation"
 export type { StepBuilder } from "@/lib/animated-code/flow"
 // Re-export flow builder for convenience (sections use `on` to define steps)
 export { on } from "@/lib/animated-code/flow"
@@ -46,6 +47,8 @@ export interface SectionDef {
 	readonly transcript: string
 	/** Static code string or animated code block */
 	readonly code?: CodeDef
+	/** Language the code is highlighted as. Defaults to the chapter's language, then `"typescript"`. */
+	readonly language?: CodeLanguage
 	/** Step-driven component flow */
 	readonly component?: ComponentFlow
 	/** Dictionary definitions for words (word → definition) */
@@ -89,6 +92,8 @@ export interface ChapterDef {
 	readonly comingSoon?: boolean
 	/** Explicit ordering (lower numbers first). Chapters without order are sorted alphabetically after ordered ones. */
 	readonly order?: number
+	/** Default code language for every section in the chapter (a section's own `language` wins) */
+	readonly language?: CodeLanguage
 }
 
 // ============================================================================
@@ -150,7 +155,7 @@ export function chapter(
 	id: string,
 	title: string,
 	items: readonly ChapterItem[],
-	options?: { description?: string; draft?: boolean; comingSoon?: boolean; order?: number },
+	options?: { description?: string; draft?: boolean; comingSoon?: boolean; order?: number; language?: CodeLanguage },
 ): ChapterDef {
 	return { id: ChapterId.make(id), title, items, ...options }
 }

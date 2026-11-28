@@ -224,7 +224,9 @@ export const makeBuilder = (ctx: CourseContext, loader: Loader, pruner: ReturnTy
 			}
 
 			const animation = compiled.animation
-			const slideshowData = animation ? yield* Effect.promise(() => compileSlideshow(animation)) : undefined
+			const slideshowData = animation
+				? yield* Effect.promise(() => compileSlideshow(animation, animation.language))
+				: undefined
 			const steps = animation?.steps
 
 			// Precompute step times when timings match the transcript
