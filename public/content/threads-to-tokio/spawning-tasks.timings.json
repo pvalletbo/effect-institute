@@ -1,0 +1,487 @@
+{
+	"wordTimings": [
+		{
+			"index": 0,
+			"word": "In",
+			"start": 0.25,
+			"end": 0.35
+		},
+		{
+			"index": 1,
+			"word": "main,",
+			"start": 0.35,
+			"end": 0.7
+		},
+		{
+			"index": 2,
+			"word": "two",
+			"start": 0.763,
+			"end": 0.975
+		},
+		{
+			"index": 3,
+			"word": "things",
+			"start": 0.975,
+			"end": 1.288
+		},
+		{
+			"index": 4,
+			"word": "change.",
+			"start": 1.288,
+			"end": 2.075
+		},
+		{
+			"index": 5,
+			"word": "The",
+			"start": 2.2,
+			"end": 2.3
+		},
+		{
+			"index": 6,
+			"word": "#[tokio::main]",
+			"start": 2.3,
+			"end": 3.025
+		},
+		{
+			"index": 7,
+			"word": "attribute",
+			"start": 3.025,
+			"end": 3.6
+		},
+		{
+			"index": 8,
+			"word": "starts",
+			"start": 3.6,
+			"end": 3.938
+		},
+		{
+			"index": 9,
+			"word": "the",
+			"start": 3.938,
+			"end": 4.025
+		},
+		{
+			"index": 10,
+			"word": "Tokio",
+			"start": 4.025,
+			"end": 4.525
+		},
+		{
+			"index": 11,
+			"word": "runtime,",
+			"start": 4.525,
+			"end": 5.325
+		},
+		{
+			"index": 12,
+			"word": "accepting",
+			"start": 5.425,
+			"end": 5.888
+		},
+		{
+			"index": 13,
+			"word": "a",
+			"start": 5.888,
+			"end": 5.95
+		},
+		{
+			"index": 14,
+			"word": "connection",
+			"start": 5.95,
+			"end": 6.45
+		},
+		{
+			"index": 15,
+			"word": "becomes",
+			"start": 6.45,
+			"end": 6.788
+		},
+		{
+			"index": 16,
+			"word": "an",
+			"start": 6.788,
+			"end": 6.875
+		},
+		{
+			"index": 17,
+			"word": ".await,",
+			"start": 6.875,
+			"end": 7.475
+		},
+		{
+			"index": 18,
+			"word": "and",
+			"start": 7.55,
+			"end": 7.688
+		},
+		{
+			"index": 19,
+			"word": "thread::spawn",
+			"start": 7.688,
+			"end": 8.313
+		},
+		{
+			"index": 20,
+			"word": "becomes",
+			"start": 8.313,
+			"end": 8.675
+		},
+		{
+			"index": 21,
+			"word": "tokio::spawn.",
+			"start": 8.675,
+			"end": 10.05
+		},
+		{
+			"index": 22,
+			"word": "A",
+			"start": 11.1,
+			"end": 11.175
+		},
+		{
+			"index": 23,
+			"word": "connection",
+			"start": 11.175,
+			"end": 11.7
+		},
+		{
+			"index": 24,
+			"word": "no",
+			"start": 11.7,
+			"end": 11.9
+		},
+		{
+			"index": 25,
+			"word": "longer",
+			"start": 11.9,
+			"end": 12.225
+		},
+		{
+			"index": 26,
+			"word": "gets",
+			"start": 12.225,
+			"end": 12.438
+		},
+		{
+			"index": 27,
+			"word": "a",
+			"start": 12.438,
+			"end": 12.513
+		},
+		{
+			"index": 28,
+			"word": "thread",
+			"start": 12.513,
+			"end": 12.763
+		},
+		{
+			"index": 29,
+			"word": "of",
+			"start": 12.763,
+			"end": 12.838
+		},
+		{
+			"index": 30,
+			"word": "its",
+			"start": 12.838,
+			"end": 13
+		},
+		{
+			"index": 31,
+			"word": "own.",
+			"start": 13,
+			"end": 13.65
+		},
+		{
+			"index": 32,
+			"word": "It",
+			"start": 13.75,
+			"end": 13.888
+		},
+		{
+			"index": 33,
+			"word": "becomes",
+			"start": 13.888,
+			"end": 14.288
+		},
+		{
+			"index": 34,
+			"word": "a",
+			"start": 14.288,
+			"end": 14.35
+		},
+		{
+			"index": 35,
+			"word": "task:",
+			"start": 14.35,
+			"end": 15.125
+		},
+		{
+			"index": 36,
+			"word": "a",
+			"start": 15.225,
+			"end": 15.337
+		},
+		{
+			"index": 37,
+			"word": "small",
+			"start": 15.337,
+			"end": 15.65
+		},
+		{
+			"index": 38,
+			"word": "state",
+			"start": 15.65,
+			"end": 15.938
+		},
+		{
+			"index": 39,
+			"word": "machine",
+			"start": 15.938,
+			"end": 16.35
+		},
+		{
+			"index": 40,
+			"word": "that",
+			"start": 16.35,
+			"end": 16.463
+		},
+		{
+			"index": 41,
+			"word": "the",
+			"start": 16.463,
+			"end": 16.55
+		},
+		{
+			"index": 42,
+			"word": "runtime",
+			"start": 16.55,
+			"end": 17.038
+		},
+		{
+			"index": 43,
+			"word": "schedules",
+			"start": 17.038,
+			"end": 17.463
+		},
+		{
+			"index": 44,
+			"word": "onto",
+			"start": 17.463,
+			"end": 17.663
+		},
+		{
+			"index": 45,
+			"word": "a",
+			"start": 17.663,
+			"end": 17.725
+		},
+		{
+			"index": 46,
+			"word": "few",
+			"start": 17.725,
+			"end": 17.925
+		},
+		{
+			"index": 47,
+			"word": "worker",
+			"start": 17.925,
+			"end": 18.238
+		},
+		{
+			"index": 48,
+			"word": "threads,",
+			"start": 18.238,
+			"end": 18.9
+		},
+		{
+			"index": 49,
+			"word": "one",
+			"start": 19,
+			"end": 19.225
+		},
+		{
+			"index": 50,
+			"word": "per",
+			"start": 19.225,
+			"end": 19.438
+		},
+		{
+			"index": 51,
+			"word": "CPU",
+			"start": 19.438,
+			"end": 20.025
+		},
+		{
+			"index": 52,
+			"word": "core",
+			"start": 20.025,
+			"end": 20.3
+		},
+		{
+			"index": 53,
+			"word": "by",
+			"start": 20.3,
+			"end": 20.475
+		},
+		{
+			"index": 54,
+			"word": "default.",
+			"start": 20.475,
+			"end": 21.325
+		},
+		{
+			"index": 55,
+			"word": "Ten",
+			"start": 22.025,
+			"end": 22.25
+		},
+		{
+			"index": 56,
+			"word": "thousand",
+			"start": 22.25,
+			"end": 22.675
+		},
+		{
+			"index": 57,
+			"word": "couriers",
+			"start": 22.675,
+			"end": 23.15
+		},
+		{
+			"index": 58,
+			"word": "are",
+			"start": 23.15,
+			"end": 23.25
+		},
+		{
+			"index": 59,
+			"word": "now",
+			"start": 23.25,
+			"end": 23.463
+		},
+		{
+			"index": 60,
+			"word": "ten",
+			"start": 23.463,
+			"end": 23.725
+		},
+		{
+			"index": 61,
+			"word": "thousand",
+			"start": 23.725,
+			"end": 24.15
+		},
+		{
+			"index": 62,
+			"word": "tasks,",
+			"start": 24.15,
+			"end": 25
+		},
+		{
+			"index": 63,
+			"word": "each",
+			"start": 25.1,
+			"end": 25.35
+		},
+		{
+			"index": 64,
+			"word": "only",
+			"start": 25.35,
+			"end": 25.638
+		},
+		{
+			"index": 65,
+			"word": "as",
+			"start": 25.638,
+			"end": 25.788
+		},
+		{
+			"index": 66,
+			"word": "big",
+			"start": 25.788,
+			"end": 26.013
+		},
+		{
+			"index": 67,
+			"word": "as",
+			"start": 26.013,
+			"end": 26.15
+		},
+		{
+			"index": 68,
+			"word": "the",
+			"start": 26.15,
+			"end": 26.25
+		},
+		{
+			"index": 69,
+			"word": "data",
+			"start": 26.25,
+			"end": 26.625
+		},
+		{
+			"index": 70,
+			"word": "it",
+			"start": 26.625,
+			"end": 26.725
+		},
+		{
+			"index": 71,
+			"word": "keeps",
+			"start": 26.725,
+			"end": 26.963
+		},
+		{
+			"index": 72,
+			"word": "across",
+			"start": 26.963,
+			"end": 27.288
+		},
+		{
+			"index": 73,
+			"word": "an",
+			"start": 27.288,
+			"end": 27.375
+		},
+		{
+			"index": 74,
+			"word": ".await,",
+			"start": 27.375,
+			"end": 28
+		},
+		{
+			"index": 75,
+			"word": "sharing",
+			"start": 28.113,
+			"end": 28.525
+		},
+		{
+			"index": 76,
+			"word": "a",
+			"start": 28.525,
+			"end": 28.6
+		},
+		{
+			"index": 77,
+			"word": "handful",
+			"start": 28.6,
+			"end": 29.013
+		},
+		{
+			"index": 78,
+			"word": "of",
+			"start": 29.013,
+			"end": 29.125
+		},
+		{
+			"index": 79,
+			"word": "threads.",
+			"start": 29.125,
+			"end": 29.95
+		}
+	],
+	"textHash": "8c9e858c13d5de56",
+	"wordCount": 80,
+	"source": "generated"
+}

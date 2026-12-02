@@ -1,0 +1,331 @@
+{
+	"wordTimings": [
+		{
+			"index": 0,
+			"word": "Here",
+			"start": 0.375,
+			"end": 0.675
+		},
+		{
+			"index": 1,
+			"word": "is",
+			"start": 0.675,
+			"end": 0.8
+		},
+		{
+			"index": 2,
+			"word": "how",
+			"start": 0.8,
+			"end": 1.025
+		},
+		{
+			"index": 3,
+			"word": "an",
+			"start": 1.025,
+			"end": 1.225
+		},
+		{
+			"index": 4,
+			"word": "order",
+			"start": 1.225,
+			"end": 1.638
+		},
+		{
+			"index": 5,
+			"word": "status",
+			"start": 1.638,
+			"end": 2.125
+		},
+		{
+			"index": 6,
+			"word": "was",
+			"start": 2.125,
+			"end": 2.338
+		},
+		{
+			"index": 7,
+			"word": "fetched",
+			"start": 2.338,
+			"end": 2.7
+		},
+		{
+			"index": 8,
+			"word": "before",
+			"start": 2.7,
+			"end": 3.05
+		},
+		{
+			"index": 9,
+			"word": "the",
+			"start": 3.05,
+			"end": 3.188
+		},
+		{
+			"index": 10,
+			"word": "change.",
+			"start": 3.188,
+			"end": 4.1
+		},
+		{
+			"index": 11,
+			"word": "The",
+			"start": 4.288,
+			"end": 4.438
+		},
+		{
+			"index": 12,
+			"word": "call",
+			"start": 4.438,
+			"end": 4.75
+		},
+		{
+			"index": 13,
+			"word": "to",
+			"start": 4.75,
+			"end": 4.838
+		},
+		{
+			"index": 14,
+			"word": "the",
+			"start": 4.838,
+			"end": 4.925
+		},
+		{
+			"index": 15,
+			"word": "payments",
+			"start": 4.925,
+			"end": 5.363
+		},
+		{
+			"index": 16,
+			"word": "client",
+			"start": 5.363,
+			"end": 5.825
+		},
+		{
+			"index": 17,
+			"word": "had",
+			"start": 5.825,
+			"end": 6.025
+		},
+		{
+			"index": 18,
+			"word": "no",
+			"start": 6.025,
+			"end": 6.263
+		},
+		{
+			"index": 19,
+			"word": "timeout,",
+			"start": 6.263,
+			"end": 7.05
+		},
+		{
+			"index": 20,
+			"word": "so",
+			"start": 7.188,
+			"end": 7.475
+		},
+		{
+			"index": 21,
+			"word": "one",
+			"start": 7.475,
+			"end": 7.825
+		},
+		{
+			"index": 22,
+			"word": "slow",
+			"start": 7.825,
+			"end": 8.225
+		},
+		{
+			"index": 23,
+			"word": "dependency",
+			"start": 8.225,
+			"end": 8.988
+		},
+		{
+			"index": 24,
+			"word": "blocked",
+			"start": 8.988,
+			"end": 9.375
+		},
+		{
+			"index": 25,
+			"word": "the",
+			"start": 9.375,
+			"end": 9.5
+		},
+		{
+			"index": 26,
+			"word": "whole",
+			"start": 9.5,
+			"end": 9.75
+		},
+		{
+			"index": 27,
+			"word": "request.",
+			"start": 9.75,
+			"end": 10.725
+		},
+		{
+			"index": 28,
+			"word": "The",
+			"start": 11.35,
+			"end": 11.463
+		},
+		{
+			"index": 29,
+			"word": "fix",
+			"start": 11.463,
+			"end": 11.788
+		},
+		{
+			"index": 30,
+			"word": "wraps",
+			"start": 11.788,
+			"end": 12.125
+		},
+		{
+			"index": 31,
+			"word": "the",
+			"start": 12.125,
+			"end": 12.263
+		},
+		{
+			"index": 32,
+			"word": "call",
+			"start": 12.263,
+			"end": 12.625
+		},
+		{
+			"index": 33,
+			"word": "in",
+			"start": 12.625,
+			"end": 12.75
+		},
+		{
+			"index": 34,
+			"word": "withTimeoutOrNull",
+			"start": 12.75,
+			"end": 14.113
+		},
+		{
+			"index": 35,
+			"word": "and",
+			"start": 14.113,
+			"end": 14.263
+		},
+		{
+			"index": 36,
+			"word": "falls",
+			"start": 14.263,
+			"end": 14.625
+		},
+		{
+			"index": 37,
+			"word": "back",
+			"start": 14.625,
+			"end": 14.925
+		},
+		{
+			"index": 38,
+			"word": "to",
+			"start": 14.925,
+			"end": 15.013
+		},
+		{
+			"index": 39,
+			"word": "the",
+			"start": 15.013,
+			"end": 15.125
+		},
+		{
+			"index": 40,
+			"word": "last",
+			"start": 15.125,
+			"end": 15.538
+		},
+		{
+			"index": 41,
+			"word": "cached",
+			"start": 15.538,
+			"end": 15.963
+		},
+		{
+			"index": 42,
+			"word": "status.",
+			"start": 15.963,
+			"end": 16.95
+		},
+		{
+			"index": 43,
+			"word": "Now",
+			"start": 17.125,
+			"end": 17.563
+		},
+		{
+			"index": 44,
+			"word": "a",
+			"start": 17.563,
+			"end": 17.7
+		},
+		{
+			"index": 45,
+			"word": "slow",
+			"start": 17.7,
+			"end": 18.088
+		},
+		{
+			"index": 46,
+			"word": "payment",
+			"start": 18.088,
+			"end": 18.513
+		},
+		{
+			"index": 47,
+			"word": "service",
+			"start": 18.513,
+			"end": 18.963
+		},
+		{
+			"index": 48,
+			"word": "costs",
+			"start": 18.963,
+			"end": 19.363
+		},
+		{
+			"index": 49,
+			"word": "us",
+			"start": 19.363,
+			"end": 19.575
+		},
+		{
+			"index": 50,
+			"word": "at",
+			"start": 19.575,
+			"end": 19.675
+		},
+		{
+			"index": 51,
+			"word": "most",
+			"start": 19.675,
+			"end": 19.938
+		},
+		{
+			"index": 52,
+			"word": "two",
+			"start": 19.938,
+			"end": 20.188
+		},
+		{
+			"index": 53,
+			"word": "seconds.",
+			"start": 20.188,
+			"end": 21.1
+		}
+	],
+	"textHash": "57a623fe58c14341",
+	"wordCount": 54,
+	"source": "generated"
+}

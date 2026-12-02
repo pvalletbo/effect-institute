@@ -1,0 +1,277 @@
+{
+	"wordTimings": [
+		{
+			"index": 0,
+			"word": "In",
+			"start": 0.3,
+			"end": 0.388
+		},
+		{
+			"index": 1,
+			"word": "the",
+			"start": 0.388,
+			"end": 0.488
+		},
+		{
+			"index": 2,
+			"word": "Rust",
+			"start": 0.488,
+			"end": 0.775
+		},
+		{
+			"index": 3,
+			"word": "service,",
+			"start": 0.775,
+			"end": 1.45
+		},
+		{
+			"index": 4,
+			"word": "the",
+			"start": 1.55,
+			"end": 1.65
+		},
+		{
+			"index": 5,
+			"word": "handler",
+			"start": 1.65,
+			"end": 2.138
+		},
+		{
+			"index": 6,
+			"word": "used",
+			"start": 2.138,
+			"end": 2.388
+		},
+		{
+			"index": 7,
+			"word": "to",
+			"start": 2.388,
+			"end": 2.513
+		},
+		{
+			"index": 8,
+			"word": "unwrap",
+			"start": 2.513,
+			"end": 3
+		},
+		{
+			"index": 9,
+			"word": "the",
+			"start": 3,
+			"end": 3.1
+		},
+		{
+			"index": 10,
+			"word": "database",
+			"start": 3.1,
+			"end": 3.65
+		},
+		{
+			"index": 11,
+			"word": "result",
+			"start": 3.65,
+			"end": 4.325
+		},
+		{
+			"index": 12,
+			"word": "and",
+			"start": 4.325,
+			"end": 4.488
+		},
+		{
+			"index": 13,
+			"word": "crash",
+			"start": 4.488,
+			"end": 4.975
+		},
+		{
+			"index": 14,
+			"word": "on",
+			"start": 4.975,
+			"end": 5.163
+		},
+		{
+			"index": 15,
+			"word": "any",
+			"start": 5.163,
+			"end": 5.425
+		},
+		{
+			"index": 16,
+			"word": "error.",
+			"start": 5.425,
+			"end": 6.25
+		},
+		{
+			"index": 17,
+			"word": "We",
+			"start": 6.4,
+			"end": 6.563
+		},
+		{
+			"index": 18,
+			"word": "changed",
+			"start": 6.563,
+			"end": 6.963
+		},
+		{
+			"index": 19,
+			"word": "it",
+			"start": 6.963,
+			"end": 7.05
+		},
+		{
+			"index": 20,
+			"word": "to",
+			"start": 7.05,
+			"end": 7.15
+		},
+		{
+			"index": 21,
+			"word": "return",
+			"start": 7.15,
+			"end": 7.525
+		},
+		{
+			"index": 22,
+			"word": "a",
+			"start": 7.525,
+			"end": 7.6
+		},
+		{
+			"index": 23,
+			"word": "Result",
+			"start": 7.6,
+			"end": 8.325
+		},
+		{
+			"index": 24,
+			"word": "and",
+			"start": 8.325,
+			"end": 8.488
+		},
+		{
+			"index": 25,
+			"word": "pass",
+			"start": 8.488,
+			"end": 8.875
+		},
+		{
+			"index": 26,
+			"word": "errors",
+			"start": 8.875,
+			"end": 9.3
+		},
+		{
+			"index": 27,
+			"word": "up",
+			"start": 9.3,
+			"end": 9.488
+		},
+		{
+			"index": 28,
+			"word": "with",
+			"start": 9.488,
+			"end": 9.613
+		},
+		{
+			"index": 29,
+			"word": "the",
+			"start": 9.613,
+			"end": 9.7
+		},
+		{
+			"index": 30,
+			"word": "question",
+			"start": 9.7,
+			"end": 10.175
+		},
+		{
+			"index": 31,
+			"word": "mark",
+			"start": 10.175,
+			"end": 10.4
+		},
+		{
+			"index": 32,
+			"word": "operator.",
+			"start": 10.4,
+			"end": 11.25
+		},
+		{
+			"index": 33,
+			"word": "Now",
+			"start": 11.825,
+			"end": 12.1
+		},
+		{
+			"index": 34,
+			"word": "a",
+			"start": 12.1,
+			"end": 12.213
+		},
+		{
+			"index": 35,
+			"word": "failed",
+			"start": 12.213,
+			"end": 12.6
+		},
+		{
+			"index": 36,
+			"word": "query",
+			"start": 12.6,
+			"end": 13
+		},
+		{
+			"index": 37,
+			"word": "becomes",
+			"start": 13,
+			"end": 13.363
+		},
+		{
+			"index": 38,
+			"word": "a",
+			"start": 13.363,
+			"end": 13.438
+		},
+		{
+			"index": 39,
+			"word": "503",
+			"start": 13.438,
+			"end": 14.225
+		},
+		{
+			"index": 40,
+			"word": "response",
+			"start": 14.225,
+			"end": 15.1
+		},
+		{
+			"index": 41,
+			"word": "instead",
+			"start": 15.1,
+			"end": 15.463
+		},
+		{
+			"index": 42,
+			"word": "of",
+			"start": 15.463,
+			"end": 15.538
+		},
+		{
+			"index": 43,
+			"word": "a",
+			"start": 15.538,
+			"end": 15.6
+		},
+		{
+			"index": 44,
+			"word": "panic.",
+			"start": 15.6,
+			"end": 16.3
+		}
+	],
+	"textHash": "b0f32a35a4164966",
+	"wordCount": 45,
+	"source": "generated"
+}
