@@ -20,7 +20,6 @@ export const spawningTasks = section("spawning-tasks", {
 			on("accepting")
 				.slots({
 					netCrate: "tokio",
-					threadUse: "hidden",
 					awaitBind: "shown",
 					loopHead: "loop",
 					tuple: "shown",
@@ -29,7 +28,12 @@ export const spawningTasks = section("spawning-tasks", {
 				})
 				.focus.range("bind", "accept")
 				.cursor("listener.accept().await"),
-			on("tokio::spawn").slots({ spawnPath: "tokio", closure: "hidden" }).focus("spawn").cursor("tokio::spawn"),
+			on("tokio::spawn")
+				.slots({ spawnPath: "tokio", closure: "hidden", threadUse: "hidden" })
+				.burn("thread")
+				.sound("fire")
+				.focus("spawn")
+				.cursor("tokio::spawn"),
 			on("task").focus("spawn").cursor("handle(stream)"),
 			on("Ten").focus.all().cursor.clear(),
 		],

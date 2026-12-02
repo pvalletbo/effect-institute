@@ -130,6 +130,14 @@ const table = {
 		{ to: "spookyRadioFilter" },
 	),
 
+	/* Fire: a roar (brown noise → gain → lowpass) and crackles (white noise → gain → bandpass) */
+	fireRoarFilter: node(Tone.Filter, { frequency: 500, type: "lowpass", rolloff: -12 }),
+	fireRoarGain: node(Tone.Gain, { gain: 0 }, { to: "fireRoarFilter" }),
+	fireRoarNoise: node(Tone.Noise, { type: "brown" }, { to: "fireRoarGain", runs: true }),
+	fireCrackleFilter: node(Tone.Filter, { frequency: 2200, type: "bandpass", Q: 0.8 }),
+	fireCrackleGain: node(Tone.Gain, { gain: 0 }, { to: "fireCrackleFilter" }),
+	fireCrackleNoise: node(Tone.Noise, { type: "white" }, { to: "fireCrackleGain", runs: true }),
+
 	/* Orchestral strings: synth → chorus → vibrato → lowpass */
 	orchestralFilter: node(Tone.Filter, { frequency: 800, type: "lowpass", rolloff: -12 }),
 	orchestralVibrato: node(Tone.Vibrato, { frequency: 5, depth: 0.1, type: "sine" }, { to: "orchestralFilter" }),

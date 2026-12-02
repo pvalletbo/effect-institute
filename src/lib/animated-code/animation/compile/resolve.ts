@@ -50,7 +50,7 @@ export interface ResolvedPoint {
 }
 
 /** Annotation kinds that land on characters */
-export type TargetKind = "cursor" | "burst" | "bright" | "glow" | "squiggle" | "mark" | "status" | "spotlight"
+export type TargetKind = "cursor" | "burst" | "bright" | "glow" | "squiggle" | "mark" | "status" | "spotlight" | "burn"
 
 /** An annotation target that matches nothing in the snapshot's code */
 export interface AnnotationMiss {
@@ -75,6 +75,8 @@ export interface ResolvedSnapshot {
 	readonly status: ReadonlyArray<ResolvedRange & { readonly status: StatusKind }>
 	readonly cursor?: ResolvedPoint & { readonly type?: CursorType }
 	readonly bursts: ReadonlyArray<ResolvedPoint & { readonly emoji: readonly string[]; readonly count: number }>
+	/** Lines that burn away: shown by the previous snapshot, gone in this one */
+	readonly burningLines: readonly string[]
 	readonly say?: string
 	readonly sound?: AnimationSoundName
 	/** Targets that match nothing, in annotation order */
@@ -96,11 +98,13 @@ const textTarget = (ann: {
 
 /**
  * Resolve a snapshot's annotations against the lines it shows. Later Focus, Spotlight, Cursor,
- * Say and Sound annotations replace earlier ones; the rest accumulate.
+ * Say and Sound annotations replace earlier ones; the rest accumulate. Burn targets lines that
+ * leave, so it needs the lines the previous snapshot shows.
  */
 export function resolveAnnotations(
 	lines: ReadonlyArray<Pick<EvaluatedLine, "id" | "text">>,
 	annotations: readonly Annotation[],
+	previousLines: ReadonlyArray<Pick<EvaluatedLine, "id">> = [],
 ): ResolvedSnapshot {
 	const indexed = indexLines(lines)
 	const missing: AnnotationMiss[] = []
@@ -111,6 +115,7 @@ export function resolveAnnotations(
 	const status: Array<ResolvedRange & { status: StatusKind }> = []
 	const bursts: Array<ResolvedPoint & { emoji: readonly string[]; count: number }> = []
 	const backgrounds = new Map<string, LineBackground>()
+	const burningLines: string[] = []
 	let focusedLineIds: ReadonlySet<string> | undefined
 	let spotlight: ResolvedSnapshot["spotlight"]
 	let cursor: ResolvedSnapshot["cursor"]
@@ -154,6 +159,14 @@ export function resolveAnnotations(
 			case "Background":
 				backgrounds.set(ann.lineId, ann.style)
 				break
+			case "Burn": {
+				for (const lineId of ann.lines) {
+					const leaves = previousLines.some((l) => l.id === lineId) && !lines.some((l) => l.id === lineId)
+					if (leaves) burningLines.push(lineId)
+					else missing.push({ kind: "burn", target: { line: lineId } })
+				}
+				break
+			}
 			case "Sound":
 				sound = ann.name
 				break
@@ -216,6 +229,7 @@ export function resolveAnnotations(
 		status,
 		...(cursor && { cursor }),
 		bursts,
+		burningLines,
 		...(say !== undefined && { say }),
 		...(sound && { sound }),
 		missing,

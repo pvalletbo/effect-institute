@@ -17,7 +17,7 @@ const expected: Record<string, string> = {
 	"threads-to-tokio/async-handler": "d3b253aaa3fdbedf",
 	"threads-to-tokio/blocked-threads": "818de6fc84cf3aa3",
 	"threads-to-tokio/blocking-work": "4732827049c97d83",
-	"threads-to-tokio/spawning-tasks": "ea34328c76748496",
+	"threads-to-tokio/spawning-tasks": "409301b89e41cffd",
 	"threads-to-tokio/thread-per-connection": "a980f2c360ee4b05",
 }
 

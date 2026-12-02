@@ -8,6 +8,7 @@ import { responsiveSettingsAtom } from "@/atoms/responsiveSettings"
 import type { CodeSlideshow, FrameLine, Overlay, Spotlight, StatusIndicators } from "@/lib/animated-code/slideshow"
 import { getGlowColor, getHighlightColor } from "../annotation-colors"
 import {
+	BURN_COLLAPSE_MS,
 	CONTAINER_TRANSITION,
 	LINE_ANIMATE_BLUR,
 	LINE_ANIMATE_OPACITY,
@@ -19,9 +20,11 @@ import {
 } from "../constants"
 import { NeoCodeMeasurementsProvider } from "../hooks/NeoCodeMeasurementsContext"
 import { NeoCodeMeasurementsManager } from "../hooks/NeoCodeMeasurementsManager"
+import { useBurningLines } from "../hooks/useBurningLines"
 import { useFrame } from "../useFrame"
 import { BurstEffect } from "./BurstEffect"
 import { Cursor } from "./Cursor"
+import { LineBurn } from "./LineBurn"
 import { LineParts } from "./LineParts"
 import { MeasurementLine } from "./MeasurementLine"
 import { SingleGlow } from "./SingleGlow"
@@ -96,6 +99,10 @@ interface CodeLineProps {
 	spotlight?: Spotlight
 	status?: StatusIndicators
 	brightRanges?: readonly Overlay[]
+	/** Seconds to wait before moving or appearing, while a line that left burns */
+	delay?: number
+	/** The line is burning away: hide it at once, because LineBurn draws it */
+	burning?: boolean
 	/** Render the hidden measurement replica (cursor target line) */
 	withMeasurementLine?: boolean
 }
@@ -116,6 +123,8 @@ const CodeLine = React.memo(function CodeLine({
 	spotlight,
 	status,
 	brightRanges,
+	delay = 0,
+	burning = false,
 	withMeasurementLine = false,
 }: CodeLineProps) {
 	const backgroundClass = visible && line.background ? LINE_BACKGROUND_CLASSES[line.background] : undefined
@@ -139,8 +148,12 @@ const CodeLine = React.memo(function CodeLine({
 			initial={mountStatic ? false : { y, opacity: LINE_INITIAL_OPACITY }}
 			animate={{ y, opacity }}
 			transition={{
-				opacity: LINE_OPACITY_TRANSITION,
-				y: LINE_TRANSITION,
+				opacity: burning
+					? { duration: 0 }
+					: visible && line.entering && delay > 0
+						? { ...LINE_OPACITY_TRANSITION, delay }
+						: LINE_OPACITY_TRANSITION,
+				y: delay > 0 ? { ...LINE_TRANSITION, delay } : LINE_TRANSITION,
 			}}
 		>
 			<motion.div
@@ -237,6 +250,19 @@ export function NeoCodeBlock({ data, snapshot, className, style }: NeoCodeBlockP
 	const frame = useFrame(data, snapshot)
 	const hiddenLines = useLinePool(data, frame?.lines ?? [], lineHeight)
 
+	const { burning, collapseIn, extinguish } = useBurningLines(data, snapshot, frame, lineHeight)
+	const burningIds = new Set(burning.map((b) => b.line.lineId))
+	const delay = collapseIn / 1000
+
+	// Lines move again once a burn's gap closes, so overlays have to follow them then
+	const lastBurn = burning[burning.length - 1]
+	React.useEffect(() => {
+		if (!lastBurn) return
+		const wait = Math.max(0, lastBurn.startedAt + BURN_COLLAPSE_MS - performance.now())
+		const timeoutId = window.setTimeout(() => manager.activateFor(1600), wait)
+		return () => window.clearTimeout(timeoutId)
+	}, [manager, lastBurn])
+
 	if (!frame) {
 		return null
 	}
@@ -274,7 +300,7 @@ export function NeoCodeBlock({ data, snapshot, className, style }: NeoCodeBlockP
 				style={mergedStyle}
 				initial={false}
 				animate={{ height: containerHeight }}
-				transition={CONTAINER_TRANSITION}
+				transition={delay > 0 ? { ...CONTAINER_TRANSITION, delay } : CONTAINER_TRANSITION}
 			>
 				{/* Current frame lines */}
 				{frame.lines.map((line, lineIndex) => (
@@ -290,6 +316,7 @@ export function NeoCodeBlock({ data, snapshot, className, style }: NeoCodeBlockP
 						{...(frame.spotlight && { spotlight: frame.spotlight })}
 						{...(frame.status && { status: frame.status })}
 						brightRanges={frame.brightRanges}
+						delay={delay}
 						withMeasurementLine={frame.cursor?.lineIndex === lineIndex}
 					/>
 				))}
@@ -305,7 +332,13 @@ export function NeoCodeBlock({ data, snapshot, className, style }: NeoCodeBlockP
 						visible={false}
 						mountStatic={mountStatic}
 						isAnimating={isAnimating}
+						burning={burningIds.has(entry.line.lineId)}
 					/>
+				))}
+
+				{/* Lines burning away, drawn over everything else while their fire lasts */}
+				{burning.map((b) => (
+					<LineBurn key={b.key} line={b.line} y={b.y} lineHeight={lineHeight} onDone={() => extinguish(b.key)} />
 				))}
 
 				{/* Glow layer */}

@@ -40,6 +40,19 @@ describe("validateFlowPatterns", () => {
 		])
 	})
 
+	it("accepts burning only lines the step itself hides", () => {
+		const anim = stack(line("keep", "keep()"), slot("old", { shown: line("old", "old()") }))
+		const hide = () => on("gone").slots({ old: "hidden" }).burn("old")
+		expect(validate(anim, [hide()])).toHaveLength(0)
+		expect(misses(anim, [on("still").burn("keep")])).toEqual([["still", "burn", "line keep, hidden by this step"]])
+		expect(misses(anim, [on("typo").slots({ old: "hidden" }).burn("odl")])).toEqual([
+			["typo", "burn", "line odl, hidden by this step"],
+		])
+		expect(misses(anim, [on("early").slots({ old: "hidden" }), on("late").burn("old")])).toEqual([
+			["late", "burn", "line old, hidden by this step"],
+		])
+	})
+
 	it("does not match patterns across line boundaries", () => {
 		expect(validate(stack(line("a", "a"), line("b", "b")), [on("x").cursor("a\nb")])).toHaveLength(1)
 	})

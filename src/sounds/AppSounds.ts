@@ -428,6 +428,31 @@ class AppSoundSystem extends ToneSoundSystem {
 		this.nodes?.spookyWindFilter.frequency.exponentialRampToValueAtTime(150, now + 0.7)
 	}
 
+	/** Crackling fire that flares up, then dies down with the flames of a burning line. */
+	async playFire() {
+		if (!(await this.ready())) return
+		const roar = this.nodes?.fireRoarGain.gain
+		const crackle = this.nodes?.fireCrackleGain.gain
+		if (!roar || !crackle) return
+
+		const now = Tone.now()
+		roar.cancelScheduledValues(now)
+		roar.setValueAtTime(0, now)
+		roar.linearRampToValueAtTime(0.9, now + 0.25)
+		// Uneven, like flames in a draft
+		for (let t = 0.35; t < 1.15; t += 0.1) roar.linearRampToValueAtTime(0.6 + Math.random() * 0.4, now + t)
+		roar.linearRampToValueAtTime(0, now + 1.8)
+
+		crackle.cancelScheduledValues(now)
+		crackle.setValueAtTime(0, now)
+		for (let t = 0.05; t < 1.6; t += 0.04 + Math.random() * 0.09) {
+			const dying = t < 1.1 ? 1 : (1.7 - t) / 0.6
+			crackle.setValueAtTime(0, now + t)
+			crackle.linearRampToValueAtTime((0.25 + Math.random() * 0.75) * dying, now + t + 0.002)
+			crackle.linearRampToValueAtTime(0, now + t + 0.012 + Math.random() * 0.02)
+		}
+	}
+
 	/** Ghost radio - lo-fi transmission with eerie tone cutting through. */
 	async playSpookyRadio() {
 		if (!(await this.ready())) return

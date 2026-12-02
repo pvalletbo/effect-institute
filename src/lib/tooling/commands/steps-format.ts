@@ -112,11 +112,13 @@ function summaryLine(preview: StepPreview, located: ReturnType<typeof locateAnno
 	let burst: Burst | undefined
 	let say: string | undefined
 	let sound: string | undefined
+	let burn: readonly string[] = []
 	for (const ann of preview.annotations) {
 		if (ann._tag === "Cursor") cursor = ann
 		else if (ann._tag === "Burst") burst = ann
 		else if (ann._tag === "Say") say = ann.text
 		else if (ann._tag === "Sound") sound = ann.name
+		else if (ann._tag === "Burn") burn = ann.lines
 	}
 	const isMissing = (kind: AnnotationLocation["kind"]) => located.missing.some((m) => m.kind === kind)
 	const parts: string[] = []
@@ -131,6 +133,7 @@ function summaryLine(preview: StepPreview, located: ReturnType<typeof locateAnno
 		parts.push(`burst: ${describeTarget(burst)} ${emoji}${isMissing("burst") ? " (not found!)" : ""}`)
 	}
 	if (say !== undefined) parts.push(`say: "${say}"`)
+	if (burn.length > 0) parts.push(`burn: ${burn.join(", ")}`)
 	if (sound) parts.push(`sound: ${sound}`)
 	for (const miss of located.missing) {
 		if (miss.kind === "cursor" || miss.kind === "burst") continue

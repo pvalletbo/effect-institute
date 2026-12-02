@@ -64,8 +64,9 @@ export function compile(def: AnimationDef, highlight: Highlight = plainText): Co
 	// Phase 3: Resolve each snapshot's annotations against the lines it shows
 	const contents = manifest.lines.map((l) => ({ id: l.id, content: l.content }))
 	const lineIdsAt = (idx: number) => manifest.lineOrder.get(idx) ?? []
+	const linesAt = snapshots.map((snapshot, idx) => evaluateLinesForSnapshot(contents, lineIdsAt(idx), snapshot.slots))
 	const resolved = snapshots.map((snapshot, idx) =>
-		resolveAnnotations(evaluateLinesForSnapshot(contents, lineIdsAt(idx), snapshot.slots), snapshot.annotations),
+		resolveAnnotations(linesAt[idx], snapshot.annotations, linesAt[idx - 1]),
 	)
 	const everyRange = collectEveryRange(resolved)
 
@@ -227,6 +228,7 @@ function renderFrame(
 			emoji,
 			count,
 		})),
+		...(annotations.burningLines.length > 0 && { burningLines: annotations.burningLines }),
 		...(annotations.sound && { sound: annotations.sound }),
 		...(annotations.say && { say: annotations.say }),
 	}

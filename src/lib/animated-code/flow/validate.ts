@@ -95,6 +95,7 @@ const ANNOTATION_LABEL: Record<TargetKind, string> = {
 	mark: "mark",
 	status: "status",
 	spotlight: "focus (token)",
+	burn: "burn",
 }
 
 const patternOf = (target: AnnotationMiss["target"]): string => {
@@ -125,7 +126,11 @@ export function validateFlowPatterns(
 		const step = builder._build()
 		const stepName = step.name ?? step.word
 		const snapshot = snapshots[i + 1]
-		const { missing } = resolveAnnotations(evaluateLines(animation, snapshot.slots), snapshot.annotations)
+		const { missing } = resolveAnnotations(
+			evaluateLines(animation, snapshot.slots),
+			snapshot.annotations,
+			evaluateLines(animation, snapshots[i].slots),
+		)
 
 		const missed = new Set<string>()
 		for (const miss of missing) {
@@ -134,7 +139,7 @@ export function validateFlowPatterns(
 			if (missedBefore.has(key)) continue
 			warnings.push({
 				type: "pattern-not-found",
-				pattern: patternOf(miss.target),
+				pattern: miss.kind === "burn" ? `${patternOf(miss.target)}, hidden by this step` : patternOf(miss.target),
 				stepName,
 				annotation: ANNOTATION_LABEL[miss.kind],
 			})

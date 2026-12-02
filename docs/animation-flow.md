@@ -77,6 +77,19 @@ Use `{ substring: true }` only when you explicitly want to match *inside* identi
 | `.status(text, status, opts?)` | Status indicator. Opts: `{ nth?, after?, substring?, persist? }` |
 | `.status.clear()` | Clear persisted status |
 | `.say(text)` | Speech bubble on the cursor |
+| `.burn(...lineIds)` | Lines the step hides burn away in pixel-art fire, and the gap closes once they are gone |
+
+### Burning Lines
+
+`.burn()` changes how lines leave, not whether they do: the same step's `.slots()` must hide them.
+
+```ts
+slot("legacy", { shown: line("legacy", "use std::thread;") })
+
+on("remove").slots({ legacy: "hidden" }).burn("legacy").sound("fire") // the sound is optional
+```
+
+It plays when the narration moves forward into the step, and takes about two seconds. Going back, or jumping past the step, shows no fire. Viewers who prefer reduced motion see a normal fade.
 
 ### Grouping Multiple Effects
 
@@ -96,7 +109,7 @@ The builder has `cursor`, `bright`, `glow`, `squiggle`, `mark`, `burst` and `sta
 | `.sound(name)` | Play a sound effect (`AnimationSoundName`) |
 
 Current sound names:
-`tick`, `pop`, `whoosh`, `sad`, `celebrate`, `chime`, `success`, `error`, `alarm`, `doom`, `spooky`, `press`, `fail`, `succeed`, `ping1`, `ping2`, `ping3`, `derp`, `skip`.
+`tick`, `pop`, `whoosh`, `sad`, `celebrate`, `chime`, `success`, `error`, `alarm`, `doom`, `spooky`, `press`, `fail`, `succeed`, `ping1`, `ping2`, `ping3`, `derp`, `skip`, `fire`.
 
 ## Key Behaviors
 

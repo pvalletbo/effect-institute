@@ -116,6 +116,7 @@
  * - `Mark`, `Glow`, `Squiggle`, `Bright` - Text highlight effects
  * - `Cursor` - Show pointer at text
  * - `Burst` - Emoji particles
+ * - `Burn` - Lines that leave burn away
  * - `Status` - Running/success/error indicators
  * - `Background`, `Sound` - Line backgrounds and sound effects
  *

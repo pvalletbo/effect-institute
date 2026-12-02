@@ -336,6 +336,11 @@ class StepBuilderImpl implements StepBuilder {
 		},
 	)
 
+	burn(...lineIds: string[]): StepBuilder {
+		this.step.annotations.burn = [...(this.step.annotations.burn ?? []), ...lineIds]
+		return this
+	}
+
 	sound(name: AnimationSoundName): StepBuilder {
 		this.step.annotations.sound = name
 		return this
