@@ -21,6 +21,8 @@ import { rejectCrossSite } from "./requestGuard"
 
 const SAFE_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const SAFE_TAKE = /^[A-Za-z0-9_-][A-Za-z0-9._-]*$/
+// Keep in step with SPEECH_PROVIDERS in ./Narration (not imported: this file only imports Node built-ins).
+const SPEECH_PROVIDERS: ReadonlyArray<string> = ["elevenlabs", "kokoro"]
 const MAX_UPLOAD_BYTES = 200 * 1024 * 1024
 
 const EXTENSIONS: Record<string, string> = {
@@ -206,8 +208,14 @@ export function authoringPlugin(): Plugin {
 						}
 						case "POST /align":
 							return sendJson(res, 200, await publish(chapter, ["align", ...target]))
-						case "POST /generate":
-							return sendJson(res, 200, await publish(chapter, ["generate", ...target]))
+						case "POST /generate": {
+							const provider = url.searchParams.get("provider")
+							if (provider !== null && !SPEECH_PROVIDERS.includes(provider)) {
+								throw new HttpError(400, `provider must be ${SPEECH_PROVIDERS.join(" or ")}`)
+							}
+							const choice = provider === null ? [] : ["--provider", provider]
+							return sendJson(res, 200, await publish(chapter, ["generate", ...target, ...choice]))
+						}
 						default:
 							throw new HttpError(404, `Unknown authoring route: ${route}`)
 					}

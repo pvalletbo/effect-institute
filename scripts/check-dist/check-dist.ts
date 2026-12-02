@@ -3,8 +3,8 @@
  *
  *   bun scripts/check-dist/main.ts [dist]
  *
- * Runs as the last step of "bun run build". Authoring endpoints, the ElevenLabs client and the
- * recording bar are dev-only; any of these markers in dist/ means a dev-only import lost its
+ * Runs as the last step of "bun run build". Authoring endpoints, the ElevenLabs and Kokoro
+ * clients and the recording bar are dev-only; any of these markers in dist/ means a dev-only import lost its
  * import.meta.env.DEV guard.
  */
 import { readdirSync, readFileSync, statSync } from "node:fs"
@@ -14,6 +14,7 @@ export const FORBIDDEN = [
 	"__authoring", // dev server endpoints
 	"api.elevenlabs.io", // ElevenLabs client
 	"ELEVENLABS", // settings names
+	"KOKORO", // settings names
 	"walkthroughs:recorder-device-id", // recording bar
 ] as const
 

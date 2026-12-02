@@ -6,7 +6,12 @@
  * @module
  */
 import { Console, Effect, FileSystem, Option, Schema } from "effect"
-import type { Narration, NarrationError, NarrationResult } from "@/authoring/server/Narration"
+import {
+	type Narration,
+	type NarrationError,
+	type NarrationResult,
+	speechProviderName,
+} from "@/authoring/server/Narration"
 import type { CourseService } from "@/backend/services"
 import { Args, Options } from "./shared"
 
@@ -25,7 +30,7 @@ export const optionalSectionArg = Args.text({ name: "section" }).pipe(
 	Args.optional,
 )
 
-const sourceLabel = { aligned: "aligned", generated: "from ElevenLabs", estimated: "estimated (not aligned)" } as const
+const sourceLabel = { aligned: "aligned", generated: "generated", estimated: "estimated (not aligned)" } as const
 
 export const printResult = (result: NarrationResult, json: boolean) =>
 	Effect.gen(function* () {
@@ -33,9 +38,8 @@ export const printResult = (result: NarrationResult, json: boolean) =>
 		const length = result.durationSeconds === undefined ? "" : ` (${result.durationSeconds.toFixed(1)}s)`
 		yield* Console.log(`\n✓ ${result.chapter}/${result.section}`)
 		yield* Console.log(`  audio    ${result.audioPath}${length}`)
-		yield* Console.log(
-			`  timings  ${result.timingsPath}, ${result.wordCount} words, ${sourceLabel[result.timingsSource]}`,
-		)
+		const source = result.provider ? `from ${speechProviderName[result.provider]}` : sourceLabel[result.timingsSource]
+		yield* Console.log(`  timings  ${result.timingsPath}, ${result.wordCount} words, ${source}`)
 		if (result.coverage !== undefined) {
 			yield* Console.log(`  matched  ${Math.round(result.coverage * 100)}% of words directly`)
 		}

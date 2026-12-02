@@ -5,9 +5,9 @@
  *
  * @module
  */
-import { Console, Effect, FileSystem, Option } from "effect"
+import { Console, Effect, FileSystem, Option, Result } from "effect"
 import { Command } from "effect/cli"
-import { Narration } from "@/authoring/server/Narration"
+import { Narration, speechProviderName } from "@/authoring/server/Narration"
 import { CourseService } from "@/backend/services"
 import { parseTranscript } from "@/lib/content/compile"
 import { flattenPublishedSections, flattenSections } from "@/lib/content/dsl"
@@ -45,7 +45,7 @@ const advice = (chapter: string, check: SectionCheck): string => {
 		case "no-timings":
 			return `audio but no timings. Run bun narrate align ${ref}`
 		case "stale":
-			return `transcript changed since the timings were made. Re-record, or run bun narrate align ${ref}`
+			return `transcript changed since the timings were made. Re-record, run bun narrate generate ${ref}, or run bun narrate align ${ref}`
 		case "estimated":
 			return `timings are estimated, not aligned. Run bun narrate align ${ref}`
 		case "ok":
@@ -68,7 +68,7 @@ export const doctorCmd = Command.make("doctor", {}, () =>
 		)
 		yield* line(
 			status.dotEnv,
-			status.dotEnv ? ".env found" : "no .env (only needed for align and generate; see .env.example)",
+			status.dotEnv ? ".env found" : "no .env (only needed for ElevenLabs and custom settings; see .env.example)",
 		)
 		yield* line(
 			status.elevenLabsKey,
@@ -78,9 +78,25 @@ export const doctorCmd = Command.make("doctor", {}, () =>
 		)
 		yield* line(
 			status.voiceId,
-			status.voiceId ? "ELEVENLABS_VOICE_ID set" : "ELEVENLABS_VOICE_ID not set (needed for generate, or pass --voice)",
+			status.voiceId
+				? "ELEVENLABS_VOICE_ID set"
+				: "ELEVENLABS_VOICE_ID not set (needed to generate with ElevenLabs, or pass --voice)",
 		)
-		yield* line(true, `text-to-speech model: ${status.modelId}`)
+		yield* line(true, `ElevenLabs model: ${status.modelId}`)
+		yield* line(
+			Option.isSome(status.uv),
+			Option.match(status.uv, {
+				onSome: (version) => `${version} (runs Kokoro-82M, voice ${status.kokoroVoice})`,
+				onNone: () => "uv not found: install it to generate narration locally with Kokoro-82M",
+			}),
+		)
+		yield* line(
+			Result.isSuccess(status.provider),
+			Result.match(status.provider, {
+				onSuccess: (provider) => `generate uses ${speechProviderName[provider]} unless --provider says otherwise`,
+				onFailure: (message) => message,
+			}),
+		)
 		yield* line(
 			true,
 			status.audioChain
@@ -126,4 +142,4 @@ export const doctorCmd = Command.make("doctor", {}, () =>
 			return yield* new CommandError({ message: "Published sections need attention (see ✗ above)" })
 		}
 	}),
-).pipe(Command.withDescription("Check ffmpeg, ElevenLabs settings, and every section's audio and timings"))
+).pipe(Command.withDescription("Check ffmpeg, text-to-speech settings, and every section's audio and timings"))

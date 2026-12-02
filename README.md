@@ -4,7 +4,7 @@ Voice-narrated, semi-interactive walkthroughs of code. Code on the right changes
 
 Code can be highlighted as TypeScript, Kotlin or Rust (see [Code language](#code-language)), and sections can show animated architecture diagrams next to the code (see [Architecture diagrams](#architecture-diagrams)).
 
-No accounts, no database, and no API keys are needed to run, study, test or build it. The site deploys as a Cloudflare Worker that serves static files. An ElevenLabs key is optional and only used by the local authoring tools, if you want automatic word timings or generated narration for your own lessons.
+No accounts, no database, and no API keys are needed to run, study, test or build it. The site deploys as a Cloudflare Worker that serves static files. Narration can be generated on your own machine with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), which needs no key. An ElevenLabs key is optional and only used by the local authoring tools, if you want automatic word timings for your recordings or ElevenLabs voices.
 
 Built with TanStack Start, React, Cloudflare Workers, Shiki and Tone.js. The app's own code is written with the Effect v4 TypeScript library and `@effect/atom-react`.
 
@@ -28,7 +28,7 @@ bun run test
 bun run build
 ```
 
-To record or process narration you also need [ffmpeg](https://ffmpeg.org) on your `PATH` (macOS: `brew install ffmpeg`, Debian/Ubuntu: `apt install ffmpeg`).
+To record, generate or process narration you also need [ffmpeg](https://ffmpeg.org) on your `PATH` (macOS: `brew install ffmpeg`, Debian/Ubuntu: `apt install ffmpeg`). Generating it with Kokoro also needs [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
 ## 2. Repository map
 
@@ -46,8 +46,8 @@ docs/animation-*.md         DSL reference: primitives, flow steps, patterns
 docs/architecture-diagrams.md   Architecture diagram DSL reference
 src/
   authoring/                Dev-only authoring tools (never in the production build)
-    core/                   Timing alignment and estimation (pure, unit tested)
-    server/                 ElevenLabs client, ffmpeg pipeline, narration service, dev endpoints
+    core/                   Timing alignment and estimation, speech planning (pure, unit tested)
+    server/                 ElevenLabs and Kokoro clients, ffmpeg pipeline, narration service, dev endpoints
     client/                 Recording bar and context menu actions, lazy-loaded in dev
   backend/services/         Course compiler (CourseService) used by the CLI and dev server
   components/chapters/      Chapter page: layouts, cursor, code panel, progress
@@ -60,6 +60,7 @@ src/
   lib/site.ts               Site name, description, URL and repository link
   routes/                   TanStack Start routes
   worker.ts                 Cloudflare Worker entry (serves /content/* with byte ranges)
+scripts/kokoro/             Runs the Kokoro-82M model (Python, run by uv from a lock file)
 scripts/deploy/             Guarded Cloudflare deploy
 scripts/check-dist/         Fails the build if authoring code reaches dist/
 ```
@@ -208,14 +209,26 @@ Open `http://localhost:3210/chapters/my-chapter?section=my-section`. The bottom 
 
 The raw take is kept in `recordings/<chapter>/<section>/`. It is processed with ffmpeg and, if `ELEVENLABS_API_KEY` is set, aligned to the transcript. Without a key the timings are estimated from the take's length so you can hear it and watch the steps fire right away; the bar says so, and you can align later with `bun narrate align`. The browser asks for the microphone only when you press Ctrl+R.
 
-**B. Generate narration with your own ElevenLabs key.**
+**B. Generate narration with text-to-speech.** Needs ffmpeg. Both engines return word timings with the audio, so nothing has to be aligned. Generating replaces existing audio (the old file is copied to `backups/`). `--all` generates every section in the chapter that has no audio yet. In `bun dev` you can also right-click a section and choose "Generate audio".
+
+With **Kokoro-82M**, on your own machine. No key and no cost; needs [uv](https://docs.astral.sh/uv/getting-started/installation/).
+
+```bash
+bun narrate generate -c my-chapter my-section --provider kokoro
+```
+
+The first run downloads the model and its Python environment (about 650 MB, kept in the Hugging Face and uv caches); after that it needs no network. It runs on the CPU and takes about as long as the narration lasts. The default voice is `af_heart`; set `KOKORO_VOICE` or pass `--voice` for another [English voice](https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md) (`af_*` and `am_*` are American, `bf_*` and `bm_*` British). Code is spoken as words: `thread::spawn` is read "thread spawn". Transcripts are sent to the model in groups of sentences, with a pause between paragraphs. After editing a transcript, generate the section again.
+
+With **ElevenLabs**, using your own key. Costs ElevenLabs credits.
 
 ```bash
 cp .env.example .env    # then set ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID
-bun narrate generate -c my-chapter my-section
+bun narrate generate -c my-chapter my-section --provider elevenlabs
 ```
 
-Or right-click the section in `bun dev` and choose "Generate audio (ElevenLabs)". Generation uses ElevenLabs text-to-speech with timestamps, so the timings come back with the audio. It replaces existing audio (the old file is copied to `backups/`) and costs ElevenLabs credits. `--voice <id>` and `--model <id>` override the settings; the default model is `eleven_v4`. `--all` generates every section in the chapter that has no audio yet.
+`--voice <id>` and `--model <id>` override the settings; the default model is `eleven_v4`.
+
+Without `--provider`, `generate` uses `AUTHORING_TTS_PROVIDER` from `.env`, else ElevenLabs if its key is set, else Kokoro.
 
 **C. Bring your own audio.**
 
@@ -239,7 +252,7 @@ bun narrate align -c my-chapter my-section
 bun narrate doctor
 ```
 
-`doctor` reports whether ffmpeg and each setting are available (presence only, never values) and lists sections with no audio, no timings, estimated timings, or timings made for an older transcript. It exits with an error only for problems in published sections that would break `bun run build` or the live site.
+`doctor` reports whether ffmpeg, uv and each setting are available (presence only, never values) and lists sections with no audio, no timings, estimated timings, or timings made for an older transcript. It exits with an error only for problems in published sections that would break `bun run build` or the live site.
 
 ### Step 5: Publish and deploy your fork
 
@@ -284,7 +297,7 @@ Hard invariants:
 1. Lessons are `content/**/*.ts`. Never hand-edit `public/content/**`, `.authoring/**` or `*.timings.json`; they are generated by `bun narrate build` and the narration commands.
 2. Give every line that changes a stable `line("id", ...)`, and keep text shared by all of a slot's values outside the slot, so code morphs instead of crossfading.
 3. Every `on("word")` must match a word in the transcript and every annotation pattern must match the code. Run `bun narrate steps -c <chapter> <section>` and fix every warning; the build rejects unknown words, slots and line IDs.
-4. Editing a transcript invalidates its timings. Say so when you change narrated text: the author must re-record, or run `bun narrate align -c <chapter> <section>` with their key. `bun narrate doctor` lists stale sections.
+4. Editing a transcript invalidates its timings. Say so when you change narrated text: the author must re-record, generate the section again, or run `bun narrate align -c <chapter> <section>` with their key. `bun narrate doctor` lists stale sections.
 5. Keep new chapters and groups `draft: true` until every section has audio; the published build fails on a published section without audio.
 6. Authoring code lives in `src/authoring/` and must never reach production. `src/worker.ts`, routes and app components may only reach it through a dev-only lazy import written as a ternary on `import.meta.env.DEV`, both where it is defined and where it is rendered:
 
@@ -294,8 +307,8 @@ Hard invariants:
    {import.meta.env.DEV && AuthoringBar ? <Suspense fallback={null}><AuthoringBar ... /></Suspense> : null}
    ```
 
-   An `if (import.meta.env.PROD) return` without an `else` is not removed by the bundler. `bun run build` fails if `dist/` contains `__authoring`, `api.elevenlabs.io` or `ELEVENLABS`. The dev endpoints refuse cross-site requests: keep sending the `X-Authoring: 1` header from `src/authoring/client/api.ts` for every POST.
-7. Nothing may need a key at startup, in tests, or in the build. Settings are read only when an ElevenLabs call runs. Tests use a mocked HTTP client and never call ElevenLabs.
+   An `if (import.meta.env.PROD) return` without an `else` is not removed by the bundler. `bun run build` fails if `dist/` contains `__authoring`, `api.elevenlabs.io`, `ELEVENLABS` or `KOKORO`. The dev endpoints refuse cross-site requests: keep sending the `X-Authoring: 1` header from `src/authoring/client/api.ts` for every POST.
+7. Nothing may need a key at startup, in tests, or in the build. Settings are read only when an ElevenLabs or Kokoro call runs. Tests use a mocked HTTP client and a mocked Kokoro runner; they never call ElevenLabs, start uv or download the model. After editing the dependencies in `scripts/kokoro/speak.py`, run `uv lock --script scripts/kokoro/speak.py`.
 
 Fast verification loop after editing a lesson:
 
@@ -324,7 +337,7 @@ Commands that work on a section take the chapter as `-c <chapter>` (default `exa
 | `bun narrate record -c <chapter> <section>` | Print how to record in the browser | nothing |
 | `bun narrate record -c <chapter> <section> --file <audio>` | Process an audio file as the section's narration; align it if a key is set, otherwise estimate timings | ffmpeg (key optional) |
 | `bun narrate align -c <chapter> <section>`, `--all` | Align existing audio to the current transcript | `ELEVENLABS_API_KEY` |
-| `bun narrate generate -c <chapter> <section> [--voice <id>] [--model <id>]`, `--all` | Generate narration and timings; `--all` covers sections without audio | `ELEVENLABS_API_KEY`, a voice, ffmpeg |
+| `bun narrate generate -c <chapter> <section> [--provider kokoro\|elevenlabs] [--voice <id>] [--model <id>]`, `--all` | Generate narration and timings; `--all` covers sections without audio | ffmpeg, plus uv (Kokoro) or `ELEVENLABS_API_KEY` and a voice (ElevenLabs) |
 | `bun narrate doctor` | Check ffmpeg, settings, and every section's audio and timings | nothing |
 
 `record`, `align` and `generate` accept `--json`, which prints the result as one JSON line; the dev server uses it.

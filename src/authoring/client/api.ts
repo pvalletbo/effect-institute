@@ -5,9 +5,9 @@
  */
 
 import type { AuthoringStatus, Take } from "../server/devPlugin"
-import type { NarrationResult } from "../server/Narration"
+import type { NarrationResult, SpeechProvider } from "../server/Narration"
 
-export type { AuthoringStatus, NarrationResult, Take }
+export type { AuthoringStatus, NarrationResult, SpeechProvider, Take }
 
 export type Outcome =
 	| { readonly ok: true; readonly result: NarrationResult }
@@ -52,5 +52,6 @@ export const authoringApi = {
 		post("record", chapter, section, { body: audio, headers: { "Content-Type": audio.type || "audio/webm" } }),
 	reprocessTake: (chapter: string, section: string, take: string) => post("takes/use", chapter, section, {}, { take }),
 	align: (chapter: string, section: string) => post("align", chapter, section),
-	generate: (chapter: string, section: string) => post("generate", chapter, section),
+	generate: (chapter: string, section: string, provider: SpeechProvider) =>
+		post("generate", chapter, section, {}, { provider }),
 }

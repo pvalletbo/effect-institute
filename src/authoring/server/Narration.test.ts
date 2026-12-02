@@ -1,11 +1,12 @@
 import { NodeServices } from "@effect/platform-node"
 import { describe, expect, it } from "@effect/vitest"
-import { Effect, FileSystem, Layer } from "effect"
+import { ConfigProvider, Effect, FileSystem, Layer, Option, Result } from "effect"
 import { AppConfig } from "@/backend/services/AppConfig"
 import { CourseService } from "@/backend/services/CourseService"
 import { Audio } from "./Audio"
 import { ElevenLabs } from "./ElevenLabs"
 import { MissingSettingError } from "./env"
+import { Kokoro, KokoroError } from "./Kokoro"
 import { Narration } from "./Narration"
 
 const contentImport = JSON.stringify(new URL("../../lib/content/index.ts", import.meta.url).pathname)
@@ -68,9 +69,28 @@ const fakeElevenLabs = (withKey: boolean) =>
 		}),
 	)
 
+/** Stand-in for Kokoro: speaks every word but the second, which it gives no time. */
+const fakeKokoro = Layer.succeed(
+	Kokoro,
+	Kokoro.of({
+		voice: (voiceId) => Effect.succeed(voiceId ?? "af_heart"),
+		uvVersion: Effect.succeedSome("uv fake"),
+		textToSpeech: (words, options) =>
+			options?.voiceId === "af_nobody"
+				? Effect.fail(new KokoroError({ message: 'Unknown Kokoro voice "af_nobody"' }))
+				: Effect.succeed({
+						audio: new Uint8Array([5, 5, 5]),
+						timings: words
+							.map((_, sourceIndex) => ({ sourceIndex, start: sourceIndex * 0.2, end: sourceIndex * 0.2 + 0.2 }))
+							.filter((t) => t.sourceIndex !== 1),
+					}),
+	}),
+)
+
 const withProject = <A, E>(
 	withKey: boolean,
 	test: (narration: Narration["Service"], fs: FileSystem.FileSystem, root: string) => Effect.Effect<A, E>,
+	env: Record<string, string> = withKey ? { ELEVENLABS_API_KEY: "test-key" } : {},
 ) =>
 	Effect.gen(function* () {
 		const fs = yield* FileSystem.FileSystem
@@ -90,8 +110,14 @@ const withProject = <A, E>(
 
 		const appConfig = Layer.succeed(AppConfig, config)
 		const layer = Narration.layer.pipe(
-			Layer.provide([fakeAudio, fakeElevenLabs(withKey), CourseService.layer.pipe(Layer.provide(appConfig))]),
+			Layer.provide([
+				fakeAudio,
+				fakeElevenLabs(withKey),
+				fakeKokoro,
+				CourseService.layer.pipe(Layer.provide(appConfig)),
+			]),
 			Layer.provide(appConfig),
+			Layer.provide(ConfigProvider.layer(ConfigProvider.fromUnknown(env))),
 			Layer.provide(NodeServices.layer),
 		)
 		return yield* Effect.gen(function* () {
@@ -144,12 +170,74 @@ describe("Narration", () => {
 		),
 	)
 
-	it.effect("generates audio and timings", () =>
+	it.effect("generates audio and timings with ElevenLabs when its key is set", () =>
 		withProject(true, (narration, fs, root) =>
 			Effect.gen(function* () {
 				const result = yield* narration.generate("fixture", "lesson", { voiceId: "v" })
 				expect(result.timingsSource).toBe("generated")
-				expect(yield* fs.exists(`${root}/assets/audio/fixture/lesson.webm`)).toBe(true)
+				expect(result.provider).toBe("elevenlabs")
+				expect([...(yield* fs.readFile(`${root}/assets/audio/fixture/lesson.webm`))]).toEqual([9, 9, 9])
+			}),
+		),
+	)
+
+	it.effect("generates with Kokoro when there is no key, filling in words it gave no time", () =>
+		withProject(false, (narration, fs, root) =>
+			Effect.gen(function* () {
+				const result = yield* narration.generate("fixture", "lesson")
+				expect(result.provider).toBe("kokoro")
+				expect(result.timingsSource).toBe("generated")
+				expect(result.coverage).toBeCloseTo(5 / 6)
+				expect([...(yield* fs.readFile(`${root}/assets/audio/fixture/lesson.webm`))]).toEqual([5, 5, 5])
+
+				const timings = JSON.parse(yield* fs.readFileString(`${root}/public/content/fixture/lesson.timings.json`))
+				expect(timings.wordTimings).toHaveLength(6)
+				expect(timings.wordTimings[2]).toMatchObject({ index: 2, word: "cached.", start: 0.4, end: 0.6 })
+				const section = yield* builtSection(fs, root, "lesson")
+				expect(section._debug.timingsStatus).toBe("matched")
+			}),
+		),
+	)
+
+	it.effect("an explicit provider wins over AUTHORING_TTS_PROVIDER, which wins over the key", () =>
+		withProject(
+			true,
+			(narration) =>
+				Effect.gen(function* () {
+					expect((yield* narration.generate("fixture", "lesson")).provider).toBe("kokoro")
+					const explicit = yield* narration.generate("fixture", "lesson", { provider: "elevenlabs", voiceId: "v" })
+					expect(explicit.provider).toBe("elevenlabs")
+					const status = yield* narration.status
+					expect(status.provider).toEqual(Result.succeed("kokoro"))
+					expect(status.uv).toEqual(Option.some("uv fake"))
+				}),
+			{ ELEVENLABS_API_KEY: "test-key", AUTHORING_TTS_PROVIDER: "Kokoro" },
+		),
+	)
+
+	it.effect("rejects an unknown AUTHORING_TTS_PROVIDER, and reports it in the status", () =>
+		withProject(
+			false,
+			(narration) =>
+				Effect.gen(function* () {
+					const error = yield* Effect.flip(narration.generate("fixture", "lesson"))
+					expect(error.message).toContain('AUTHORING_TTS_PROVIDER is "festival"')
+					expect(Result.isFailure((yield* narration.status).provider)).toBe(true)
+				}),
+			{ AUTHORING_TTS_PROVIDER: "festival" },
+		),
+	)
+
+	it.effect("keeps existing audio when Kokoro fails, and refuses an ElevenLabs model for it", () =>
+		withProject(false, (narration, fs, root) =>
+			Effect.gen(function* () {
+				yield* fs.makeDirectory(`${root}/assets/audio/fixture`, { recursive: true })
+				yield* fs.writeFile(`${root}/assets/audio/fixture/lesson.webm`, new Uint8Array([7]))
+				const voice = yield* Effect.flip(narration.generate("fixture", "lesson", { voiceId: "af_nobody" }))
+				expect(voice.message).toContain("af_nobody")
+				const model = yield* Effect.flip(narration.generate("fixture", "lesson", { modelId: "eleven_v4" }))
+				expect(model.message).toContain("--model only applies to ElevenLabs")
+				expect([...(yield* fs.readFile(`${root}/assets/audio/fixture/lesson.webm`))]).toEqual([7])
 			}),
 		),
 	)

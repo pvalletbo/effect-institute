@@ -10,7 +10,7 @@
  * @module
  */
 import { NodeServices } from "@effect/platform-node"
-import { ConfigProvider, Context, Effect, FileSystem, Layer, Option, Path, Schema } from "effect"
+import { ConfigProvider, Context, Effect, FileSystem, Layer, Option, Path, type Result, Schema } from "effect"
 import { AppConfig } from "@/backend/services/AppConfig"
 import { CourseService } from "@/backend/services/CourseService"
 import { parseTranscript } from "@/lib/content/compile"
@@ -26,10 +26,24 @@ import {
 import { Audio } from "./Audio"
 import { DEFAULT_TTS_MODEL, ElevenLabs, type SpeechOptions } from "./ElevenLabs"
 import * as Env from "./env"
+import { Kokoro } from "./Kokoro"
 
 export class NarrationError extends Schema.TaggedError<NarrationError>()("NarrationError", {
 	message: Schema.String,
 }) {}
+
+/** Text-to-speech engines: ElevenLabs (hosted, needs a key) or Kokoro-82M (local, needs uv). */
+export const SPEECH_PROVIDERS = ["elevenlabs", "kokoro"] as const
+export type SpeechProvider = (typeof SPEECH_PROVIDERS)[number]
+export const speechProviderName = { elevenlabs: "ElevenLabs", kokoro: "Kokoro" } as const
+
+const isSpeechProvider = (value: string): value is SpeechProvider =>
+	(SPEECH_PROVIDERS as ReadonlyArray<string>).includes(value)
+
+export interface GenerateOptions extends SpeechOptions {
+	/** Defaults to AUTHORING_TTS_PROVIDER, else ElevenLabs when its key is set, else Kokoro */
+	readonly provider?: SpeechProvider | undefined
+}
 
 const SAFE_ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
@@ -46,6 +60,8 @@ export interface NarrationResult {
 	readonly durationSeconds?: number
 	/** Share of transcript words the aligner matched directly (aligned and generated only) */
 	readonly coverage?: number
+	/** Text-to-speech engine used (generated only) */
+	readonly provider?: SpeechProvider
 	/** Saved raw take (record only) */
 	readonly takePath?: string
 	/** Something the author should know, e.g. timings were estimated because no key is set */
@@ -66,6 +82,10 @@ export interface AuthoringStatus {
 	readonly elevenLabsKey: boolean
 	readonly voiceId: boolean
 	readonly modelId: string
+	readonly uv: Option.Option<string>
+	readonly kokoroVoice: string
+	/** The engine generate uses by default, or why there is none */
+	readonly provider: Result.Result<SpeechProvider, string>
 	readonly audioChain: boolean
 }
 
@@ -79,11 +99,11 @@ export class Narration extends Context.Service<
 		readonly record: (chapter: string, section: string, file: string) => Effect.Effect<NarrationResult, NarrationError>
 		/** Re-align the section's existing audio against its current transcript. Requires ELEVENLABS_API_KEY. */
 		readonly align: (chapter: string, section: string) => Effect.Effect<NarrationResult, NarrationError>
-		/** Generate narration with ElevenLabs. Requires ELEVENLABS_API_KEY and a voice. */
+		/** Generate narration with text-to-speech: ElevenLabs (requires a key and a voice) or Kokoro (requires uv). */
 		readonly generate: (
 			chapter: string,
 			section: string,
-			options?: SpeechOptions,
+			options?: GenerateOptions,
 		) => Effect.Effect<NarrationResult, NarrationError>
 	}
 >()("@app/authoring/Narration") {
@@ -96,7 +116,10 @@ export class Narration extends Context.Service<
 			const course = yield* CourseService
 			const audio = yield* Audio
 			const elevenLabs = yield* ElevenLabs
-			const provider = yield* ConfigProvider.ConfigProvider
+			const kokoro = yield* Kokoro
+			const configProvider = yield* ConfigProvider.ConfigProvider
+			const setting = (name: string) =>
+				Env.setting(name).pipe(Effect.provideService(ConfigProvider.ConfigProvider, configProvider))
 
 			const fail = (message: string) => Effect.fail(new NarrationError({ message }))
 			const relative = (file: string) => path.relative(config.projectRoot, file)
@@ -114,9 +137,9 @@ export class Narration extends Context.Service<
 					return yield* fail(`Invalid chapter or section id: ${chapter}/${section}`)
 				}
 				const def = yield* course.getSection(chapter, section)
-				const { text, words } = parseTranscript(def.transcript)
-				if (words.length === 0) return yield* fail(`${chapter}/${section} has an empty transcript`)
-				return { text, words }
+				const transcript = parseTranscript(def.transcript)
+				if (transcript.words.length === 0) return yield* fail(`${chapter}/${section} has an empty transcript`)
+				return transcript
 			})
 
 			/** Write audio (optional) and timings, rebuild, and restore both files if anything fails. */
@@ -268,24 +291,55 @@ export class Narration extends Context.Service<
 				} satisfies NarrationResult
 			})
 
+			/** The engine generate uses when none is asked for. */
+			const defaultProvider = Effect.gen(function* () {
+				const configured = yield* setting("AUTHORING_TTS_PROVIDER")
+				if (Option.isSome(configured)) {
+					const value = configured.value.toLowerCase()
+					if (isSpeechProvider(value)) return value
+					return yield* fail(
+						`AUTHORING_TTS_PROVIDER is "${configured.value}"; set it to ${SPEECH_PROVIDERS.join(" or ")}, or leave it empty`,
+					)
+				}
+				return Option.isSome(yield* setting("ELEVENLABS_API_KEY")) ? "elevenlabs" : "kokoro"
+			})
+
+			const synthesize = Effect.fn("Narration.synthesize")(function* (
+				provider: SpeechProvider,
+				{ text, words }: ReturnType<typeof parseTranscript>,
+				options?: SpeechOptions,
+			) {
+				if (provider === "elevenlabs") {
+					const speech = yield* elevenLabs.textToSpeech(text, options)
+					return { audio: speech.audio, extension: "mp3", mapped: mapAlignedToSource(speech.words, words) }
+				}
+				if (options?.modelId !== undefined) return yield* fail("--model only applies to ElevenLabs")
+				const speech = yield* kokoro.textToSpeech(words, options)
+				return { audio: speech.audio, extension: "wav", mapped: speech.timings }
+			})
+
 			const generate = Effect.fn("Narration.generate")(function* (
 				chapter: string,
 				section: string,
-				options?: SpeechOptions,
+				options?: GenerateOptions,
 			) {
-				const { text, words } = yield* transcriptOf(chapter, section)
+				const transcript = yield* transcriptOf(chapter, section)
+				const { words } = transcript
 				const target = paths(chapter, section)
-				yield* Effect.logInfo(`Generating speech for ${chapter}/${section} (${words.length} words)`)
-				const speech = yield* elevenLabs.textToSpeech(text, options)
-				const mapped = mapAlignedToSource(speech.words, words)
+				const provider = options?.provider ?? (yield* defaultProvider)
+				yield* Effect.logInfo(
+					`Generating speech for ${chapter}/${section} with ${speechProviderName[provider]} (${words.length} words)`,
+				)
+				const speech = yield* synthesize(provider, transcript, options)
+				const { mapped } = speech
 				if (mapped.length === 0) return yield* fail("Generated speech returned no timings that match the transcript")
 				const matched = coverage(mapped, words.length)
 
 				const work = yield* fs.makeTempDirectoryScoped({ prefix: "narrate-generate-" })
-				const mp3 = path.join(work, "speech.mp3")
+				const raw = path.join(work, `speech.${speech.extension}`)
 				const processed = path.join(work, `${section}.webm`)
-				yield* fs.writeFile(mp3, speech.audio)
-				const { durationSeconds } = yield* audio.process(mp3, processed, { voice: false })
+				yield* fs.writeFile(raw, speech.audio)
+				const { durationSeconds } = yield* audio.process(raw, processed, { voice: false })
 
 				const timings = makeTimingsFile(words, interpolateTimings(mapped, words.length), "generated")
 				yield* publish(chapter, section, timings, processed)
@@ -298,21 +352,28 @@ export class Narration extends Context.Service<
 					wordCount: words.length,
 					durationSeconds,
 					coverage: matched,
+					provider,
 					...coverageNotice(matched),
 				} satisfies NarrationResult
 			}, Effect.scoped)
 
 			const status = Effect.gen(function* () {
-				const isSet = (name: string) => Env.setting(name).pipe(Effect.map(Option.isSome))
+				const isSet = (name: string) => setting(name).pipe(Effect.map(Option.isSome))
 				return {
 					ffmpeg: yield* audio.ffmpegVersion,
 					dotEnv: yield* fs.exists(path.join(config.projectRoot, ".env")).pipe(Effect.orElseSucceed(() => false)),
 					elevenLabsKey: yield* isSet("ELEVENLABS_API_KEY"),
 					voiceId: yield* isSet("ELEVENLABS_VOICE_ID"),
-					modelId: Option.getOrElse(yield* Env.setting("ELEVENLABS_MODEL_ID"), () => DEFAULT_TTS_MODEL),
+					modelId: Option.getOrElse(yield* setting("ELEVENLABS_MODEL_ID"), () => DEFAULT_TTS_MODEL),
+					uv: yield* kokoro.uvVersion,
+					kokoroVoice: yield* kokoro.voice(),
+					provider: yield* defaultProvider.pipe(
+						Effect.mapError((e) => e.message),
+						Effect.result,
+					),
 					audioChain: yield* isSet("AUTHORING_AUDIO_CHAIN_CMD"),
 				}
-			}).pipe(Effect.provideService(ConfigProvider.ConfigProvider, provider))
+			})
 
 			const toNarrationError = <A, E extends { readonly message: string }, R>(effect: Effect.Effect<A, E, R>) =>
 				Effect.mapError(effect, (e) => (e instanceof NarrationError ? e : new NarrationError({ message: e.message })))
@@ -333,7 +394,7 @@ export class Narration extends Context.Service<
 			const config = yield* AppConfig
 			const path = yield* Path.Path
 			return Narration.layer.pipe(
-				Layer.provide([ElevenLabs.defaultLayer, Audio.layer]),
+				Layer.provide([ElevenLabs.defaultLayer, Kokoro.defaultLayer, Audio.layer]),
 				// Also reaches Narration itself, which reads settings for status.
 				Layer.provide(Env.layer(path.join(config.projectRoot, ".env"))),
 				Layer.provide(CourseService.defaultLayer),

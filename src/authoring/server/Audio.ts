@@ -8,9 +8,9 @@
  *
  * @module
  */
-import { spawn } from "node:child_process"
 import { ConfigProvider, Context, Effect, FileSystem, Layer, Option, Path, Schema } from "effect"
 import { setting } from "./env"
+import { run as exec, type Invocation } from "./exec"
 
 export class AudioError extends Schema.TaggedError<AudioError>()("AudioError", {
 	message: Schema.String,
@@ -66,58 +66,12 @@ export const parseLoudnorm = (stderr: string): LoudnessMeasurement | null => {
 	}
 }
 
-interface Invocation {
-	readonly command: string
-	readonly args?: ReadonlyArray<string>
-	/** Run command as a /bin/sh script instead of an executable. */
-	readonly shell?: boolean
-	/** Extra environment variables on top of the current environment. */
-	readonly env?: Readonly<Record<string, string>>
-}
+const INSTALL_FFMPEG = "Install ffmpeg (macOS: brew install ffmpeg, Debian/Ubuntu: apt install ffmpeg)."
 
-/** Run a process to completion, collecting its output. Interrupting the effect kills the process. */
 const run = (invocation: Invocation, label: string) =>
-	Effect.callback<{ readonly stdout: string; readonly stderr: string }, AudioError>((resume, signal) => {
-		let settled = false
-		const settle = (effect: Effect.Effect<{ readonly stdout: string; readonly stderr: string }, AudioError>) => {
-			if (settled || signal.aborted) return
-			settled = true
-			resume(effect)
-		}
-		const child = spawn(invocation.command, [...(invocation.args ?? [])], {
-			shell: invocation.shell ? "/bin/sh" : false,
-			env: invocation.env ? { ...globalThis.process.env, ...invocation.env } : globalThis.process.env,
-			stdio: ["ignore", "pipe", "pipe"],
-			signal,
-		})
-		let stdout = ""
-		let stderr = ""
-		child.stdout.setEncoding("utf8").on("data", (chunk: string) => {
-			stdout += chunk
-		})
-		child.stderr.setEncoding("utf8").on("data", (chunk: string) => {
-			stderr += chunk
-		})
-		child.on("error", (error: NodeJS.ErrnoException) =>
-			settle(
-				Effect.fail(
-					new AudioError({
-						message:
-							error.code === "ENOENT"
-								? `${label} not found. Install ffmpeg (macOS: brew install ffmpeg, Debian/Ubuntu: apt install ffmpeg).`
-								: `${label} failed: ${error.message}`,
-					}),
-				),
-			),
-		)
-		child.on("close", (code) =>
-			settle(
-				code === 0
-					? Effect.succeed({ stdout, stderr })
-					: Effect.fail(new AudioError({ message: `${label} exited with ${code}:\n${stderr.slice(-1500)}` })),
-			),
-		)
-	})
+	exec(invocation, { label, installHint: INSTALL_FFMPEG }).pipe(
+		Effect.mapError((e) => new AudioError({ message: e.message })),
+	)
 
 export class Audio extends Context.Service<
 	Audio,

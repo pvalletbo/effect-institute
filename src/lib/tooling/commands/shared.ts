@@ -15,6 +15,7 @@ export const Args = {
 export const Options = {
 	text: Flag.String,
 	boolean: Flag.Boolean,
+	literals: Flag.Literals,
 	withAlias: Flag.withAlias,
 	withDescription: Flag.withDescription,
 	withDefault: Flag.withDefault,
