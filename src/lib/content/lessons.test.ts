@@ -14,11 +14,11 @@ import { compileSectionsWithGroups } from "./compile"
 const expected: Record<string, string> = {
 	"example/kotlin-timeout": "d6e9574a3f00595e",
 	"example/rust-error-handling": "0739e3b22b51a1ba",
-	"threads-to-tokio/async-handler": "d3b253aaa3fdbedf",
-	"threads-to-tokio/blocked-threads": "818de6fc84cf3aa3",
-	"threads-to-tokio/blocking-work": "4732827049c97d83",
-	"threads-to-tokio/spawning-tasks": "409301b89e41cffd",
-	"threads-to-tokio/thread-per-connection": "a980f2c360ee4b05",
+	"threads-to-tokio/async-handler": "8a42d7d8ee815813",
+	"threads-to-tokio/blocked-threads": "fd51311e51a9c67e",
+	"threads-to-tokio/blocking-work": "f096569d93208d2a",
+	"threads-to-tokio/spawning-tasks": "8b373269e5cdf80e",
+	"threads-to-tokio/thread-per-connection": "d7828a7a171ab0d2",
 }
 
 /** The render frame with overlays resolved to line IDs, so the comparison survives wire-format changes. */

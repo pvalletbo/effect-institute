@@ -77,6 +77,18 @@ export interface ArchPacket {
 	readonly path: readonly string[]
 }
 
+/** A node or group moved into another framed group */
+export interface ArchMove {
+	readonly id: string
+	readonly into: string
+}
+
+/** One line of the legend */
+export interface ArchLegendItem {
+	readonly status: ArchStatus
+	readonly label: string
+}
+
 /** Everything that can change from one step to the next */
 export interface ArchFrame {
 	readonly view: string
@@ -89,8 +101,8 @@ export interface ArchFrame {
 	readonly notes: Readonly<Record<string, string>>
 	/** Label overrides */
 	readonly labels: Readonly<Record<string, string>>
-	/** Node or group ID → the framed group it currently sits in */
-	readonly moves: Readonly<Record<string, string>>
+	/** Moved elements, in the order they were last moved: each is appended to its group */
+	readonly moves: readonly ArchMove[]
 	readonly packets: readonly ArchPacket[]
 }
 
@@ -98,8 +110,10 @@ export interface ArchFrame {
 export interface ArchitectureState {
 	readonly diagram: ArchDiagramSpec
 	readonly frame: ArchFrame
-	/** Bounds of every frame in the flow, so the diagram never rescales mid-section: [x, y, width, height] */
+	/** Fits every frame in the flow, centered on the origin, so the diagram never rescales mid-section: [x, y, width, height] */
 	readonly viewBox: readonly [number, number, number, number]
+	/** Every status the flow uses and what it means, in a fixed order */
+	readonly legend: readonly ArchLegendItem[]
 }
 
 /** Name the diagram is registered under in the narrated component registry */

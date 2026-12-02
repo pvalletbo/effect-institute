@@ -23,6 +23,8 @@ import {
 	validateFlowPatterns,
 	validateFlowWords,
 } from "@/lib/animated-code/flow"
+import { sizeNotice } from "@/lib/architecture/dsl"
+import { ARCHITECTURE_COMPONENT, type ArchitectureState } from "@/lib/architecture/types"
 import { normalizeWord } from "@/lib/text"
 import type { ChapterManifest, ManifestGroupEntry } from "@/lib/tooling/types"
 import type { AnimatedCodeFlow, ChapterDef, GroupDef, SectionDef } from "./dsl"
@@ -277,6 +279,11 @@ export function compileSection(
 			base: def.component.base,
 			flow: [...def.component.flow],
 		})
+
+		if (def.component.name === ARCHITECTURE_COMPONENT) {
+			const notice = sizeNotice(def.component.base as unknown as ArchitectureState)
+			if (notice) console.warn(`⚠ [${def.id}] ${notice}`)
+		}
 
 		// Validate step words exist in transcript
 		const componentWarnings = validateFlowWords([...def.component.flow], transcriptWords)

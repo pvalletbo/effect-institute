@@ -35,7 +35,8 @@
 
 import type { AnimationSoundName } from "@/lib/animated-code/annotations"
 import { on, type StepBuilder } from "@/lib/animated-code/flow"
-import { type Box, findItem, layoutView, unionBox } from "./layout"
+import { findItem, frameReach, hiddenIds, layoutView } from "./layout"
+import { METRICS } from "./metrics"
 import {
 	ARCHITECTURE_COMPONENT,
 	type ArchDiagramSpec,
@@ -44,6 +45,8 @@ import {
 	type ArchGroupSpec,
 	type ArchItemSpec,
 	type ArchitectureState,
+	type ArchLegendItem,
+	type ArchMove,
 	type ArchNodeKind,
 	type ArchNodeSpec,
 	type ArchStatus,
@@ -87,7 +90,7 @@ function node<const Id extends string>(id: Id, label: string, options: NodeOptio
 }
 
 export interface ArrangeOptions {
-	/** Space between children (default 44 in rows, 12 in columns) */
+	/** Least space between children (default 34 in rows, 12 in columns). It grows to fit an arrow's label. */
 	readonly gap?: number
 }
 
@@ -331,6 +334,8 @@ export interface ArchStart<View extends string, Id extends string> {
 	readonly notes?: Partial<Record<Id, string>>
 	readonly labels?: Partial<Record<Id, string>>
 	readonly moves?: Partial<Record<Id, Id>>
+	/** What each status means in this diagram, e.g. `{ removed: "filtered out" }`; `false` draws no legend */
+	readonly legend?: Partial<Record<ArchStatus, string>> | false
 }
 
 /** What `flow()` returns: a section's `component` */
@@ -378,13 +383,19 @@ const emptyFrame = (view: string): ArchFrame => ({
 	status: {},
 	notes: {},
 	labels: {},
-	moves: {},
+	moves: [],
 	packets: [],
 })
 
 function without<T>(record: Readonly<Record<string, T>>, key: string): Record<string, T> {
 	const { [key]: _removed, ...rest } = record
 	return rest
+}
+
+/** Moving an element again puts it last in line, even in the group it's already in */
+function moved(moves: readonly ArchMove[], id: string, into: string | null): readonly ArchMove[] {
+	const rest = moves.filter((m) => m.id !== id)
+	return into === null ? rest : [...rest, { id, into }]
 }
 
 class StepError extends Error {}
@@ -445,7 +456,7 @@ export function resolveFrames(
 		status: { ...(start.status as Record<string, ArchStatus>) },
 		notes: { ...(start.notes as Record<string, string>) },
 		labels: { ...(start.labels as Record<string, string>) },
-		moves: { ...(start.moves as Record<string, string>) },
+		moves: Object.entries(start.moves ?? {}).map(([id, into]) => ({ id, into: into as string })),
 	}
 
 	const frames: ArchFrame[] = [first]
@@ -503,7 +514,7 @@ export function resolveFrames(
 					}
 					frame = {
 						...frame,
-						moves: op.into === null ? without(frame.moves, op.id) : { ...frame.moves, [op.id]: op.into },
+						moves: moved(frame.moves, op.id, op.into),
 					}
 					break
 				case "send":
@@ -516,7 +527,7 @@ export function resolveFrames(
 						...(op.what.includes("status") && { status: {} }),
 						...(op.what.includes("notes") && { notes: {} }),
 						...(op.what.includes("labels") && { labels: {} }),
-						...(op.what.includes("moves") && { moves: {} }),
+						...(op.what.includes("moves") && { moves: [] }),
 					}
 					break
 			}
@@ -528,6 +539,10 @@ export function resolveFrames(
 			if (!inView.has(id)) throw new StepError(`${where}: can't focus "${id}", which isn't in view "${frame.view}"`)
 		}
 		const layout = layoutView(spec.views[frame.view], { moves: frame.moves, labels: frame.labels })
+		const hidden = hiddenIds(layout, frame.hidden)
+		for (const id of frame.focus) {
+			if (hidden.has(id)) throw new StepError(`${where}: can't focus "${id}", which is hidden`)
+		}
 		for (const packet of frame.packets) {
 			for (const id of packet.path) {
 				if (!layout.byId.has(id)) {
@@ -535,12 +550,12 @@ export function resolveFrames(
 						`${where}: can't send through "${id}", which isn't a node or group in view "${frame.view}"`,
 					)
 				}
-				if (frame.hidden.includes(id) || layout.byId.get(id)?.parents.some((p) => frame.hidden.includes(p))) {
+				if (hidden.has(id)) {
 					throw new StepError(`${where}: can't send through "${id}", which is hidden`)
 				}
 			}
 		}
-		for (const [id, into] of Object.entries(frame.moves)) {
+		for (const { id, into } of frame.moves) {
 			const view = spec.views[frame.view]
 			if (findItem(view.root, id) && !findItem(view.root, into)) {
 				throw new StepError(`${where}: "${id}" is moved into "${into}", which isn't in view "${frame.view}"`)
@@ -553,15 +568,45 @@ export function resolveFrames(
 	return frames
 }
 
-/** The union of every frame's layout, rounded out, as an SVG viewBox */
+/** An SVG viewBox, centered on the origin, that fits every frame when it is centered there too */
 export function framesViewBox(spec: ArchDiagramSpec, frames: readonly ArchFrame[]): [number, number, number, number] {
-	const boxes: Box[] = frames.map(
-		(frame) => layoutView(spec.views[frame.view], { moves: frame.moves, labels: frame.labels }).bounds,
+	const reach = frames.map((frame) => frameReach(spec.views[frame.view], frame))
+	const x = Math.ceil(Math.max(...reach.map((r) => r.x)))
+	const y = Math.ceil(Math.max(...reach.map((r) => r.y)))
+	return [-x, -y, 2 * x, 2 * y]
+}
+
+/** The space a diagram gets beside the narration on a 1440 × 900 screen */
+const SCREEN = { width: 728, height: 396 }
+const SMALLEST_READABLE = 10
+
+/** What to tell the author when a diagram is so large that its text is too small to read */
+export function sizeNotice({ viewBox: [, , w, h] }: Pick<ArchitectureState, "viewBox">): string | undefined {
+	const text = METRICS.groupLabelSize * Math.min(SCREEN.width / w, SCREEN.height / h)
+	if (text >= SMALLEST_READABLE) return undefined
+	return (
+		`Diagram is ${w} × ${h} units, so its smallest text is about ${Math.round(text)}px on a 1440 × 900 screen. ` +
+		"Stack rows into columns, shorten labels, or split it into views."
 	)
-	const union = unionBox(boxes)
-	const x = Math.floor(union.x)
-	const y = Math.floor(union.y)
-	return [x, y, Math.ceil(union.x + union.w) - x, Math.ceil(union.y + union.h) - y]
+}
+
+const statusMeaning: Record<ArchStatus, string> = {
+	active: "running",
+	waiting: "waiting",
+	blocked: "blocked",
+	error: "failed",
+	success: "done",
+	added: "added",
+	removed: "removed",
+}
+
+/** The statuses any frame uses, with their meaning */
+function legendOf(frames: readonly ArchFrame[], wording: ArchStart<string, string>["legend"]): ArchLegendItem[] {
+	if (wording === false) return []
+	const used = new Set(frames.flatMap((frame) => Object.values(frame.status)))
+	return archStatuses
+		.filter((status) => used.has(status))
+		.map((status) => ({ status, label: wording?.[status] ?? statusMeaning[status] }))
 }
 
 function buildFlow(
@@ -583,7 +628,12 @@ function buildFlow(
 		throw error
 	}
 
-	const base: ArchitectureState = { diagram: spec, frame: frames[0], viewBox: framesViewBox(spec, frames) }
+	const base: ArchitectureState = {
+		diagram: spec,
+		frame: frames[0],
+		viewBox: framesViewBox(spec, frames),
+		legend: legendOf(frames, start.legend),
+	}
 	return {
 		name: ARCHITECTURE_COMPONENT,
 		base: { ...base },

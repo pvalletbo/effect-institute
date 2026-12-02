@@ -95,4 +95,13 @@ describe("ArchitectureDiagram", () => {
 		expect(container.querySelector('[data-arch-edge="runtime->db"]')).not.toBeNull()
 		expect(container.querySelectorAll("[data-arch-packet]")).toHaveLength(0)
 	})
+
+	it("shows a status as a badge with its own shape, and explains it in a legend", async () => {
+		await mount(1)
+		expect(node("t1")?.querySelector('[data-arch-badge="blocked"]')).not.toBeNull()
+		const legend = container.querySelector("[data-arch-legend]")
+		expect([...(legend?.querySelectorAll("li") ?? [])].map((li) => li.textContent)).toEqual(["running", "blocked"])
+		const glyphs = [...(legend?.querySelectorAll("path") ?? [])].map((path) => path.getAttribute("d"))
+		expect(new Set(glyphs).size).toBe(glyphs.length)
+	})
 })

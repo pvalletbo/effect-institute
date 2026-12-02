@@ -11,8 +11,16 @@ import { useMemo } from "react"
 import {
 	arrowHead,
 	type Box,
-	type Curve,
-	curvePath,
+	centerX as midX,
+	centerY as midY,
+	pointAlong,
+	type Route,
+	routeEnd,
+	routeLength,
+	routePath,
+	routeStart,
+} from "@/lib/architecture/geometry"
+import {
 	type Emphasis,
 	emphasisOf,
 	hiddenIds,
@@ -20,18 +28,21 @@ import {
 	type LaidOutGroup,
 	type LaidOutNode,
 	layoutView,
-	METRICS,
-	notePlacement,
-	packetCurves,
-	pointAt,
-	textWidth,
-	unionBox,
+	packetRoutes,
+	traveledEdges,
+	visibleBox,
 } from "@/lib/architecture/layout"
-import type { ArchitectureState, ArchStatus } from "@/lib/architecture/types"
+import { METRICS, textWidth } from "@/lib/architecture/metrics"
+import { badgeCenter, nodeText, placeNotes } from "@/lib/architecture/placement"
+import type { ArchitectureState, ArchLegendItem, ArchStatus } from "@/lib/architecture/types"
 import type { StepDrivenComponentProps } from "./componentRegistry"
 
-const geometry = { type: "spring" as const, visualDuration: 0.6, bounce: 0.12 }
+const spring = { type: "spring" as const, visualDuration: 0.6, bounce: 0.12 }
+const instant = { duration: 0 }
 const fade = { duration: 0.35 }
+
+/** How things move and resize: not at all for people who prefer reduced motion, who get only fades */
+const useGeometry = () => (useReducedMotion() ? instant : spring)
 
 const TEXT = "#f1efe8"
 const BORDER = "rgba(255, 255, 255, 0.24)"
@@ -41,37 +52,68 @@ const FILL = "#0b0b0c"
 interface StatusStyle {
 	readonly stroke: string
 	readonly fill: string
-	readonly dot: string
+	readonly badge: string
+	/** Drawn in the badge, around 0,0, so a status reads without its color */
+	readonly glyph: string
 	readonly dashed?: boolean
 	readonly text?: string
 }
 
 const STATUS: Record<ArchStatus, StatusStyle> = {
-	active: { stroke: "#60a5fa", fill: "rgba(96, 165, 250, 0.13)", dot: "#60a5fa" },
+	active: {
+		stroke: "#60a5fa",
+		fill: "rgba(96, 165, 250, 0.13)",
+		badge: "#60a5fa",
+		glyph: "M -1.7 -2.8 L 2.9 0 L -1.7 2.8 Z",
+	},
 	waiting: {
 		stroke: "rgba(255, 255, 255, 0.34)",
 		fill: "#060606",
-		dot: "rgba(255, 255, 255, 0.45)",
+		badge: "#a3a3a3",
+		glyph: "M -1.6 -2.5 V 2.5 M 1.6 -2.5 V 2.5",
 		dashed: true,
 		text: "rgba(241, 239, 232, 0.6)",
 	},
-	blocked: { stroke: "#fbbf24", fill: "rgba(251, 191, 36, 0.11)", dot: "#fbbf24" },
-	error: { stroke: "#f87171", fill: "rgba(248, 113, 113, 0.13)", dot: "#f87171" },
-	success: { stroke: "#34d399", fill: "rgba(52, 211, 153, 0.11)", dot: "#34d399" },
-	added: { stroke: "#34d399", fill: "rgba(52, 211, 153, 0.07)", dot: "#34d399", dashed: true },
+	blocked: {
+		stroke: "#fbbf24",
+		fill: "rgba(251, 191, 36, 0.11)",
+		badge: "#fbbf24",
+		glyph: "M 0 -3.3 V 0.5 M 0 3 V 3.1",
+	},
+	error: {
+		stroke: "#f87171",
+		fill: "rgba(248, 113, 113, 0.13)",
+		badge: "#f87171",
+		glyph: "M -2.3 -2.3 L 2.3 2.3 M 2.3 -2.3 L -2.3 2.3",
+	},
+	success: {
+		stroke: "#34d399",
+		fill: "rgba(52, 211, 153, 0.11)",
+		badge: "#34d399",
+		glyph: "M -2.9 0.2 L -0.9 2.3 L 2.9 -2.1",
+	},
+	added: {
+		stroke: "#34d399",
+		fill: "rgba(52, 211, 153, 0.07)",
+		badge: "#34d399",
+		glyph: "M -3 0 H 3 M 0 -3 V 3",
+		dashed: true,
+	},
 	removed: {
 		stroke: "#f87171",
 		fill: "rgba(0, 0, 0, 0)",
-		dot: "#f87171",
+		badge: "#f87171",
+		glyph: "M -3 0 H 3",
 		dashed: true,
-		text: "rgba(241, 239, 232, 0.4)",
+		text: "rgba(241, 239, 232, 0.55)",
 	},
 }
 
 const opacityFor = (hidden: boolean, emphasis: Emphasis, dimTo: number) => (hidden ? 0 : emphasis === "dim" ? dimTo : 1)
 
 export function ArchitectureDiagram({ state }: StepDrivenComponentProps<ArchitectureState>) {
-	const { diagram, frame, viewBox } = state
+	const { diagram, frame, viewBox, legend } = state
+	const geometry = useGeometry()
 	const view = diagram.views[frame.view]
 	const layout = useMemo(
 		() => layoutView(view, { moves: frame.moves, labels: frame.labels }),
@@ -81,35 +123,30 @@ export function ArchitectureDiagram({ state }: StepDrivenComponentProps<Architec
 	const emphasis = useMemo(() => emphasisOf(layout, frame.focus), [layout, frame.focus])
 
 	// Edges a packet is traveling along this step light up
-	const traveled = useMemo(() => {
-		const pairs = new Set<string>()
-		for (const packet of frame.packets) {
-			for (let i = 0; i + 1 < packet.path.length; i++) {
-				pairs.add(`${packet.path[i]}->${packet.path[i + 1]}`)
-				pairs.add(`${packet.path[i + 1]}->${packet.path[i]}`)
-			}
-		}
-		return pairs
-	}, [frame.packets])
+	const traveled = useMemo(() => traveledEdges(layout, frame.packets), [layout, frame.packets])
 
 	const packets = useMemo(
-		() => frame.packets.map((packet) => packetCurves(layout, packet.path)).filter((curves) => curves.length > 0),
+		() =>
+			frame.packets
+				.map(({ path }) => ({ id: path.join(">"), routes: packetRoutes(layout, path) }))
+				.filter(({ routes }) => routes.length > 0),
 		[layout, frame.packets],
 	)
 
-	const notes = Object.entries(frame.notes).flatMap(([id, text]) => {
-		const box = notePlacement(layout, id, text)
-		return box ? [{ id, text, box }] : []
-	})
+	const notes = useMemo(() => {
+		const boxes = placeNotes(layout, frame.notes)
+		return Object.entries(frame.notes).flatMap(([id, text]) => {
+			const box = boxes.get(id)
+			return box ? [{ id, text, box }] : []
+		})
+	}, [layout, frame.notes])
+	const statuses = new Set(Object.values(frame.status))
 
 	// Center what's visible, so diagrams that grow or shrink between steps stay balanced
 	const [vx, vy, vw, vh] = viewBox
-	const visible = useMemo(() => {
-		const boxes = [...layout.nodes, ...layout.groups].filter((e) => !hidden.has(e.id)).map((e) => e.box)
-		return boxes.length > 0 ? unionBox(boxes) : layout.bounds
-	}, [layout, hidden])
-	const dx = Math.round(vx + vw / 2 - (visible.x + visible.w / 2))
-	const dy = Math.round(vy + vh / 2 - (visible.y + visible.h / 2))
+	const visible = useMemo(() => visibleBox(layout, hidden), [layout, hidden])
+	const dx = Math.round(vx + vw / 2 - midX(visible))
+	const dy = Math.round(vy + vh / 2 - midY(visible))
 
 	// A different diagram (the next section's) starts fresh instead of morphing from this one
 	const identity = `${Object.keys(diagram.views).join("|")}@${viewBox.join(",")}`
@@ -146,7 +183,8 @@ export function ArchitectureDiagram({ state }: StepDrivenComponentProps<Architec
 								key={edge.id}
 								edge={edge}
 								emphasis={emphasis(edge.id)}
-								traveled={traveled.has(`${edge.from}->${edge.to}`)}
+								labelBox={layout.edgeLabels.get(edge.id)}
+								traveled={traveled.has(edge.id)}
 								hidden={hidden.has(edge.id)}
 							/>
 						))}
@@ -178,16 +216,17 @@ export function ArchitectureDiagram({ state }: StepDrivenComponentProps<Architec
 						))}
 					</AnimatePresence>
 
-					{packets.map((curves, index) => (
+					{packets.map(({ id, routes }, index) => (
 						<Packet
 							// A new step restarts its packets
-							key={`${frame.view}:${index}:${frame.packets[index]?.path.join(">")}`}
-							curves={curves}
+							key={`${frame.view}:${index}:${id}`}
+							routes={routes}
 							delay={index * 0.35}
 						/>
 					))}
 				</motion.g>
 			</motion.svg>
+			{legend?.length > 0 && <Legend items={legend} current={statuses} />}
 		</div>
 	)
 }
@@ -208,6 +247,7 @@ function GroupFrame({
 	hidden: boolean
 }) {
 	const { box } = group
+	const geometry = useGeometry()
 	const style = status ? STATUS[status] : undefined
 	const stroke = style?.stroke ?? (emphasis === "focus" ? "rgba(255, 255, 255, 0.45)" : "rgba(255, 255, 255, 0.16)")
 	const fill = style ? style.fill.replace(/[\d.]+\)$/, "0.05)") : "rgba(255, 255, 255, 0.018)"
@@ -241,13 +281,16 @@ function GroupFrame({
 						exit={{ opacity: 0 }}
 						transition={{ ...geometry, opacity: fade }}
 						fontSize={METRICS.groupLabelSize}
-						fill={style?.stroke ?? "rgba(241, 239, 232, 0.5)"}
+						fill={style?.stroke ?? "rgba(241, 239, 232, 0.6)"}
 						style={{ letterSpacing: `${METRICS.groupLabelTracking}em` }}
 					>
 						{group.label.toUpperCase()}
 					</motion.text>
 				</AnimatePresence>
 			)}
+			<AnimatePresence>
+				{status && <StatusBadge key={status} status={status} at={badgeCenter(box, "group")} />}
+			</AnimatePresence>
 		</motion.g>
 	)
 }
@@ -258,24 +301,26 @@ function GroupFrame({
 
 function Edge({
 	edge,
+	labelBox,
 	emphasis,
 	traveled,
 	hidden,
 }: {
 	edge: LaidOutEdge
+	labelBox: Box | undefined
 	emphasis: Emphasis
 	traveled: boolean
 	hidden: boolean
 }) {
+	const geometry = useGeometry()
 	const stroke =
 		emphasis === "focus" || traveled
 			? "rgba(255, 255, 255, 0.7)"
 			: emphasis === "dim"
 				? "rgba(255, 255, 255, 0.1)"
-				: "rgba(255, 255, 255, 0.3)"
-	const d = curvePath(edge.curve)
-	const head = arrowHead(edge.curve)
-	const mid = pointAt(edge.curve, 0.5)
+				: "rgba(255, 255, 255, 0.38)"
+	const d = routePath(edge.route)
+	const head = arrowHead(edge.route)
 
 	return (
 		<motion.g
@@ -304,32 +349,32 @@ function Edge({
 				strokeLinecap="round"
 				strokeLinejoin="round"
 			/>
-			{edge.label && <EdgeLabel text={edge.label} at={mid} dim={emphasis === "dim"} />}
+			{edge.label && labelBox && <EdgeLabel text={edge.label} box={labelBox} dim={emphasis === "dim"} />}
 		</motion.g>
 	)
 }
 
-function EdgeLabel({ text, at, dim }: { text: string; at: { x: number; y: number }; dim: boolean }) {
-	const w = textWidth(text, METRICS.edgeLabelSize) + 8
-	const h = METRICS.edgeLabelSize + 5
+function EdgeLabel({ text, box, dim }: { text: string; box: Box; dim: boolean }) {
+	const { x, y, w, h } = box
+	const geometry = useGeometry()
+	const textAt = { x: midX(box), y: midY(box) + METRICS.edgeLabelSize * 0.35 }
 	return (
 		<motion.g initial={false} animate={{ opacity: dim ? 0.3 : 1 }} transition={fade}>
 			<motion.rect
-				initial={{ x: at.x - w / 2, y: at.y - h / 2 }}
-				animate={{ x: at.x - w / 2, y: at.y - h / 2 }}
+				initial={{ x, y, width: w }}
+				animate={{ x, y, width: w }}
 				transition={geometry}
-				width={w}
 				height={h}
 				rx={3}
 				fill="#000"
 			/>
 			<motion.text
-				initial={{ x: at.x, y: at.y + METRICS.edgeLabelSize * 0.35 }}
-				animate={{ x: at.x, y: at.y + METRICS.edgeLabelSize * 0.35 }}
+				initial={textAt}
+				animate={textAt}
 				transition={geometry}
 				textAnchor="middle"
 				fontSize={METRICS.edgeLabelSize}
-				fill="rgba(241, 239, 232, 0.55)"
+				fill="rgba(241, 239, 232, 0.75)"
 			>
 				{text}
 			</motion.text>
@@ -353,15 +398,18 @@ function Node({
 	hidden: boolean
 }) {
 	const { shape, kind } = node
+	const geometry = useGeometry()
 	const style = status ? STATUS[status] : undefined
 	const stroke = style?.stroke ?? (emphasis === "focus" ? BORDER_FOCUS : BORDER)
 	const fill = style?.fill ?? FILL
 	const isTask = kind === "task"
-	const cap = kind === "database" ? METRICS.databaseCap : 0
-	const centerX = shape.x + shape.w / 2
-	const bodyCenterY = shape.y + cap + (shape.h - cap) / 2
-	const labelSize = isTask ? METRICS.taskLabelSize : METRICS.labelSize
-	const labelY = node.sublabel ? bodyCenterY - 2 : bodyCenterY + labelSize * 0.36
+	const text = nodeText(node)
+	const strike = {
+		x1: text.x - textWidth(node.label, text.size) / 2 - 2,
+		x2: text.x + textWidth(node.label, text.size) / 2 + 2,
+		y1: text.labelY - text.size * 0.32,
+		y2: text.labelY - text.size * 0.32,
+	}
 	const textColor = style?.text ?? TEXT
 	const opacity = opacityFor(hidden, emphasis, 0.22)
 
@@ -419,24 +467,24 @@ function Node({
 			<AnimatePresence initial={false}>
 				<motion.text
 					key={node.label}
-					initial={{ opacity: 0, x: centerX, y: labelY }}
-					animate={{ opacity: 1, x: centerX, y: labelY, fill: textColor }}
+					initial={{ opacity: 0, x: text.x, y: text.labelY }}
+					animate={{ opacity: 1, x: text.x, y: text.labelY, fill: textColor }}
 					exit={{ opacity: 0 }}
 					transition={{ ...geometry, opacity: fade }}
 					textAnchor="middle"
-					fontSize={labelSize}
+					fontSize={text.size}
 				>
 					{node.label}
 				</motion.text>
 			</AnimatePresence>
-			{node.sublabel && (
+			{node.sublabel && !isTask && (
 				<motion.text
-					initial={{ x: centerX, y: bodyCenterY + 13 }}
-					animate={{ x: centerX, y: bodyCenterY + 13 }}
+					initial={{ x: text.x, y: text.sublabelY }}
+					animate={{ x: text.x, y: text.sublabelY }}
 					transition={geometry}
 					textAnchor="middle"
 					fontSize={METRICS.sublabelSize}
-					fill="rgba(241, 239, 232, 0.45)"
+					fill="rgba(241, 239, 232, 0.6)"
 				>
 					{node.sublabel}
 				</motion.text>
@@ -444,27 +492,16 @@ function Node({
 
 			{status === "removed" && (
 				<motion.line
-					initial={{ opacity: 0 }}
-					animate={{ opacity: 1 }}
-					x1={centerX - textWidth(node.label, labelSize) / 2 - 2}
-					x2={centerX + textWidth(node.label, labelSize) / 2 + 2}
-					y1={labelY - labelSize * 0.32}
-					y2={labelY - labelSize * 0.32}
+					initial={{ opacity: 0, ...strike }}
+					animate={{ opacity: 1, ...strike }}
+					transition={{ ...geometry, opacity: fade }}
 					stroke={STATUS.removed.stroke}
 					strokeWidth={1.25}
 				/>
 			)}
 
 			<AnimatePresence>
-				{style && (
-					<StatusDot
-						key={status}
-						x={shape.x + shape.w - (isTask ? 10 : 9)}
-						y={isTask ? shape.y + shape.h / 2 : shape.y + cap + 9}
-						color={style.dot}
-						pulse={status === "active"}
-					/>
-				)}
+				{status && <StatusBadge key={status} status={status} at={badgeCenter(shape, kind)} />}
 			</AnimatePresence>
 		</motion.g>
 	)
@@ -472,6 +509,7 @@ function Node({
 
 function StackCopies({ shape, stroke, rounded }: { shape: Box; stroke: string; rounded: boolean }) {
 	const offset = METRICS.stackOffset
+	const geometry = useGeometry()
 	return (
 		<>
 			{[2, 1].map((n) => (
@@ -502,6 +540,7 @@ function cylinderPaths(shape: Box): { body: string; rim: string } {
 
 function Cylinder({ shape, stroke, fill, dashed }: { shape: Box; stroke: string; fill: string; dashed: boolean }) {
 	const { body, rim } = cylinderPaths(shape)
+	const geometry = useGeometry()
 	return (
 		<>
 			<motion.path
@@ -523,6 +562,7 @@ function Cylinder({ shape, stroke, fill, dashed }: { shape: Box; stroke: string;
 }
 
 function QueueSlots({ shape, stroke }: { shape: Box; stroke: string }) {
+	const geometry = useGeometry()
 	return (
 		<>
 			{[10, 16, 22].map((inset) => (
@@ -544,30 +584,70 @@ function QueueSlots({ shape, stroke }: { shape: Box; stroke: string }) {
 	)
 }
 
-function StatusDot({ x, y, color, pulse }: { x: number; y: number; color: string; pulse: boolean }) {
+function StatusGlyph({ status }: { status: ArchStatus }) {
+	const { badge, glyph } = STATUS[status]
+	return (
+		<>
+			<circle r={METRICS.badgeRadius} fill={badge} stroke="#000" strokeWidth={1.5} />
+			<path
+				d={glyph}
+				fill={status === "active" ? "#000" : "none"}
+				stroke="#000"
+				strokeWidth={1.6}
+				strokeLinecap="round"
+				strokeLinejoin="round"
+			/>
+		</>
+	)
+}
+
+/** Sits on an element's top right corner, clear of its text */
+function StatusBadge({ status, at }: { status: ArchStatus; at: { x: number; y: number } }) {
+	const geometry = useGeometry()
 	const reduceMotion = useReducedMotion()
 	return (
-		<motion.g initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={fade}>
-			{pulse && !reduceMotion && (
+		<motion.g
+			data-arch-badge={status}
+			initial={{ opacity: 0, ...at }}
+			animate={{ opacity: 1, ...at }}
+			exit={{ opacity: 0 }}
+			transition={{ ...geometry, opacity: fade }}
+		>
+			{status === "active" && !reduceMotion && (
 				<motion.circle
-					cx={x}
-					cy={y}
 					fill="none"
-					stroke={color}
+					stroke={STATUS.active.badge}
 					strokeWidth={1}
-					initial={{ r: 2.5, opacity: 0.7 }}
-					animate={{ r: 8, opacity: 0 }}
+					initial={{ r: METRICS.badgeRadius, opacity: 0.7 }}
+					animate={{ r: METRICS.badgeRadius + 6, opacity: 0 }}
 					transition={{ duration: 1.4, repeat: Number.POSITIVE_INFINITY, ease: "easeOut" }}
 				/>
 			)}
-			<motion.circle
-				initial={{ cx: x, cy: y }}
-				animate={{ cx: x, cy: y }}
-				transition={geometry}
-				r={2.75}
-				fill={color}
-			/>
+			<StatusGlyph status={status} />
 		</motion.g>
+	)
+}
+
+/** What each status in this flow means; the ones on screen now are lit */
+function Legend({ items, current }: { items: readonly ArchLegendItem[]; current: ReadonlySet<ArchStatus> }) {
+	return (
+		<ul className="mt-3 flex flex-wrap justify-center gap-x-5 gap-y-1 text-xs" data-arch-legend>
+			{items.map(({ status, label }) => (
+				<motion.li
+					key={status}
+					className="flex items-center gap-1.5"
+					style={{ color: TEXT }}
+					initial={false}
+					animate={{ opacity: current.has(status) ? 1 : 0.4 }}
+					transition={fade}
+				>
+					<svg width={15} height={15} viewBox="-8 -8 16 16" aria-hidden="true">
+						<StatusGlyph status={status} />
+					</svg>
+					{label}
+				</motion.li>
+			))}
+		</ul>
 	)
 }
 
@@ -591,6 +671,7 @@ function Note({
 	dim: boolean
 }) {
 	const { x, y, w, h } = box
+	const geometry = useGeometry()
 	const accent = status ? STATUS[status].stroke : "rgba(255, 255, 255, 0.32)"
 
 	return (
@@ -630,16 +711,15 @@ function Note({
 
 const PAUSE = 0.6
 
-const hopDuration = (curve: Curve) =>
-	Math.min(1.1, Math.max(0.45, Math.hypot(curve.p3.x - curve.p0.x, curve.p3.y - curve.p0.y) / 220))
+const hopDuration = (route: Route) => Math.min(1.4, Math.max(0.45, routeLength(route) / 220))
 
-/** A dot that travels the curves in turn, rests, and goes again */
-function Packet({ curves, delay }: { curves: readonly Curve[]; delay: number }) {
+/** A dot that travels the routes in turn, rests, and goes again */
+function Packet({ routes, delay }: { routes: readonly Route[]; delay: number }) {
 	const reduceMotion = useReducedMotion()
-	const durations = useMemo(() => curves.map(hopDuration), [curves])
+	const durations = useMemo(() => routes.map(hopDuration), [routes])
 	const total = durations.reduce((a, b) => a + b, 0)
-	const start = curves[0].p0
-	const end = curves[curves.length - 1].p3
+	const start = routeStart(routes[0])
+	const end = routeEnd(routes[routes.length - 1])
 	const x = useMotionValue(start.x)
 	const y = useMotionValue(start.y)
 	const opacity = useMotionValue(0)
@@ -661,7 +741,7 @@ function Packet({ curves, delay }: { curves: readonly Curve[]; delay: number }) 
 		}
 		const progress = Math.min(1, elapsed / durations[index])
 		const eased = progress < 0.5 ? 2 * progress * progress : 1 - (-2 * progress + 2) ** 2 / 2
-		const point = pointAt(curves[index], eased)
+		const point = pointAlong(routes[index], eased)
 		x.set(point.x)
 		y.set(point.y)
 		opacity.set(cycle < 0.12 ? cycle / 0.12 : 1)

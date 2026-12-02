@@ -12,7 +12,7 @@ import {
 	type StepPreview,
 } from "@/lib/animated-code/animation/preview"
 import type { Burst, Cursor } from "@/lib/animated-code/annotations"
-import type { ArchDiagramSpec, ArchFrame } from "@/lib/architecture/types"
+import type { ArchDiagramSpec, ArchFrame, ArchMove } from "@/lib/architecture/types"
 
 export const STEPS_LEGEND =
 	"▸ focused | <cursor> <burst> <bright> <glow> <squiggle> <mark> <status> <spotlight> | Δ «slot» changed content"
@@ -193,6 +193,17 @@ export function componentStateSummary(
 	return changes.length > 0 ? `State: ${changes.join(", ")}` : undefined
 }
 
+/** How many moves at the start of `now` were already in `before`. A step's own moves always come last. */
+function unchangedMoves(before: readonly ArchMove[], now: readonly ArchMove[]): number {
+	let from = 0
+	for (const [count, move] of now.entries()) {
+		const found = before.findIndex((m, i) => i >= from && m.id === move.id && m.into === move.into)
+		if (found === -1) return count
+		from = found + 1
+	}
+	return now.length
+}
+
 /** "Diagram:" line for an ArchitectureDiagram step: what the step changes, in words. */
 export function architectureStepSummary(
 	index: number,
@@ -222,7 +233,7 @@ export function architectureStepSummary(
 		if (shown.length > 0) parts.push(`show: ${list(shown)}`)
 		if (hidden.length > 0) parts.push(`hide: ${list(hidden)}`)
 	}
-	const before = prev ?? { status: {}, notes: {}, labels: {}, moves: {} }
+	const before = prev ?? { status: {}, notes: {}, labels: {}, moves: [] }
 	const statuses = changed(frame.status, before.status)
 	if (statuses.length > 0) parts.push(`status: ${statuses.map(([id, s]) => `${id}=${s ?? "normal"}`).join(", ")}`)
 	const notes = changed(frame.notes, before.notes)
@@ -234,8 +245,11 @@ export function architectureStepSummary(
 			`label: ${labels.map(([id, t]) => `${id}=${t === undefined ? "(original)" : JSON.stringify(t)}`).join(", ")}`,
 		)
 	}
-	const moves = changed(frame.moves, before.moves)
-	if (moves.length > 0) parts.push(`move: ${moves.map(([id, into]) => `${id} → ${into ?? "(home)"}`).join(", ")}`)
+	const moves = [
+		...frame.moves.slice(unchangedMoves(before.moves, frame.moves)).map(({ id, into }) => `${id} → ${into}`),
+		...before.moves.filter((m) => !frame.moves.some(({ id }) => id === m.id)).map(({ id }) => `${id} → (home)`),
+	]
+	if (moves.length > 0) parts.push(`move: ${moves.join(", ")}`)
 	if (frame.focus.length > 0) parts.push(`focus: ${list(frame.focus)}`)
 	for (const packet of frame.packets) parts.push(`send: ${packet.path.join(" → ")}`)
 

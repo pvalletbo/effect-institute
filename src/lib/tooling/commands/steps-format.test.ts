@@ -132,4 +132,25 @@ describe("architectureStepSummary", () => {
 			'Diagram: view: one → two · status: a=normal · note: g=∅ · label: b="Bee"',
 		)
 	})
+
+	it("lists each step's moves, including back into the same group, and what goes home", () => {
+		const t = <const Id extends string>(id: Id) => arch.node(id, id, { kind: "task" })
+		const queue = arch.diagram(
+			arch.view(arch.row(arch.group("q", "Queue", arch.row(t("a"), t("b"))), arch.group("done", "Done"))),
+		)
+		const moves = queue.flow([
+			queue.on("one").move("a", "done").move("b", "done"),
+			queue.on("two").move("a", "q"),
+			queue.on("three").move("b", "done"),
+			queue.on("four").move("a", null),
+		])
+		const states = compileComponentFlow({ name: moves.name, base: moves.base, flow: moves.flow }).snapshots.map(
+			(s) => s.state,
+		)
+		const line = (i: number) => architectureStepSummary(i, states[i], states[i - 1])
+		expect(line(1)).toBe("Diagram: move: a → done, b → done")
+		expect(line(2)).toBe("Diagram: move: a → q")
+		expect(line(3)).toBe("Diagram: move: b → done")
+		expect(line(4)).toBe("Diagram: move: a → (home)")
+	})
 })
