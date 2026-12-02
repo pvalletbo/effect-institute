@@ -35,9 +35,11 @@ import { useChapterControls } from "@/hooks/useChapterControls"
 import { useNarrationHmr } from "@/hooks/useNarrationHmr"
 import { usePreloadComponents } from "@/hooks/usePreloadComponents"
 import { fetchChapterManifest, fetchChapterSections } from "@/lib/content/delivery"
+import { site } from "@/lib/site"
 import type { ChapterManifest, SectionData } from "@/lib/tooling/types"
 
-const CHAPTER_OG_IMAGES = new Set(["intro", "basics"])
+/** Chapters with their own share image in `public/og/<chapter>.png` (see `bun run og`) */
+const CHAPTER_OG_IMAGES = new Set<string>([])
 
 export const Route = createFileRoute("/chapters/$chapter")({
 	ssr: false,
@@ -50,9 +52,7 @@ export const Route = createFileRoute("/chapters/$chapter")({
 	},
 	head: ({ params }) => {
 		const chapterId = params.chapter
-		const imageUrl = CHAPTER_OG_IMAGES.has(chapterId)
-			? `https://www.effect.institute/og/${chapterId}.png`
-			: "https://www.effect.institute/og/home.png"
+		const imageUrl = CHAPTER_OG_IMAGES.has(chapterId) ? `${site.url}/og/${chapterId}.png` : `${site.url}/og/home.png`
 
 		return {
 			meta: [
@@ -70,7 +70,7 @@ export const Route = createFileRoute("/chapters/$chapter")({
 				},
 				{
 					property: "og:image:alt",
-					content: `effect.institute chapter ${chapterId}`,
+					content: `${site.name}: ${chapterId}`,
 				},
 				{
 					name: "twitter:image",
@@ -85,7 +85,7 @@ export const Route = createFileRoute("/chapters/$chapter")({
 // Cache lastSection values at module load time, BEFORE kvs atoms can overwrite them
 // (kvs has a bug where it writes default value while async load is pending)
 if (typeof window !== "undefined") {
-	const prefix = "effect-institute:lastSection:"
+	const prefix = "walkthroughs:lastSection:"
 	for (const key of Object.keys(localStorage)) {
 		if (!key.startsWith(prefix)) continue
 		const chapter = key.slice(prefix.length)

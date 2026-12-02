@@ -26,6 +26,7 @@ export const animationSounds: Record<AnimationSoundName, () => Promise<void>> = 
 	ping3: () => appSounds.playCompletionVariant("ding-shimmer"),
 	derp: () => appSounds.playDerpTrombone(),
 	skip: () => appSounds.playSkipTick(),
+	fire: () => appSounds.playFire(),
 }
 
 /** Play an animation sound effect by name. */

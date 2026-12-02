@@ -14,7 +14,7 @@ export interface AudioDevice {
 	readonly label: string
 }
 
-const DEVICE_KEY = "effect-institute:recorder-device-id"
+const DEVICE_KEY = "walkthroughs:recorder-device-id"
 
 // Raw input: the processing chain does its own clean-up, and browser DSP colours the voice.
 const RAW_AUDIO: MediaTrackConstraints = { echoCancellation: false, noiseSuppression: false, autoGainControl: false }

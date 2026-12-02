@@ -1,19 +1,17 @@
 import path from "node:path"
 import { describe, expect, it } from "vitest"
 import { unstable_readConfig } from "wrangler"
-import { checkDeployConfig, PRODUCTION_CONFIRMATION, productionRefusal, TARGETS } from "./targets"
+import { checkDeployConfig, PRODUCTION_CONFIRMATION, PRODUCTION_WORKER, productionRefusal, TARGETS } from "./targets"
 
 const configPath = path.resolve(__dirname, "../../wrangler.jsonc")
 const resolve = (env: string | undefined) =>
 	unstable_readConfig({ config: configPath, ...(env ? { env } : {}) }, { hideWarnings: true })
 
+/** A production-shaped build that carries routes the dev target must never have */
 const incidentBuild = {
-	name: "effect-institute",
+	name: PRODUCTION_WORKER,
 	targetEnvironment: null,
-	routes: [
-		{ pattern: "www.effect.institute/*", zone_name: "effect.institute" },
-		{ pattern: "effect.institute/*", zone_name: "effect.institute" },
-	],
+	routes: [{ pattern: "lessons.example.com/*", zone_name: "example.com" }],
 }
 
 describe("wrangler.jsonc as Wrangler resolves it", () => {
@@ -34,22 +32,19 @@ describe("checkDeployConfig", () => {
 	it("refuses a production-shaped build as dev", () => {
 		const problems = checkDeployConfig("dev", incidentBuild)
 		expect(problems.join("\n")).toMatch(/replace the production Worker/)
-		expect(problems.join("\n")).toMatch(/effect\.institute route/)
+		expect(problems.join("\n")).toMatch(/^routes are/m)
 	})
 
-	it("refuses a dev build that inherited production routes", () => {
+	it("refuses a dev build that inherited routes", () => {
 		const problems = checkDeployConfig("dev", {
 			...incidentBuild,
 			name: TARGETS.dev.workerName,
 		})
-		expect(problems).toEqual([
-			expect.stringMatching(/^routes are/),
-			"a non-production config claims an effect.institute route",
-		])
+		expect(problems).toEqual([expect.stringMatching(/^routes are/)])
 	})
 
 	it("refuses a production deploy of a top-level build", () => {
-		expect(checkDeployConfig("production", incidentBuild)).toEqual([
+		expect(checkDeployConfig("production", { ...incidentBuild, routes: [] })).toEqual([
 			'build targets environment null, expected "production"',
 		])
 	})
@@ -58,7 +53,7 @@ describe("checkDeployConfig", () => {
 		const problems = checkDeployConfig("dev", {
 			name: TARGETS.dev.workerName,
 			targetEnvironment: null,
-			routes: [{ pattern: "dev.effect.institute", custom_domain: true }],
+			routes: [{ pattern: "dev.example.com", custom_domain: true }],
 		})
 		expect(problems).toContain("custom domains are not allowed in this config")
 	})

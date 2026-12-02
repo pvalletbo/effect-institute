@@ -3,6 +3,7 @@ import { useAudioUnlock } from "@/hooks/useAudioUnlock"
 import { DefaultNotFoundComponent } from "../router"
 
 import "../styles.css"
+import { site } from "@/lib/site"
 
 const criticalCss = `html,body{background:#000;margin:0;color:#f1efe8}`
 
@@ -21,27 +22,27 @@ export const Route = createRootRoute({
 				content: "#000000",
 			},
 			{
-				title: "effect.institute",
+				title: site.name,
 			},
 			{
 				name: "description",
-				content: "Strange, semi-interactive lessons for learning Effect.",
+				content: site.description,
 			},
 			{
 				property: "og:title",
-				content: "effect.institute",
+				content: site.name,
 			},
 			{
 				property: "og:description",
-				content: "Strange, semi-interactive lessons for learning Effect.",
+				content: site.description,
 			},
 			{
 				property: "og:url",
-				content: "https://www.effect.institute",
+				content: site.url,
 			},
 			{
 				property: "og:site_name",
-				content: "effect.institute",
+				content: site.name,
 			},
 			{
 				property: "og:locale",
@@ -49,7 +50,7 @@ export const Route = createRootRoute({
 			},
 			{
 				property: "og:image",
-				content: "https://www.effect.institute/og/home.png",
+				content: `${site.url}/og/home.png`,
 			},
 			{
 				property: "og:image:width",
@@ -61,7 +62,7 @@ export const Route = createRootRoute({
 			},
 			{
 				property: "og:image:alt",
-				content: "effect.institute - Interactive Effect Lessons",
+				content: site.name,
 			},
 			{
 				property: "og:image:type",
@@ -76,24 +77,20 @@ export const Route = createRootRoute({
 				content: "summary_large_image",
 			},
 			{
-				name: "twitter:site",
-				content: "@kitlangton",
-			},
-			{
 				name: "twitter:title",
-				content: "effect.institute",
+				content: site.name,
 			},
 			{
 				name: "twitter:description",
-				content: "Strange, semi-interactive lessons for learning Effect.",
+				content: site.description,
 			},
 			{
 				name: "twitter:image",
-				content: "https://www.effect.institute/og/home.png",
+				content: `${site.url}/og/home.png`,
 			},
 			{
 				name: "twitter:url",
-				content: "https://www.effect.institute",
+				content: site.url,
 			},
 		],
 		links: [

@@ -29,9 +29,15 @@ export function AuthoringMenuItems({ chapter, sectionId }: AuthoringMenuItemsPro
 		<>
 			<ContextMenuItem
 				disabled={busy}
-				onSelect={() => run("Generating audio", () => authoringApi.generate(chapter, sectionId))}
+				onSelect={() => run("Generating audio", () => authoringApi.generate(chapter, sectionId, "elevenlabs"))}
 			>
 				Generate audio (ElevenLabs)
+			</ContextMenuItem>
+			<ContextMenuItem
+				disabled={busy}
+				onSelect={() => run("Generating audio locally", () => authoringApi.generate(chapter, sectionId, "kokoro"))}
+			>
+				Generate audio (Kokoro, local)
 			</ContextMenuItem>
 			<ContextMenuItem disabled={busy} onSelect={() => run("Aligning", () => authoringApi.align(chapter, sectionId))}>
 				Re-align timings

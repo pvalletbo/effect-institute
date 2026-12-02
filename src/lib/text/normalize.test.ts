@@ -11,7 +11,7 @@ describe("normalizeWord", () => {
 	})
 
 	it("handles code-like words", () => {
-		expect(normalizeWord("Effect.sync")).toBe("effectsync")
+		expect(normalizeWord("Cache.sync")).toBe("cachesync")
 		expect(normalizeWord("new Date()")).toBe("new date")
 	})
 })

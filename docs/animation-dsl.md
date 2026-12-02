@@ -75,7 +75,7 @@ slot("name", { slowDie: "slowDie", safeDie: "safeDie" })
 ### `slot.optional(name: string, content: AnimationInput)`
 The hide/show pattern: content starts as the reserved `"hidden"` value. Reveal with `{ name: "shown" }`.
 ```ts
-line("sig", ["Effect<number", slot.optional("error", ", Error"), ">"])
+line("sig", ["Result<number", slot.optional("error", ", Error"), ">"])
 // base state uses error="hidden" automatically
 
 // Then in flow:
@@ -118,18 +118,18 @@ Template tag for static multi-line code blocks. Dedents the template and splits 
 ```ts
 // With 2-space base indent
 code(2)`
-  Effect.gen(function* () {
-    const n = yield* Random.nextIntBetween(1, 7)
-    yield* Effect.sleep("1 second")
+  retry(async () => {
+    const n = await dice.roll(1, 7)
+    await sleep("1 second")
     return n
   })
 `
 
 // Equivalent to:
 stack(
-  "  Effect.gen(function* () {",
-  "    const n = yield* Random.nextIntBetween(1, 7)",
-  '    yield* Effect.sleep("1 second")',
+  "  retry(async () => {",
+  "    const n = await dice.roll(1, 7)",
+  '    await sleep("1 second")',
   "    return n",
   "  })",
 )

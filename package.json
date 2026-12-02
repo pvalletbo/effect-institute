@@ -1,9 +1,8 @@
 {
-  "name": "effect-institute",
+  "name": "code-walkthroughs",
   "private": true,
   "license": "MIT",
-  "homepage": "https://www.effect.institute",
-  "repository": "https://github.com/kitlangton/effect-institute",
+  "repository": "https://github.com/pvalletbo/effect-institute",
   "type": "module",
   "scripts": {
     "dev": "vite dev --port 3210",
@@ -35,7 +34,6 @@
     "clsx": "^2.1.1",
     "effect": "4.1.7",
     "motion": "14.14.0",
-    "pixi.js": "8.23.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "shiki": "4.6.0",

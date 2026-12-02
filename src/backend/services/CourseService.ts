@@ -53,7 +53,7 @@ export class CourseService extends Context.Service<
 		/** Warnings for slots with common text that should be extracted */
 		readonly checkStability: (chapterId: string, sectionId: string) => Effect.Effect<StabilityWarning[], CourseError>
 	}
->()("@effect-institute/CourseService") {
+>()("@app/CourseService") {
 	static readonly layer = Layer.effect(
 		CourseService,
 		Effect.gen(function* () {

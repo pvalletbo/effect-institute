@@ -7,24 +7,26 @@
  * ```typescript
  * import { section, chapter } from "./dsl"
  *
- * const succeed = section("succeed", {
+ * const overview = section("overview", {
  *   transcript: `
- *     Let's start with the basics. In **Effect**, we describe
- *     computations using the \`Effect\` type.
+ *     Every order starts here. The **handler** looks up the order
+ *     with \`orders.find\`.
  *   `,
- *   code: `const program = Effect.succeed(42)`,
+ *   code: `val order = orders.find(id)`,
+ *   language: "kotlin",
  * })
  *
- * export default chapter("intro", "Introduction", [succeed])
+ * export default chapter("orders", "Order service", [overview])
  * ```
  *
  * @module
  */
 
-import type { Animation } from "@/lib/animated-code/animation"
+import type { Animation, CodeLanguage } from "@/lib/animated-code/animation"
 import type { StepBuilder } from "@/lib/animated-code/flow"
 import { ChapterId, GroupId, SectionId } from "@/lib/tooling/types"
 
+export type { CodeLanguage } from "@/lib/animated-code/animation"
 export type { StepBuilder } from "@/lib/animated-code/flow"
 // Re-export flow builder for convenience (sections use `on` to define steps)
 export { on } from "@/lib/animated-code/flow"
@@ -46,6 +48,8 @@ export interface SectionDef {
 	readonly transcript: string
 	/** Static code string or animated code block */
 	readonly code?: CodeDef
+	/** Language the code is highlighted as. Defaults to the chapter's language, then `"typescript"`. */
+	readonly language?: CodeLanguage
 	/** Step-driven component flow */
 	readonly component?: ComponentFlow
 	/** Dictionary definitions for words (word → definition) */
@@ -89,6 +93,8 @@ export interface ChapterDef {
 	readonly comingSoon?: boolean
 	/** Explicit ordering (lower numbers first). Chapters without order are sorted alphabetically after ordered ones. */
 	readonly order?: number
+	/** Default code language for every section in the chapter (a section's own `language` wins) */
+	readonly language?: CodeLanguage
 }
 
 // ============================================================================
@@ -100,9 +106,9 @@ export interface ChapterDef {
  *
  * @example
  * ```typescript
- * section("succeed", {
- *   transcript: `In **Effect**, we use \`Effect.succeed\`...`,
- *   code: `const x = Effect.succeed(42)`,
+ * section("lookup", {
+ *   transcript: `The handler calls \`orders.find\`...`,
+ *   code: `const order = await orders.find(id)`,
  * })
  * ```
  */
@@ -115,9 +121,9 @@ export function section(id: string, config: Omit<SectionDef, "id">): SectionDef 
  *
  * @example
  * ```typescript
- * group("promise-problems", "Problems with Promises", [
- *   promisesOnlyHappyPath,
- *   errorsAreInvisible,
+ * group("before", "Before the change", [
+ *   requestFlow,
+ *   slowDependency,
  * ])
  * ```
  */
@@ -135,13 +141,13 @@ export function group(
  *
  * @example
  * ```typescript
- * chapter("intro", "Introduction to Effect", [
- *   group("problems", "Problems with Promises", [
- *     succeedSection,
- *     failSection,
+ * chapter("orders", "Order service timeouts", [
+ *   group("before", "Before the change", [
+ *     requestFlow,
+ *     slowDependency,
  *   ]),
- *   group("solution", "The Solution", [
- *     effectSection,
+ *   group("after", "After the change", [
+ *     timeoutFix,
  *   ]),
  * ])
  * ```
@@ -150,7 +156,7 @@ export function chapter(
 	id: string,
 	title: string,
 	items: readonly ChapterItem[],
-	options?: { description?: string; draft?: boolean; comingSoon?: boolean; order?: number },
+	options?: { description?: string; draft?: boolean; comingSoon?: boolean; order?: number; language?: CodeLanguage },
 ): ChapterDef {
 	return { id: ChapterId.make(id), title, items, ...options }
 }

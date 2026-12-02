@@ -152,6 +152,8 @@ export interface FlowStep {
 		status?: StatusSpec[]
 		/** Speech bubble attached to the cursor (transient, one step) */
 		say?: string
+		/** IDs of lines that burn away this step */
+		burn?: string[]
 		sound?: AnimationSoundName
 		focusClear?: boolean
 		cursorClear?: boolean
@@ -299,6 +301,15 @@ export interface StepBuilder {
 		): StepBuilder
 		clear(): StepBuilder
 	}
+	/**
+	 * Burn lines away in pixel-art fire. The step's slots must hide them; burn only changes how they leave.
+	 *
+	 * @example
+	 * ```typescript
+	 * .slots({ legacy: "hidden" }).burn("legacy")
+	 * ```
+	 */
+	burn(...lineIds: string[]): StepBuilder
 	sound(name: AnimationSoundName): StepBuilder
 	status: {
 		(

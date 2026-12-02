@@ -79,6 +79,25 @@ export const CONTAINER_TRANSITION = {
 }
 
 /* ------------------------------------------------------------------ */
+/* Line Burn                                                           */
+/* ------------------------------------------------------------------ */
+
+/** Time the fire front takes to cross the line */
+export const BURN_SPREAD_MS = 600
+/** How long each spot burns at full strength, then dies down */
+export const BURN_HOLD_MS = 450
+export const BURN_COOL_MS = 250
+/** When each spot's text starts to fade after it catches fire, and for how long */
+export const BURN_FADE_DELAY_MS = 150
+export const BURN_FADE_MS = 350
+/** When the text is gone and the lines around it may close the gap */
+export const BURN_COLLAPSE_MS = BURN_SPREAD_MS + BURN_FADE_DELAY_MS + BURN_FADE_MS
+/** When the last flames are gone too */
+export const BURN_TOTAL_MS = 2100
+/** One step of the fire; slow, for a retro frame rate */
+export const BURN_TICK_MS = 42
+
+/* ------------------------------------------------------------------ */
 /* Cursor                                                              */
 /* ------------------------------------------------------------------ */
 

@@ -16,49 +16,13 @@ export interface StepDrivenComponentProps<TState = Record<string, unknown>> {
  * This creates separate chunks that only load when a section needs them.
  */
 const lazyComponentLoaders = {
-	EffectFailDemo: () =>
-		import("./EffectFailDemo").then((m) => ({
-			default: m.EffectFailDemo as ComponentType<StepDrivenComponentProps<unknown>>,
-		})),
-	EffectIsDescriptionDemo: () =>
-		import("./EffectIsDescriptionDemo").then((m) => ({
-			default: m.EffectIsDescriptionDemo as ComponentType<StepDrivenComponentProps<unknown>>,
-		})),
-	ErrorShortCircuitDemo: () =>
-		import("./ErrorShortCircuitDemo").then((m) => ({
-			default: m.ErrorShortCircuitDemo as ComponentType<StepDrivenComponentProps<unknown>>,
-		})),
-	EffectPromiseDemo: () =>
-		import("./EffectPromiseDemo").then((m) => ({
-			default: m.EffectPromiseDemo as ComponentType<StepDrivenComponentProps<unknown>>,
-		})),
-	EffectRunDemo: () =>
-		import("./EffectRunDemo").then((m) => ({
-			default: m.EffectRunDemo as ComponentType<StepDrivenComponentProps<unknown>>,
-		})),
-	EffectSyncDemo: () =>
-		import("./EffectSyncDemo").then((m) => ({
-			default: m.EffectSyncDemo as ComponentType<StepDrivenComponentProps<unknown>>,
-		})),
-	EffectTypeDisplay: () =>
-		import("./EffectTypeDisplay").then((m) => ({
-			default: m.EffectTypeDisplay as ComponentType<StepDrivenComponentProps<unknown>>,
-		})),
-	GeneratorsDemo: () =>
-		import("./GeneratorsDemo").then((m) => ({
-			default: m.GeneratorsDemo as ComponentType<StepDrivenComponentProps<unknown>>,
-		})),
-	GetUserDemo: () =>
-		import("./GetUserDemo").then((m) => ({
-			default: m.GetUserDemo as ComponentType<StepDrivenComponentProps<unknown>>,
+	ArchitectureDiagram: () =>
+		import("./ArchitectureDiagram").then((m) => ({
+			default: m.ArchitectureDiagram as ComponentType<StepDrivenComponentProps<unknown>>,
 		})),
 	KeyboardDiagram: () =>
 		import("./KeyboardDiagram").then((m) => ({
 			default: m.KeyboardDiagram as ComponentType<StepDrivenComponentProps<unknown>>,
-		})),
-	SyncVsSucceedDemo: () =>
-		import("./SyncVsSucceedDemo").then((m) => ({
-			default: m.SyncVsSucceedDemo as ComponentType<StepDrivenComponentProps<unknown>>,
 		})),
 	WelcomeControls: () =>
 		import("./WelcomeControls").then((m) => ({
@@ -67,14 +31,6 @@ const lazyComponentLoaders = {
 	WelcomeFeedback: () =>
 		import("./WelcomeFeedback").then((m) => ({
 			default: m.WelcomeFeedback as ComponentType<StepDrivenComponentProps<unknown>>,
-		})),
-	WhyComposeDemo: () =>
-		import("./WhyComposeDemo").then((m) => ({
-			default: m.WhyComposeDemo as ComponentType<StepDrivenComponentProps<unknown>>,
-		})),
-	StructuredConcurrencyDemo: () =>
-		import("./StructuredConcurrencyDemo").then((m) => ({
-			default: m.StructuredConcurrencyDemo as ComponentType<StepDrivenComponentProps<unknown>>,
 		})),
 } satisfies Record<NarratedComponentName, () => Promise<{ default: ComponentType<StepDrivenComponentProps<unknown>> }>>
 

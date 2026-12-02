@@ -1,17 +1,16 @@
 import { GithubLogoIcon, KeyboardIcon } from "@phosphor-icons/react"
 import { Link } from "@tanstack/react-router"
 import { useClickSound } from "@/hooks/useClickSound"
+import { site } from "@/lib/site"
 import { NavBarLink } from "../NavBarLink"
 import { NavBarRow } from "../NavBarRow"
-
-const REPO_URL = "https://github.com/kitlangton/effect-institute"
 
 export function IndexNavBar() {
 	const playClick = useClickSound()
 
 	return (
 		<NavBarRow className="border-b border-[var(--border-subtle)]">
-			<NavBarLink to="/">Effect Institute</NavBarLink>
+			<NavBarLink to="/">{site.name}</NavBarLink>
 			<div className="flex items-center h-full border-l border-[var(--border-subtle)]">
 				<Link
 					to="/hotkeys"
@@ -23,7 +22,7 @@ export function IndexNavBar() {
 					<span className="hidden sm:inline">Hotkeys</span>
 				</Link>
 				<a
-					href={REPO_URL}
+					href={site.repoUrl}
 					target="_blank"
 					rel="noopener noreferrer"
 					onClick={playClick}

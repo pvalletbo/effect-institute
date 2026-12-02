@@ -1,0 +1,475 @@
+{
+	"wordTimings": [
+		{
+			"index": 0,
+			"word": "The",
+			"start": 0,
+			"end": 0.223
+		},
+		{
+			"index": 1,
+			"word": "trouble",
+			"start": 0.223,
+			"end": 0.67
+		},
+		{
+			"index": 2,
+			"word": "is",
+			"start": 0.67,
+			"end": 0.837
+		},
+		{
+			"index": 3,
+			"word": "that",
+			"start": 0.837,
+			"end": 1.116
+		},
+		{
+			"index": 4,
+			"word": "these",
+			"start": 1.116,
+			"end": 1.451
+		},
+		{
+			"index": 5,
+			"word": "threads",
+			"start": 1.451,
+			"end": 1.897
+		},
+		{
+			"index": 6,
+			"word": "spend",
+			"start": 1.897,
+			"end": 2.232
+		},
+		{
+			"index": 7,
+			"word": "most",
+			"start": 2.232,
+			"end": 2.511
+		},
+		{
+			"index": 8,
+			"word": "of",
+			"start": 2.511,
+			"end": 2.678
+		},
+		{
+			"index": 9,
+			"word": "their",
+			"start": 2.678,
+			"end": 3.013
+		},
+		{
+			"index": 10,
+			"word": "time",
+			"start": 3.013,
+			"end": 3.292
+		},
+		{
+			"index": 11,
+			"word": "waiting.",
+			"start": 3.292,
+			"end": 3.739
+		},
+		{
+			"index": 12,
+			"word": "A",
+			"start": 3.906,
+			"end": 4.073
+		},
+		{
+			"index": 13,
+			"word": "call",
+			"start": 4.073,
+			"end": 4.352
+		},
+		{
+			"index": 14,
+			"word": "to",
+			"start": 4.352,
+			"end": 4.52
+		},
+		{
+			"index": 15,
+			"word": "read",
+			"start": 4.52,
+			"end": 4.799
+		},
+		{
+			"index": 16,
+			"word": "blocks",
+			"start": 4.799,
+			"end": 5.189
+		},
+		{
+			"index": 17,
+			"word": "until",
+			"start": 5.189,
+			"end": 5.524
+		},
+		{
+			"index": 18,
+			"word": "the",
+			"start": 5.524,
+			"end": 5.747
+		},
+		{
+			"index": 19,
+			"word": "phone",
+			"start": 5.747,
+			"end": 6.082
+		},
+		{
+			"index": 20,
+			"word": "sends",
+			"start": 6.082,
+			"end": 6.417
+		},
+		{
+			"index": 21,
+			"word": "data,",
+			"start": 6.417,
+			"end": 6.696
+		},
+		{
+			"index": 22,
+			"word": "and",
+			"start": 6.78,
+			"end": 7.003
+		},
+		{
+			"index": 23,
+			"word": "the",
+			"start": 7.003,
+			"end": 7.226
+		},
+		{
+			"index": 24,
+			"word": "database",
+			"start": 7.226,
+			"end": 7.728
+		},
+		{
+			"index": 25,
+			"word": "call",
+			"start": 7.728,
+			"end": 8.007
+		},
+		{
+			"index": 26,
+			"word": "blocks",
+			"start": 8.007,
+			"end": 8.398
+		},
+		{
+			"index": 27,
+			"word": "until",
+			"start": 8.398,
+			"end": 8.733
+		},
+		{
+			"index": 28,
+			"word": "Postgres",
+			"start": 8.733,
+			"end": 9.235
+		},
+		{
+			"index": 29,
+			"word": "answers.",
+			"start": 9.235,
+			"end": 9.681
+		},
+		{
+			"index": 30,
+			"word": "A",
+			"start": 9.849,
+			"end": 10.016
+		},
+		{
+			"index": 31,
+			"word": "blocked",
+			"start": 10.016,
+			"end": 10.462
+		},
+		{
+			"index": 32,
+			"word": "thread",
+			"start": 10.462,
+			"end": 10.853
+		},
+		{
+			"index": 33,
+			"word": "can't",
+			"start": 10.853,
+			"end": 11.132
+		},
+		{
+			"index": 34,
+			"word": "do",
+			"start": 11.132,
+			"end": 11.299
+		},
+		{
+			"index": 35,
+			"word": "anything",
+			"start": 11.299,
+			"end": 11.801
+		},
+		{
+			"index": 36,
+			"word": "else,",
+			"start": 11.801,
+			"end": 12.08
+		},
+		{
+			"index": 37,
+			"word": "yet",
+			"start": 12.164,
+			"end": 12.387
+		},
+		{
+			"index": 38,
+			"word": "it",
+			"start": 12.387,
+			"end": 12.555
+		},
+		{
+			"index": 39,
+			"word": "keeps",
+			"start": 12.555,
+			"end": 12.89
+		},
+		{
+			"index": 40,
+			"word": "its",
+			"start": 12.89,
+			"end": 13.113
+		},
+		{
+			"index": 41,
+			"word": "own",
+			"start": 13.113,
+			"end": 13.336
+		},
+		{
+			"index": 42,
+			"word": "stack,",
+			"start": 13.336,
+			"end": 13.671
+		},
+		{
+			"index": 43,
+			"word": "two",
+			"start": 13.754,
+			"end": 13.978
+		},
+		{
+			"index": 44,
+			"word": "megabytes",
+			"start": 13.978,
+			"end": 14.536
+		},
+		{
+			"index": 45,
+			"word": "by",
+			"start": 14.536,
+			"end": 14.703
+		},
+		{
+			"index": 46,
+			"word": "default,",
+			"start": 14.703,
+			"end": 15.149
+		},
+		{
+			"index": 47,
+			"word": "and",
+			"start": 15.233,
+			"end": 15.456
+		},
+		{
+			"index": 48,
+			"word": "a",
+			"start": 15.456,
+			"end": 15.624
+		},
+		{
+			"index": 49,
+			"word": "place",
+			"start": 15.624,
+			"end": 15.958
+		},
+		{
+			"index": 50,
+			"word": "in",
+			"start": 15.958,
+			"end": 16.126
+		},
+		{
+			"index": 51,
+			"word": "the",
+			"start": 16.126,
+			"end": 16.349
+		},
+		{
+			"index": 52,
+			"word": "kernel's",
+			"start": 16.349,
+			"end": 16.795
+		},
+		{
+			"index": 53,
+			"word": "scheduler.",
+			"start": 16.795,
+			"end": 17.353
+		},
+		{
+			"index": 54,
+			"word": "When",
+			"start": 17.521,
+			"end": 17.8
+		},
+		{
+			"index": 55,
+			"word": "ten",
+			"start": 17.8,
+			"end": 18.023
+		},
+		{
+			"index": 56,
+			"word": "thousand",
+			"start": 18.023,
+			"end": 18.525
+		},
+		{
+			"index": 57,
+			"word": "couriers",
+			"start": 18.525,
+			"end": 19.027
+		},
+		{
+			"index": 58,
+			"word": "came",
+			"start": 19.027,
+			"end": 19.306
+		},
+		{
+			"index": 59,
+			"word": "online,",
+			"start": 19.306,
+			"end": 19.697
+		},
+		{
+			"index": 60,
+			"word": "we",
+			"start": 19.781,
+			"end": 19.948
+		},
+		{
+			"index": 61,
+			"word": "had",
+			"start": 19.948,
+			"end": 20.171
+		},
+		{
+			"index": 62,
+			"word": "ten",
+			"start": 20.171,
+			"end": 20.395
+		},
+		{
+			"index": 63,
+			"word": "thousand",
+			"start": 20.395,
+			"end": 20.897
+		},
+		{
+			"index": 64,
+			"word": "threads,",
+			"start": 20.897,
+			"end": 21.343
+		},
+		{
+			"index": 65,
+			"word": "most",
+			"start": 21.427,
+			"end": 21.706
+		},
+		{
+			"index": 66,
+			"word": "of",
+			"start": 21.706,
+			"end": 21.873
+		},
+		{
+			"index": 67,
+			"word": "them",
+			"start": 21.873,
+			"end": 22.152
+		},
+		{
+			"index": 68,
+			"word": "asleep,",
+			"start": 22.152,
+			"end": 22.543
+		},
+		{
+			"index": 69,
+			"word": "and",
+			"start": 22.626,
+			"end": 22.85
+		},
+		{
+			"index": 70,
+			"word": "every",
+			"start": 22.85,
+			"end": 23.184
+		},
+		{
+			"index": 71,
+			"word": "switch",
+			"start": 23.184,
+			"end": 23.575
+		},
+		{
+			"index": 72,
+			"word": "between",
+			"start": 23.575,
+			"end": 24.021
+		},
+		{
+			"index": 73,
+			"word": "them",
+			"start": 24.021,
+			"end": 24.3
+		},
+		{
+			"index": 74,
+			"word": "went",
+			"start": 24.3,
+			"end": 24.579
+		},
+		{
+			"index": 75,
+			"word": "through",
+			"start": 24.579,
+			"end": 25.026
+		},
+		{
+			"index": 76,
+			"word": "the",
+			"start": 25.026,
+			"end": 25.249
+		},
+		{
+			"index": 77,
+			"word": "kernel.",
+			"start": 25.249,
+			"end": 25.64
+		}
+	],
+	"textHash": "cff3087868db2dce",
+	"wordCount": 78,
+	"source": "estimated"
+}

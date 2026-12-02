@@ -14,8 +14,8 @@ import { Args, Options } from "./shared"
 // =============================================================================
 
 const readChapterArg = Args.text({ name: "chapter" }).pipe(
-	Args.withDescription("Chapter ID (e.g., intro)"),
-	Args.withDefault("intro"),
+	Args.withDescription("Chapter ID (e.g., example)"),
+	Args.withDefault("example"),
 )
 
 const readCodeOpt = Options.boolean("include-code").pipe(

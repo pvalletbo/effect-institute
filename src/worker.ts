@@ -30,9 +30,6 @@ function getServerEntry() {
 	return serverEntryPromise
 }
 
-const APEX_HOST = "effect.institute"
-const CANONICAL_HOST = "www.effect.institute"
-
 function getAssets(env: unknown): AssetFetcher | undefined {
 	if (typeof env !== "object" || env === null || !("ASSETS" in env)) return undefined
 	return env.ASSETS as AssetFetcher
@@ -41,10 +38,6 @@ function getAssets(env: unknown): AssetFetcher | undefined {
 export default {
 	async fetch(request, env, ctx) {
 		const url = new URL(request.url)
-		if (url.hostname === APEX_HOST) {
-			url.hostname = CANONICAL_HOST
-			return Response.redirect(url.toString(), 307)
-		}
 
 		const assets = getAssets(env)
 		if (assets && url.pathname.startsWith("/content/")) {

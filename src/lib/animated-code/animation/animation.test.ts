@@ -103,10 +103,10 @@ describe("Animation Algebra", () => {
 		})
 
 		it("hides optional slots by default", () => {
-			const anim = line("sig", ["Effect<number", slot.optional("error", ", Error"), ">"])
+			const anim = line("sig", ["Result<number", slot.optional("error", ", Error"), ">"])
 
-			expect(textOf(evaluateLines(anim, {}))).toBe("Effect<number>")
-			expect(textOf(evaluateLines(anim, { error: "shown" }))).toBe("Effect<number, Error>")
+			expect(textOf(evaluateLines(anim, {}))).toBe("Result<number>")
+			expect(textOf(evaluateLines(anim, { error: "shown" }))).toBe("Result<number, Error>")
 		})
 
 		it("works with string values (auto-wrapped)", () => {

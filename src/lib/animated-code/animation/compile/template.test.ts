@@ -161,7 +161,7 @@ describe("compileSlideshow: TypeScript highlighting", () => {
 					"const classify = (code",
 					slot("param", { bare: "", typed: ": number" }),
 					")",
-					slot("ret", { none: "", typed: ": Effect<string>" }),
+					slot("ret", { none: "", typed: ": Promise<string>" }),
 					" => ",
 					slot("body", { str: '"ok"', call: "Effect.succeed(code)" }),
 				]),

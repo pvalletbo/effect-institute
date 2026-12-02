@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import type { HotkeyOverrides } from "@/atoms/hotkeys"
 import { hotkeyMapAtom, hotkeyOverridesAtom } from "@/atoms/hotkeys"
 import { NAV_BAR_HEIGHT } from "@/components/chapters/constants"
-import { FooterEffectLink } from "@/components/chapters/FooterEffectLink"
+import { FooterSiteName } from "@/components/chapters/FooterSiteName"
 import { FooterLinks } from "@/components/FooterLinks"
 import { HotkeyGroup } from "@/components/hotkeys/HotkeyGroup"
 import { getHotkeyConflicts } from "@/lib/hotkeys/conflicts"
@@ -13,8 +13,7 @@ import { serializeKeySequence } from "@/lib/hotkeys/format"
 import { normalizeEvent } from "@/lib/hotkeys/normalize"
 import { defaultKeymap, hotkeyActionList } from "@/lib/hotkeys/registry"
 import type { HotkeyActionId, HotkeyCategory, KeyCombo, KeySequence } from "@/lib/hotkeys/types"
-
-const REPO_URL = "https://github.com/kitlangton/effect-institute"
+import { site } from "@/lib/site"
 
 export const Route = createFileRoute("/hotkeys")({
 	component: HotkeysPage,
@@ -184,7 +183,7 @@ function HotkeysPage() {
 					</Link>
 					<h1 className="text-xs uppercase tracking-[0.3em] text-white/40">Hotkeys</h1>
 					<a
-						href={REPO_URL}
+						href={site.repoUrl}
 						target="_blank"
 						rel="noopener noreferrer"
 						aria-label="GitHub repository"
@@ -235,7 +234,7 @@ function HotkeysPage() {
 					className="flex-none bg-black border-t border-[var(--border-subtle)] flex items-center justify-between mt-auto"
 					style={{ height: NAV_BAR_HEIGHT }}
 				>
-					<FooterEffectLink />
+					<FooterSiteName />
 					<div className="flex items-center h-full">
 						<FooterLinks />
 					</div>

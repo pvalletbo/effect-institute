@@ -34,6 +34,7 @@ const soundDescriptions: Record<AnimationSoundName, string> = {
 	ping3: "Ping at third pitch (high)",
 	derp: "Silly trombone (mocking)",
 	skip: "Very subtle tick for skipping",
+	fire: "Crackling fire, for lines that burn away",
 }
 
 // Creative variations for doom and spooky sounds

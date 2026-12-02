@@ -15,6 +15,7 @@ export const Args = {
 export const Options = {
 	text: Flag.String,
 	boolean: Flag.Boolean,
+	literals: Flag.Literals,
 	withAlias: Flag.withAlias,
 	withDescription: Flag.withDescription,
 	withDefault: Flag.withDefault,
@@ -24,6 +25,6 @@ export const Options = {
 /** Global chapter option used by most commands */
 export const chapterOpt = Options.text("chapter").pipe(
 	Options.withAlias("c"),
-	Options.withDescription("Chapter ID (default: intro)"),
-	Options.withDefault("intro"),
+	Options.withDescription("Chapter ID (default: example)"),
+	Options.withDefault("example"),
 )

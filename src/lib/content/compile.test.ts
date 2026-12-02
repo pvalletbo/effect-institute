@@ -49,11 +49,32 @@ describe("publication compilation", () => {
 		const animated = section("animated", {
 			transcript: "A type.",
 			code: {
-				animation: line("sig", ["Effect<number", slot.optional("error", ", Error"), ">"]),
+				animation: line("sig", ["Result<number", slot.optional("error", ", Error"), ">"]),
 				flow: [],
 			},
 		})
 
-		expect(compileSection(animated).code).toBe("Effect<number>")
+		expect(compileSection(animated).code).toBe("Result<number>")
+	})
+})
+
+describe("code language", () => {
+	const kotlinSection = section("kotlin-section", { transcript: "Kotlin.", code: "fun main() {}", language: "kotlin" })
+	const plainSection = section("plain-section", { transcript: "Plain.", code: "fn main() {}" })
+
+	it("defaults to typescript", () => {
+		expect(compileSection(plainSection).animation?.language).toBe("typescript")
+	})
+
+	it("uses the chapter's language for sections that name none", () => {
+		const def = chapter("rusty", "Rusty", [plainSection, kotlinSection], { language: "rust" })
+		const [plain, kotlin] = compileSectionsWithGroups(def)
+		expect(plain.animation?.language).toBe("rust")
+		expect(kotlin.animation?.language).toBe("kotlin")
+	})
+
+	it("passes the chapter's language into groups", () => {
+		const def = chapter("grouped", "Grouped", [group("g", "G", [plainSection])], { language: "kotlin" })
+		expect(compileSectionsWithGroups(def)[0].animation?.language).toBe("kotlin")
 	})
 })

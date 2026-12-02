@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router"
 import { fetchCourseManifest } from "@/lib/content/delivery"
+import { site } from "@/lib/site"
 
-const BASE_URL = "https://www.effect.institute"
+const BASE_URL = site.url
 
 export const Route = createFileRoute("/sitemap")({
 	server: {

@@ -1,9 +1,8 @@
 import { GithubLogoIcon } from "@phosphor-icons/react"
 import { useClickSound } from "@/hooks/useClickSound"
+import { site } from "@/lib/site"
 import { NAV_BAR_HEIGHT } from "../constants"
 import { RollingNotification } from "./RollingNotification"
-
-const REPO_URL = "https://github.com/kitlangton/effect-institute"
 
 export function CodeActionBar() {
 	const playClick = useClickSound()
@@ -16,7 +15,7 @@ export function CodeActionBar() {
 			<RollingNotification height={NAV_BAR_HEIGHT} />
 			<div className="flex-1" />
 			<a
-				href={REPO_URL}
+				href={site.repoUrl}
 				target="_blank"
 				rel="noopener noreferrer"
 				onClick={playClick}

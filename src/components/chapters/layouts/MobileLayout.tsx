@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "motion/react"
 import { useEffect, useRef, useState } from "react"
 import { lastChapterAtom } from "@/atoms/narration"
 import { PulsingDotGrid } from "@/components/chapters/backgrounds/PulsingDotGrid"
-import { FooterEffectLink } from "@/components/chapters/FooterEffectLink"
+import { FooterSiteName } from "@/components/chapters/FooterSiteName"
 import { NavBarLink } from "@/components/chapters/NavBarLink"
 import { NavBarRow } from "@/components/chapters/NavBarRow"
 import { FooterLinks } from "@/components/FooterLinks"
@@ -321,7 +321,7 @@ export function MobileLayout() {
 
 			{/* Sticky footer */}
 			<NavBarRow className="border-t border-[var(--border-subtle)] z-20">
-				<FooterEffectLink />
+				<FooterSiteName />
 				<div className="flex items-center h-full">
 					<FooterLinks />
 				</div>

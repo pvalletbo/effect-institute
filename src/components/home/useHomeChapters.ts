@@ -9,6 +9,7 @@ import { type ChapterProgress, type ContinueTarget, computeChapterProgress } fro
 export function useHomeChapters(onRestoreSelection: (index: number) => void) {
 	const [lastChapter, setLastChapter] = useAtom(lastChapterAtom)
 	const [chapters, setChapters] = useState<ChapterMetadata[]>([])
+	const [chaptersLoaded, setChaptersLoaded] = useState(false)
 	const [chapterProgress, setChapterProgress] = useState<Map<string, ChapterProgress>>(new Map())
 	const [continueTarget, setContinueTarget] = useState<ContinueTarget | null>(null)
 	const [progressLoading, setProgressLoading] = useState(true)
@@ -24,6 +25,7 @@ export function useHomeChapters(onRestoreSelection: (index: number) => void) {
 				const filtered = import.meta.env.DEV ? sorted : sorted.filter((c) => !c.draft)
 				if (cancelled) return
 				setChapters(filtered)
+				setChaptersLoaded(true)
 				if (lastChapter) {
 					const idx = filtered.findIndex((c) => c.id === lastChapter)
 					if (idx >= 0) onRestoreSelection(idx)
@@ -72,6 +74,7 @@ export function useHomeChapters(onRestoreSelection: (index: number) => void) {
 
 	return {
 		chapters,
+		chaptersLoaded,
 		chapterProgress,
 		continueTarget,
 		progressLoading,

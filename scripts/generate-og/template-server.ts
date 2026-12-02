@@ -53,7 +53,7 @@ const startDevServer = Effect.fn("TemplateServer.startDevServer")(function* (por
 
 /** The site that renders the OG templates: `OG_BASE_URL` if set, otherwise a temporary Vite dev server. */
 export class TemplateServer extends Context.Service<TemplateServer, { readonly baseUrl: string }>()(
-	"@effect-institute/og/TemplateServer",
+	"@app/og/TemplateServer",
 ) {
 	static readonly layer = Layer.effect(
 		TemplateServer,

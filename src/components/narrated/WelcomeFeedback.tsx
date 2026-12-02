@@ -385,7 +385,7 @@ function FeedbackStage({ buttonPressed, sent }: { buttonPressed: boolean; sent: 
 }
 
 // =============================================================================
-// Badge Stage - Effect Institute rotating badge
+// Badge Stage - the site's rotating badge
 // =============================================================================
 
 function BadgeStage() {

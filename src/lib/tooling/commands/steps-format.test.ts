@@ -1,8 +1,16 @@
 import { describe, expect, it } from "vitest"
 import { line, slot, stack } from "@/lib/animated-code/animation"
 import { previewSteps } from "@/lib/animated-code/animation/preview"
-import { on } from "@/lib/animated-code/flow"
-import { annotateLine, componentStateSummary, formatCodeStepBody, slotSummary, transcriptContext } from "./steps-format"
+import { compileComponentFlow, on } from "@/lib/animated-code/flow"
+import { arch } from "@/lib/architecture/dsl"
+import {
+	annotateLine,
+	architectureStepSummary,
+	componentStateSummary,
+	formatCodeStepBody,
+	slotSummary,
+	transcriptContext,
+} from "./steps-format"
 
 const animation = stack(
 	"// header",
@@ -96,5 +104,53 @@ describe("componentStateSummary", () => {
 		expect(componentStateSummary(0, { a: 1, b: "x" }, {})).toBe('State: a=1, b="x"')
 		expect(componentStateSummary(1, { a: 2, b: "x" }, { a: 1, b: "x" })).toBe("State: a: 1 → 2")
 		expect(componentStateSummary(1, { a: 1 }, { a: 1 })).toBeUndefined()
+	})
+})
+
+describe("architectureStepSummary", () => {
+	const diagram = arch.diagram({
+		one: arch.view(arch.row(arch.node("a", "A"), arch.group("g", "G", arch.row(arch.node("b", "B"))))),
+		two: arch.view(arch.row(arch.node("a", "A"), arch.node("b", "B"))),
+	})
+	const flow = diagram.flow(
+		[
+			diagram.on("x").show("b").status("a", "active").note("g", "busy").focus("a").send("a", "b"),
+			diagram.on("y").view("two").status("a", "normal").note("g", null).label("b", "Bee"),
+		],
+		{ hide: ["b"] },
+	)
+	const snapshots = compileComponentFlow({ name: flow.name, base: flow.base, flow: flow.flow }).snapshots.map(
+		(s) => s.state,
+	)
+
+	it("describes the starting frame, then only what each step changes", () => {
+		expect(architectureStepSummary(0, snapshots[0], {})).toBe("Diagram: view=one (views: one, two) · hidden: b")
+		expect(architectureStepSummary(1, snapshots[1], snapshots[0])).toBe(
+			'Diagram: show: b · status: a=active · note: g="busy" · focus: a · send: a → b',
+		)
+		expect(architectureStepSummary(2, snapshots[2], snapshots[1])).toBe(
+			'Diagram: view: one → two · status: a=normal · note: g=∅ · label: b="Bee"',
+		)
+	})
+
+	it("lists each step's moves, including back into the same group, and what goes home", () => {
+		const t = <const Id extends string>(id: Id) => arch.node(id, id, { kind: "task" })
+		const queue = arch.diagram(
+			arch.view(arch.row(arch.group("q", "Queue", arch.row(t("a"), t("b"))), arch.group("done", "Done"))),
+		)
+		const moves = queue.flow([
+			queue.on("one").move("a", "done").move("b", "done"),
+			queue.on("two").move("a", "q"),
+			queue.on("three").move("b", "done"),
+			queue.on("four").move("a", null),
+		])
+		const states = compileComponentFlow({ name: moves.name, base: moves.base, flow: moves.flow }).snapshots.map(
+			(s) => s.state,
+		)
+		const line = (i: number) => architectureStepSummary(i, states[i], states[i - 1])
+		expect(line(1)).toBe("Diagram: move: a → done, b → done")
+		expect(line(2)).toBe("Diagram: move: a → q")
+		expect(line(3)).toBe("Diagram: move: b → done")
+		expect(line(4)).toBe("Diagram: move: a → (home)")
 	})
 })

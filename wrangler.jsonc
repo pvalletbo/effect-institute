@@ -2,9 +2,9 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   // Top-level config is local/dev so a bare `wrangler deploy` can never touch production.
   // Production lives under `env.production` and deploys only via `bun run cf:deploy`
-  // with CONFIRM_PRODUCTION_DEPLOY=effect.institute.
+  // with CONFIRM_PRODUCTION_DEPLOY=code-walkthroughs.
   // Routes are inheritable in Wrangler: never add routes or custom domains at the top level.
-  "name": "effect-institute-dev",
+  "name": "code-walkthroughs-dev",
   "compatibility_date": "2026-05-25",
   "compatibility_flags": ["nodejs_compat"],
   "main": "src/worker.ts",
@@ -20,12 +20,11 @@
   },
   "env": {
     "production": {
-      "name": "effect-institute",
+      "name": "code-walkthroughs",
       "workers_dev": true,
-      "routes": [
-        { "pattern": "www.effect.institute/*", "zone_name": "effect.institute" },
-        { "pattern": "effect.institute/*", "zone_name": "effect.institute" }
-      ]
+      // To serve a domain, add e.g. { "pattern": "lessons.example.com/*", "zone_name": "example.com" }
+      // here and the same pattern to TARGETS.production.routePatterns in scripts/deploy/targets.ts.
+      "routes": []
     }
   }
 }

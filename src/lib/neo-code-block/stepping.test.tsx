@@ -12,7 +12,7 @@ import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { describe, expect, it } from "vitest"
 import { type AnimationDef, compileSlideshow, line, slot, stack } from "@/lib/animated-code/animation"
-import { Focus } from "@/lib/animated-code/annotations"
+import { Burn, Focus } from "@/lib/animated-code/annotations"
 import { type CodeSlideshow, expandFrame } from "@/lib/animated-code/slideshow"
 import { NeoCodeBlock } from "@/lib/neo-code-block/view/NeoCodeBlock"
 
@@ -36,6 +36,9 @@ globalThis.ResizeObserver ??= class {
 	unobserve() {}
 	disconnect() {}
 }
+
+// jsdom can't draw on a canvas
+HTMLCanvasElement.prototype.getContext = () => null
 
 const lifecycleDef: AnimationDef = {
 	animation: stack(
@@ -64,21 +67,30 @@ const lifecycleDef: AnimationDef = {
 	],
 }
 
+const burnDef: AnimationDef = {
+	animation: stack(line("first", "first()"), slot("old", { shown: line("old", "  old()") }), line("last", "last()")),
+	snapshots: [
+		{ slots: { old: "shown" }, annotations: [] },
+		{ slots: { old: "hidden" }, annotations: [new Burn({ lines: ["old"] })] },
+		{ slots: { old: "hidden" }, annotations: [] },
+	],
+}
+
 const crossfadeDef: AnimationDef = {
 	animation: stack(
-		line("import", 'import { Effect } from "effect"'),
+		line("import", 'import { Client } from "./client"'),
 		line("call", [
 			"const result = ",
 			slot("mode", {
 				promise: "await fetchData()",
-				effect: "Effect.runPromise(getData)",
-				layer: "Effect.runPromise(getData.pipe(Effect.provide(Live)))",
+				client: "Client.run(getData)",
+				layer: "Client.run(getData.pipe(Client.withRetry(Live)))",
 			}),
 		]),
 	),
 	snapshots: [
 		{ slots: { mode: "promise" }, annotations: [] },
-		{ slots: { mode: "effect" }, annotations: [new Focus({ lines: ["call"] })] },
+		{ slots: { mode: "client" }, annotations: [new Focus({ lines: ["call"] })] },
 		{ slots: { mode: "layer" }, annotations: [] },
 	],
 }
@@ -207,5 +219,49 @@ describe("NeoCodeBlock stepping", { timeout: 20_000 }, () => {
 		await harness.settle(() => expectFrameRendered(harness.container, code, last))
 
 		harness.unmount()
+	})
+
+	describe("burning lines", () => {
+		const fires = (container: HTMLElement) => container.querySelectorAll("[data-line-burn]").length
+
+		it("burns a line that leaves, then puts the fire out", async () => {
+			const code = await compileSlideshow(burnDef)
+			const harness = await mountBlock(code)
+
+			await harness.setSnapshot(1)
+			expect(fires(harness.container)).toBe(1)
+			// The fire outlives its step
+			await harness.setSnapshot(2)
+			expect(fires(harness.container)).toBe(1)
+
+			await harness.settle(() => {
+				expect(fires(harness.container)).toBe(0)
+				expect(lineOpacity(harness.container, "old")).toBeLessThan(0.05)
+				expectFrameRendered(harness.container, code, 2)
+			})
+			harness.unmount()
+		})
+
+		it("puts the fire out when stepping back, and the line returns", async () => {
+			const code = await compileSlideshow(burnDef)
+			const harness = await mountBlock(code)
+
+			await harness.setSnapshot(1)
+			await harness.setSnapshot(0)
+			expect(fires(harness.container)).toBe(0)
+			await harness.settle(() => expectFrameRendered(harness.container, code, 0))
+			harness.unmount()
+		})
+
+		it("does not burn when jumping past the step or back onto it", async () => {
+			const code = await compileSlideshow(burnDef)
+			const harness = await mountBlock(code)
+
+			await harness.setSnapshot(2)
+			expect(fires(harness.container)).toBe(0)
+			await harness.setSnapshot(1)
+			expect(fires(harness.container)).toBe(0)
+			harness.unmount()
+		})
 	})
 })

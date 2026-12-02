@@ -17,8 +17,8 @@ import { Route as SitemapRouteImport } from './routes/sitemap'
 import { Route as ChaptersIndexRouteImport } from './routes/chapters/index'
 import { Route as ChaptersChapterRouteImport } from './routes/chapters/$chapter'
 import { Route as DebugComponentsRouteImport } from './routes/debug/components'
-import { Route as DebugPixiComparisonRouteImport } from './routes/debug/pixi-comparison'
 import { Route as DebugSoundsRouteImport } from './routes/debug/sounds'
+import { Route as DebugStoryboardRouteImport } from './routes/debug/storyboard'
 import { Route as OgChapterRouteImport } from './routes/og/chapter'
 import { Route as OgHomeRouteImport } from './routes/og/home'
 
@@ -62,14 +62,14 @@ const DebugComponentsRoute = DebugComponentsRouteImport.update({
   path: '/debug/components',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DebugPixiComparisonRoute = DebugPixiComparisonRouteImport.update({
-  id: '/debug/pixi-comparison',
-  path: '/debug/pixi-comparison',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const DebugSoundsRoute = DebugSoundsRouteImport.update({
   id: '/debug/sounds',
   path: '/debug/sounds',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DebugStoryboardRoute = DebugStoryboardRouteImport.update({
+  id: '/debug/storyboard',
+  path: '/debug/storyboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OgChapterRoute = OgChapterRouteImport.update({
@@ -91,8 +91,8 @@ export interface FileRoutesByFullPath {
   '/sitemap': typeof SitemapRoute
   '/chapters/$chapter': typeof ChaptersChapterRoute
   '/debug/components': typeof DebugComponentsRoute
-  '/debug/pixi-comparison': typeof DebugPixiComparisonRoute
   '/debug/sounds': typeof DebugSoundsRoute
+  '/debug/storyboard': typeof DebugStoryboardRoute
   '/og/chapter': typeof OgChapterRoute
   '/og/home': typeof OgHomeRoute
   '/chapters/': typeof ChaptersIndexRoute
@@ -105,8 +105,8 @@ export interface FileRoutesByTo {
   '/sitemap': typeof SitemapRoute
   '/chapters/$chapter': typeof ChaptersChapterRoute
   '/debug/components': typeof DebugComponentsRoute
-  '/debug/pixi-comparison': typeof DebugPixiComparisonRoute
   '/debug/sounds': typeof DebugSoundsRoute
+  '/debug/storyboard': typeof DebugStoryboardRoute
   '/og/chapter': typeof OgChapterRoute
   '/og/home': typeof OgHomeRoute
   '/chapters': typeof ChaptersIndexRoute
@@ -120,8 +120,8 @@ export interface FileRoutesById {
   '/sitemap': typeof SitemapRoute
   '/chapters/$chapter': typeof ChaptersChapterRoute
   '/debug/components': typeof DebugComponentsRoute
-  '/debug/pixi-comparison': typeof DebugPixiComparisonRoute
   '/debug/sounds': typeof DebugSoundsRoute
+  '/debug/storyboard': typeof DebugStoryboardRoute
   '/og/chapter': typeof OgChapterRoute
   '/og/home': typeof OgHomeRoute
   '/chapters/': typeof ChaptersIndexRoute
@@ -136,8 +136,8 @@ export interface FileRouteTypes {
     | '/sitemap'
     | '/chapters/$chapter'
     | '/debug/components'
-    | '/debug/pixi-comparison'
     | '/debug/sounds'
+    | '/debug/storyboard'
     | '/og/chapter'
     | '/og/home'
     | '/chapters/'
@@ -150,8 +150,8 @@ export interface FileRouteTypes {
     | '/sitemap'
     | '/chapters/$chapter'
     | '/debug/components'
-    | '/debug/pixi-comparison'
     | '/debug/sounds'
+    | '/debug/storyboard'
     | '/og/chapter'
     | '/og/home'
     | '/chapters'
@@ -164,8 +164,8 @@ export interface FileRouteTypes {
     | '/sitemap'
     | '/chapters/$chapter'
     | '/debug/components'
-    | '/debug/pixi-comparison'
     | '/debug/sounds'
+    | '/debug/storyboard'
     | '/og/chapter'
     | '/og/home'
     | '/chapters/'
@@ -179,8 +179,8 @@ export interface RootRouteChildren {
   SitemapRoute: typeof SitemapRoute
   ChaptersChapterRoute: typeof ChaptersChapterRoute
   DebugComponentsRoute: typeof DebugComponentsRoute
-  DebugPixiComparisonRoute: typeof DebugPixiComparisonRoute
   DebugSoundsRoute: typeof DebugSoundsRoute
+  DebugStoryboardRoute: typeof DebugStoryboardRoute
   OgChapterRoute: typeof OgChapterRoute
   OgHomeRoute: typeof OgHomeRoute
   ChaptersIndexRoute: typeof ChaptersIndexRoute
@@ -244,18 +244,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DebugComponentsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/debug/pixi-comparison': {
-      id: '/debug/pixi-comparison'
-      path: '/debug/pixi-comparison'
-      fullPath: '/debug/pixi-comparison'
-      preLoaderRoute: typeof DebugPixiComparisonRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/debug/sounds': {
       id: '/debug/sounds'
       path: '/debug/sounds'
       fullPath: '/debug/sounds'
       preLoaderRoute: typeof DebugSoundsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/debug/storyboard': {
+      id: '/debug/storyboard'
+      path: '/debug/storyboard'
+      fullPath: '/debug/storyboard'
+      preLoaderRoute: typeof DebugStoryboardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/og/chapter': {
@@ -283,8 +283,8 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapRoute: SitemapRoute,
   ChaptersChapterRoute: ChaptersChapterRoute,
   DebugComponentsRoute: DebugComponentsRoute,
-  DebugPixiComparisonRoute: DebugPixiComparisonRoute,
   DebugSoundsRoute: DebugSoundsRoute,
+  DebugStoryboardRoute: DebugStoryboardRoute,
   OgChapterRoute: OgChapterRoute,
   OgHomeRoute: OgHomeRoute,
   ChaptersIndexRoute: ChaptersIndexRoute,

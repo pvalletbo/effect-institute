@@ -25,6 +25,8 @@ export interface StepPreview {
 	after?: string
 	/** The lines this step shows, with the slot each run of text came from */
 	lines: readonly EvaluatedLine[]
+	/** The lines the previous step shows (none for the first) */
+	previousLines?: readonly EvaluatedLine[]
 	/** Current slot values */
 	slots: SlotValues
 	/** The step's annotations */
@@ -56,6 +58,7 @@ export function previewSteps(
 			...(step.nth && { nth: step.nth }),
 			...(step.after && { after: step.after }),
 			lines: evaluateLines(animation, snapshot.slots),
+			previousLines: previews[i - 1]?.lines ?? [],
 			slots: snapshot.slots,
 			annotations: snapshot.annotations,
 		})
@@ -85,12 +88,24 @@ export interface LocatedAnnotations {
 }
 
 /** Display order for locations and misses */
-const KINDS: readonly TargetKind[] = ["cursor", "bright", "burst", "glow", "squiggle", "mark", "status", "spotlight"]
+const KINDS: readonly TargetKind[] = [
+	"cursor",
+	"bright",
+	"burst",
+	"glow",
+	"squiggle",
+	"mark",
+	"status",
+	"spotlight",
+	"burn",
+]
 
 /** Resolve a step's annotations to line numbers and character ranges, the way the compiler resolves them. */
-export function locateAnnotations(preview: Pick<StepPreview, "lines" | "annotations">): LocatedAnnotations {
+export function locateAnnotations(
+	preview: Pick<StepPreview, "lines" | "annotations" | "previousLines">,
+): LocatedAnnotations {
 	const lineNumber = new Map(preview.lines.map((line, i) => [line.id, i + 1]))
-	const resolved = resolveAnnotations(preview.lines, preview.annotations)
+	const resolved = resolveAnnotations(preview.lines, preview.annotations, preview.previousLines)
 
 	const located: AnnotationLocation[] = []
 	const add = (kind: TargetKind, lineId: string, start: number, end: number) => {

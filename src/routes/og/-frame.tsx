@@ -1,4 +1,5 @@
 import { type CSSProperties, type ReactNode, useId } from "react"
+import { site } from "@/lib/site"
 
 const WIDTH = 1200
 const HEIGHT = 630
@@ -20,7 +21,7 @@ export function OGFrame({ children }: { children: ReactNode }) {
 					<div className="grid grid-cols-2 border-b border-white/20">
 						<Cell>
 							<div className="flex items-center gap-3">
-								<span>EFFECT.INSTITUTE</span>
+								<span>{site.name.toUpperCase()}</span>
 							</div>
 						</Cell>
 						<Cell className="justify-end text-white/60">
@@ -58,10 +59,10 @@ export function OGFrame({ children }: { children: ReactNode }) {
 								style={{ width: "220px", height: "220px" }}
 							>
 								<svg width="220" height="220" viewBox="0 0 220 220">
-									<EffectNode cx={61} cy={61} size={76} state="idle" />
-									<EffectNode cx={159} cy={61} size={76} state="success" />
-									<EffectNode cx={61} cy={159} size={76} state="failed" />
-									<EffectNode cx={159} cy={159} size={76} state="interrupted" />
+									<StatusNode cx={61} cy={61} size={76} state="idle" />
+									<StatusNode cx={159} cy={61} size={76} state="success" />
+									<StatusNode cx={61} cy={159} size={76} state="failed" />
+									<StatusNode cx={159} cy={159} size={76} state="interrupted" />
 								</svg>
 							</div>
 						</div>
@@ -92,16 +93,16 @@ export function OGFrame({ children }: { children: ReactNode }) {
 	)
 }
 
-type EffectState = "idle" | "success" | "failed" | "interrupted"
+type NodeState = "idle" | "success" | "failed" | "interrupted"
 
-const STATE_COLORS: Record<EffectState, { fill: string; border: string }> = {
+const STATE_COLORS: Record<NodeState, { fill: string; border: string }> = {
 	idle: { fill: "#27272a", border: "rgba(255,255,255,0.15)" },
 	success: { fill: "#16a34a", border: "rgba(74,222,128,0.7)" },
 	failed: { fill: "#dc2626", border: "rgba(248,113,113,0.7)" },
 	interrupted: { fill: "#ea580c", border: "rgba(251,146,60,0.7)" },
 }
 
-const STATE_ICONS: Record<EffectState, { path: string; stroke?: boolean }> = {
+const STATE_ICONS: Record<NodeState, { path: string; stroke?: boolean }> = {
 	idle: {
 		path: "M240,128a15.79,15.79,0,0,1-10.5,15l-63.44,23.07L143,229.5a16,16,0,0,1-30,0L89.94,166.06,26.5,143a16,16,0,0,1,0-30L89.94,89.94,113,26.5a16,16,0,0,1,30,0l23.07,63.44L229.5,113A15.79,15.79,0,0,1,240,128Z",
 	},
@@ -117,7 +118,7 @@ const STATE_ICONS: Record<EffectState, { path: string; stroke?: boolean }> = {
 	},
 }
 
-function EffectNode({
+function StatusNode({
 	cx,
 	cy,
 	size = 64,
@@ -126,7 +127,7 @@ function EffectNode({
 	cx: number
 	cy: number
 	size?: number
-	state?: EffectState
+	state?: NodeState
 }) {
 	const half = size / 2
 	const iconSize = size * 0.5

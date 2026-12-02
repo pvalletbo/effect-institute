@@ -125,85 +125,89 @@ export function ChapterList({
 
 			{/* Chapter list */}
 			<div className="flex-1 min-h-0 mb-8">
-				{isLoading
-					? Array.from({ length: 3 }).map((_, i) => (
-							<div key={i} className="p-5 border-t border-[var(--border-subtle)] bg-black animate-pulse">
-								<div className="flex items-start gap-4">
-									<div className="flex-1 min-w-0">
-										<div className="h-5 w-32 bg-white/10 rounded" />
-										<div className="h-4 w-48 bg-white/5 rounded mt-2" />
-									</div>
+				{isLoading ? (
+					Array.from({ length: 3 }).map((_, i) => (
+						<div key={i} className="p-5 border-t border-[var(--border-subtle)] bg-black animate-pulse">
+							<div className="flex items-start gap-4">
+								<div className="flex-1 min-w-0">
+									<div className="h-5 w-32 bg-white/10 rounded" />
+									<div className="h-4 w-48 bg-white/5 rounded mt-2" />
 								</div>
 							</div>
-						))
-					: chapters.map((chapter, index) => {
-							const borderClass = index === chapters.length - 1 ? "border-b" : ""
-							const isSelected = index === selectedIndex
+						</div>
+					))
+				) : chapters.length === 0 ? (
+					<p className="p-5 border-t border-[var(--border-subtle)] text-sm text-white/40">No chapters published yet.</p>
+				) : (
+					chapters.map((chapter, index) => {
+						const borderClass = index === chapters.length - 1 ? "border-b" : ""
+						const isSelected = index === selectedIndex
 
-							if (chapter.comingSoon) {
-								return (
-									<div
-										key={chapter.id}
-										ref={(el) => registerItemRef(index, el)}
-										className={`group block p-5 border-t border-[var(--border-subtle)] bg-black ${borderClass}`}
-										style={{ transition: "none" }}
-									>
-										<h2 className="text-lg font-medium text-white/50">{chapter.title}</h2>
-										{chapter.description && (
-											<div className="mt-1.5 flex items-end justify-between gap-4">
-												<p className="text-sm text-white/40 leading-relaxed">{chapter.description}</p>
-												<div className="flex items-center gap-1.5 flex-none">
-													<span className="text-xs font-medium text-white/40 uppercase tracking-wide">Later</span>
-													<ClockCountdownIcon size={16} weight="bold" className="text-white/30" />
-												</div>
-											</div>
-										)}
-									</div>
-								)
-							}
-
-							const progress = chapterProgress.get(chapter.id)
-
+						if (chapter.comingSoon) {
 							return (
-								<Link
+								<div
 									key={chapter.id}
 									ref={(el) => registerItemRef(index, el)}
-									to="/chapters/$chapter"
-									params={{ chapter: chapter.id }}
-									onClick={onChapterClick}
-									className={`group block p-5 border-t border-[var(--border-subtle)] cursor-default relative ${borderClass} ${isSelected ? "bg-white/4" : "bg-black hover:bg-[var(--bg-hover)]"}`}
+									className={`group block p-5 border-t border-[var(--border-subtle)] bg-black ${borderClass}`}
 									style={{ transition: "none" }}
 								>
-									<div className="flex items-center gap-4">
-										<div className="flex-1 min-w-0">
-											<div className="flex items-center gap-2">
-												<h2 className="text-lg font-medium text-white">{chapter.title}</h2>
-												{chapter.draft && import.meta.env.DEV && (
-													<span className="px-2 py-0.5 text-[10px] font-medium bg-amber-500/20 text-amber-400 border border-amber-500/30 uppercase tracking-wide">
-														Draft
-													</span>
-												)}
+									<h2 className="text-lg font-medium text-white/50">{chapter.title}</h2>
+									{chapter.description && (
+										<div className="mt-1.5 flex items-end justify-between gap-4">
+											<p className="text-sm text-white/40 leading-relaxed">{chapter.description}</p>
+											<div className="flex items-center gap-1.5 flex-none">
+												<span className="text-xs font-medium text-white/40 uppercase tracking-wide">Later</span>
+												<ClockCountdownIcon size={16} weight="bold" className="text-white/30" />
 											</div>
-											{chapter.description && (
-												<p className="mt-1.5 text-sm text-white/50 leading-relaxed">{chapter.description}</p>
-											)}
-										</div>
-										{progressLoading ? null : progress && progress.total > 0 ? null : (
-											<CaretRightIcon
-												size={16}
-												weight="bold"
-												className={`flex-none ${isSelected ? "text-white/40" : "text-white/20 group-hover:text-white/40"}`}
-											/>
-										)}
-									</div>
-									{!progressLoading && progress && progress.total > 0 && (
-										<div className="absolute top-5 right-5">
-											<ChapterProgressRing completed={progress.completed} total={progress.total} size={16} />
 										</div>
 									)}
-								</Link>
+								</div>
 							)
-						})}
+						}
+
+						const progress = chapterProgress.get(chapter.id)
+
+						return (
+							<Link
+								key={chapter.id}
+								ref={(el) => registerItemRef(index, el)}
+								to="/chapters/$chapter"
+								params={{ chapter: chapter.id }}
+								onClick={onChapterClick}
+								className={`group block p-5 border-t border-[var(--border-subtle)] cursor-default relative ${borderClass} ${isSelected ? "bg-white/4" : "bg-black hover:bg-[var(--bg-hover)]"}`}
+								style={{ transition: "none" }}
+							>
+								<div className="flex items-center gap-4">
+									<div className="flex-1 min-w-0">
+										<div className="flex items-center gap-2">
+											<h2 className="text-lg font-medium text-white">{chapter.title}</h2>
+											{chapter.draft && import.meta.env.DEV && (
+												<span className="px-2 py-0.5 text-[10px] font-medium bg-amber-500/20 text-amber-400 border border-amber-500/30 uppercase tracking-wide">
+													Draft
+												</span>
+											)}
+										</div>
+										{chapter.description && (
+											<p className="mt-1.5 text-sm text-white/50 leading-relaxed">{chapter.description}</p>
+										)}
+									</div>
+									{progressLoading ? null : progress && progress.total > 0 ? null : (
+										<CaretRightIcon
+											size={16}
+											weight="bold"
+											className={`flex-none ${isSelected ? "text-white/40" : "text-white/20 group-hover:text-white/40"}`}
+										/>
+									)}
+								</div>
+								{!progressLoading && progress && progress.total > 0 && (
+									<div className="absolute top-5 right-5">
+										<ChapterProgressRing completed={progress.completed} total={progress.total} size={16} />
+									</div>
+								)}
+							</Link>
+						)
+					})
+				)}
 			</div>
 		</>
 	)

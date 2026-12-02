@@ -6,9 +6,16 @@
 import { Console, Effect } from "effect"
 import { Command } from "effect/cli"
 import { CourseService, type StepPreview } from "@/backend/services"
+import { ARCHITECTURE_COMPONENT } from "@/lib/architecture/types"
 import { findStepWordIndex } from "@/lib/content/resolve-steps"
 import { Args, chapterOpt } from "./shared"
-import { componentStateSummary, formatCodeStepBody, STEPS_LEGEND, transcriptContext } from "./steps-format"
+import {
+	architectureStepSummary,
+	componentStateSummary,
+	formatCodeStepBody,
+	STEPS_LEGEND,
+	transcriptContext,
+} from "./steps-format"
 
 const stepsSectionArg = Args.text({ name: "section" }).pipe(Args.withDescription("Section ID (e.g., catching-errors)"))
 
@@ -117,7 +124,10 @@ export const stepsCmd = Command.make("steps", { section: stepsSectionArg, chapte
 					`[${componentName.toUpperCase()}] Step ${index}: "${name}" (on: ${step.triggerWord}${nthStr}${afterStr})`,
 				)
 				yield* Console.log(`Transcript: ${contextStr}`)
-				const state = componentStateSummary(index, snapshot, prevState)
+				const state =
+					componentName === ARCHITECTURE_COMPONENT
+						? architectureStepSummary(index, snapshot, prevState)
+						: componentStateSummary(index, snapshot, prevState)
 				if (state) yield* Console.log(state)
 				prevState = snapshot
 			}

@@ -36,12 +36,12 @@ describe("ProgressService", () => {
 			const kvs = yield* KeyValueStore.KeyValueStore
 			const progress = yield* ProgressService
 
-			yield* kvs.set("effect-institute:progress:intro", JSON.stringify(["legacy-1", "legacy-2"]))
+			yield* kvs.set("walkthroughs:progress:intro", JSON.stringify(["legacy-1", "legacy-2"]))
 
 			const loaded = yield* progress.loadProgress("intro")
 			expect(loaded).toEqual(["legacy-1", "legacy-2"])
 
-			expect(yield* kvs.get("effect-institute:progress:intro")).toBeUndefined()
+			expect(yield* kvs.get("walkthroughs:progress:intro")).toBeUndefined()
 			expect(yield* progress.loadAllProgress()).toEqual({
 				intro: ["legacy-1", "legacy-2"],
 			})
@@ -53,7 +53,7 @@ describe("ProgressService", () => {
 			const kvs = yield* KeyValueStore.KeyValueStore
 			const progress = yield* ProgressService
 
-			yield* kvs.set("effect-institute:progress", "{not-valid-json")
+			yield* kvs.set("walkthroughs:progress", "{not-valid-json")
 
 			expect(yield* progress.loadProgress("intro")).toEqual([])
 			expect(yield* progress.loadAllProgress()).toEqual({})

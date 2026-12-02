@@ -185,6 +185,14 @@ export class Background extends Schema.TaggedClass<Background>()("Background", {
 	style: LineBackground,
 }) {}
 
+/**
+ * How lines leave: the named lines, hidden by this snapshot's slots, burn away in pixel fire.
+ */
+export class Burn extends Schema.TaggedClass<Burn>()("Burn", {
+	/** IDs of lines the previous snapshot shows and this one doesn't */
+	lines: Schema.Array(Schema.String),
+}) {}
+
 /** Names of the sound effects a step can play */
 export const AnimationSoundName = Schema.Literals([
 	"tick",
@@ -206,6 +214,7 @@ export const AnimationSoundName = Schema.Literals([
 	"ping3",
 	"derp",
 	"skip",
+	"fire",
 ])
 export type AnimationSoundName = typeof AnimationSoundName.Type
 
@@ -233,6 +242,7 @@ export const Annotation = Schema.Union([
 	Focus,
 	Spotlight,
 	Background,
+	Burn,
 	Sound,
 ])
 

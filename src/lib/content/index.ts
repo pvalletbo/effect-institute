@@ -13,6 +13,9 @@ export {
 	stack,
 	text,
 } from "@/lib/animated-code/animation"
+// Architecture diagrams
+export { arch } from "@/lib/architecture/dsl"
+export type { ArchNodeKind, ArchStatus } from "@/lib/architecture/types"
 // Compilation (for build script)
 export * from "./compile"
 // DSL primitives

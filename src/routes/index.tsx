@@ -1,8 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router"
 import { useCallback, useRef, useState } from "react"
 import { NAV_BAR_HEIGHT } from "@/components/chapters/constants"
-import { FeedbackTicker } from "@/components/chapters/FeedbackTicker"
-import { FooterEffectLink } from "@/components/chapters/FooterEffectLink"
+import { FooterSiteName } from "@/components/chapters/FooterSiteName"
 import { IndexNavBar } from "@/components/chapters/header/IndexNavBar"
 import { FooterLinks } from "@/components/FooterLinks"
 import { ChapterList, findSelectableChapterIndex } from "@/components/home/ChapterList"
@@ -13,20 +12,17 @@ import { useClickSound } from "@/hooks/useClickSound"
 import { useHotkeys } from "@/hooks/useHotkeys"
 
 export const Route = createFileRoute("/")({
-	loader: () => ({
-		feedbackSeed: Math.floor(Math.random() * 2 ** 32),
-	}),
 	component: ChaptersIndexPage,
 })
 
 function ChaptersIndexPage() {
-	const { feedbackSeed } = Route.useLoaderData()
 	const navigate = useNavigate()
 	const [selectedIndex, setSelectedIndex] = useState(-1)
 	const itemRefs = useRef<Map<number, HTMLElement>>(new Map())
 	const playClick = useClickSound()
 
-	const { chapters, chapterProgress, continueTarget, progressLoading, error } = useHomeChapters(setSelectedIndex)
+	const { chapters, chaptersLoaded, chapterProgress, continueTarget, progressLoading, error } =
+		useHomeChapters(setSelectedIndex)
 
 	const clickAnd = useCallback(
 		(action?: () => void) => {
@@ -93,12 +89,6 @@ function ChaptersIndexPage() {
 			<div className="max-w-2xl w-full sm:border-x border-[var(--border-subtle)] sm:mx-8 flex flex-col min-h-dvh">
 				<IndexNavBar />
 
-				<div className="border-b border-[var(--border-subtle)] bg-white/[0.02]">
-					<div className="py-3">
-						<FeedbackTicker seed={feedbackSeed} />
-					</div>
-				</div>
-
 				<HeroBadge />
 
 				<WelcomeBanner />
@@ -107,7 +97,7 @@ function ChaptersIndexPage() {
 					chapters={chapters}
 					chapterProgress={chapterProgress}
 					continueTarget={continueTarget}
-					isLoading={chapters.length === 0}
+					isLoading={!chaptersLoaded}
 					progressLoading={progressLoading}
 					selectedIndex={selectedIndex}
 					registerItemRef={registerItemRef}
@@ -127,7 +117,7 @@ function ChaptersIndexPage() {
 					className="flex-none bg-black border-t border-[var(--border-subtle)] flex items-center justify-between"
 					style={{ height: NAV_BAR_HEIGHT }}
 				>
-					<FooterEffectLink />
+					<FooterSiteName />
 					<div className="flex items-center h-full">
 						<FooterLinks />
 					</div>

@@ -10,6 +10,7 @@ import {
 	type AnimationSoundName,
 	type Annotation,
 	Bright,
+	Burn,
 	Burst,
 	Cursor as CursorAnnotation,
 	Focus,
@@ -334,6 +335,10 @@ export function compileFlow(
 					}),
 				)
 			}
+		}
+
+		if (ann.burn && ann.burn.length > 0) {
+			annotations.push(new Burn({ lines: ann.burn }))
 		}
 
 		if (ann.sound) {

@@ -4,7 +4,7 @@ import { chromium } from "playwright"
 import { ogError } from "./errors"
 
 /** One headless Chromium for the whole run, closed when the program's scope closes. */
-export class Browser extends Context.Service<Browser, PlaywrightBrowser>()("@effect-institute/og/Browser") {
+export class Browser extends Context.Service<Browser, PlaywrightBrowser>()("@app/og/Browser") {
 	static readonly layer = Layer.effect(
 		Browser,
 		Effect.gen(function* () {

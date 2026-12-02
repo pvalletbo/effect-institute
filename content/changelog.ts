@@ -1,27 +1,13 @@
 import { change, changelog, release } from "@/lib/changelog"
 
 export default changelog([
-	release("2026-02-02", [change("feature", "Added customizable **hotkey bindings**.")]),
-	release("2026-01-08", [
-		change("feature", "Added **volume control** to the settings menu."),
-		change("feature", "Added this **changelog** to track updates."),
-		change("improvement", "Seeking with arrow keys now scales with playback speed. At 2x, you skip twice as far.", {
-			ref: "feedback",
-		}),
-	]),
-	release("2026-01-07", [
+	release("2026-11-28", [
 		change(
-			"content",
-			"Released the first two chapters: [Introduction](/chapters/intro) and [Basics](/chapters/basics).",
+			"feature",
+			"Added **architecture diagrams**: nodes, groups and edges that move with the narration, and morph between before and after views.",
 		),
-	]),
-	release("2026-01-06", [
-		change("fix", "Fixed audio glitches on Safari by bypassing Web Audio API."),
-		change("fix", "Code blocks no longer get cut off on smaller screens."),
-	]),
-	release("2026-01-03", [
-		change("feature", "Added adjustable playback speed controls."),
-		change("improvement", "Homepage moved from `/chapters` to the root URL."),
-		change("improvement", "Browser back/forward buttons now sync properly with playback position."),
+		change("content", "Added a Rust lesson with diagrams: **From threads to Tokio tasks**."),
+		change("feature", "Code can now be highlighted as **Kotlin** or **Rust** as well as TypeScript."),
+		change("content", "Added an example chapter with one Kotlin and one Rust walkthrough."),
 	]),
 ])

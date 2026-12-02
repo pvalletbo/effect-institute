@@ -65,7 +65,7 @@ export type ElevenLabsFailure = ElevenLabsError | MissingSettingError
 
 /** The HTTP function the client calls; tests provide a fake. */
 export class Fetch extends Context.Service<Fetch, (url: string, init: RequestInit) => Promise<Response>>()(
-	"@effect-institute/authoring/Fetch",
+	"@app/authoring/Fetch",
 ) {
 	static readonly layer = Layer.succeed(Fetch, (url: string, init: RequestInit) => globalThis.fetch(url, init))
 }
@@ -82,7 +82,7 @@ export class ElevenLabs extends Context.Service<
 		/** Synthesized speech plus word timings. */
 		readonly textToSpeech: (text: string, options?: SpeechOptions) => Effect.Effect<Speech, ElevenLabsFailure>
 	}
->()("@effect-institute/authoring/ElevenLabs") {
+>()("@app/authoring/ElevenLabs") {
 	static readonly layer = Layer.effect(
 		ElevenLabs,
 		Effect.gen(function* () {

@@ -138,6 +138,8 @@ export const FrameState = Schema.Struct({
 	status: Schema.optionalKey(StatusIndicators),
 	cursor: Schema.optionalKey(CursorTarget),
 	bursts: Schema.Array(BurstTarget),
+	/** Lines that leave in this frame by burning away (IDs, since they are no longer in it) */
+	burningLines: Schema.optionalKey(Schema.Array(Schema.String)),
 	sound: Schema.optionalKey(AnimationSoundName),
 	/** Cursor speech bubble */
 	say: Schema.optionalKey(Schema.String),
