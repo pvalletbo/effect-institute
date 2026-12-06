@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { compileComponentFlow } from "@/lib/animated-code/flow"
 import { arch, sizeNotice } from "./dsl"
 import { contains, inflate, overlap, pointAlong, right, routeEnd, routePath, routeStart, sampleRoute } from "./geometry"
-import { emphasisOf, hiddenIds, layoutView, packetRoutes, traveledEdges, type ViewLayout } from "./layout"
+import { emphasisOf, hiddenIds, layoutView, morphingIds, packetRoutes, traveledEdges, type ViewLayout } from "./layout"
 import { METRICS } from "./metrics"
 import { badgeCenter, groupLabelBox, nodeText, placeNotes } from "./placement"
 import { directRoute } from "./routing"
@@ -392,6 +392,7 @@ describe("diagram flow", () => {
 			)
 		}
 		expect(() => service.flow([service.on("x").focus("db").show("db")], { hide: ["db"] })).not.toThrow()
+		// @ts-expect-error "db" is a node, so nothing can move into it
 		expect(() => service.flow([service.on("x").move("a", "db")])).toThrow(/isn't a group/)
 		expect(() => service.flow([service.on("x").send("client")])).toThrow(/at least two/)
 		expect(() => arch.view(arch.row(arch.node("x", "X"), arch.node("x", "Y")))).toThrow(/duplicate ID "x"/)
@@ -475,5 +476,81 @@ describe("text size", () => {
 		const sizes = Object.entries(METRICS).filter(([key]) => /(label|note)Size$/i.test(key))
 		expect(sizes).toHaveLength(6)
 		for (const [, size] of sizes) expect(size).toBeGreaterThanOrEqual(11.5)
+	})
+})
+
+describe("a node that opens into a group in another view", () => {
+	const zoom = arch.diagram({
+		outside: arch.view(arch.row(arch.node("user", "User"), arch.node("job", "Build job"), arch.node("repo", "Repo")), [
+			arch.edge("user", "job"),
+			arch.edge("job", "repo", { label: "push" }),
+		]),
+		inside: arch.view(
+			arch.row(
+				arch.node("user", "User"),
+				arch.group("job", "Build runner", arch.column(arch.node("fetch", "fetch"), arch.node("save", "save"))),
+				arch.node("repo", "Repo"),
+				arch.group("archive", "Archive"),
+			),
+			[arch.edge("user", "job"), arch.edge("save", "repo")],
+		),
+	})
+	const outside = layoutView(zoom.spec.views.outside)
+	const inside = layoutView(zoom.spec.views.inside)
+
+	it("is found by ID across views", () => {
+		expect([...morphingIds(zoom.spec.views)]).toEqual(["job"])
+		expect(morphingIds(service.spec.views).size).toBe(0)
+	})
+
+	it("is laid out as a node in one view and a frame in the other, and edges attach to either", () => {
+		const asNode = outside.byId.get("job")
+		const asGroup = inside.byId.get("job")
+		if (asNode?.type !== "node" || asGroup?.type !== "group") throw new Error("wrong forms")
+		expect(routeEnd(edge(outside, "user->job").route).x).toBeCloseTo(asNode.shape.x)
+		expect(routeEnd(edge(inside, "user->job").route).x).toBeCloseTo(asGroup.box.x)
+		expect(inside.byId.get("fetch")?.parents).toEqual(["job"])
+	})
+
+	it("takes statuses, notes, labels, focus and packets in both forms", () => {
+		const flow = zoom.flow([
+			zoom.on("one").status("job", "active").note("job", "busy").label("job", "CI").focus("job").send("user", "job"),
+			zoom.on("two").view("inside").focus("job").send("user", "job", "fetch"),
+			zoom.on("three").view("outside").focus("job->repo"),
+		])
+		const [, one, two] = framesOf(flow)
+		expect(one.status).toEqual({ job: "active" })
+		expect(two.labels).toEqual({ job: "CI" })
+		expect(layoutView(zoom.spec.views.inside, { labels: two.labels }).byId.get("job")?.label).toBe("CI")
+		expect(emphasisOf(inside, ["job"])("fetch")).toBe("focus")
+		expect(emphasisOf(outside, ["job"])("user->job")).toBe("dim")
+		expect(placeNotes(outside, { job: "busy" }).get("job")).toBeDefined()
+		expect(placeNotes(inside, { job: "busy" }).get("job")).toBeDefined()
+	})
+
+	it("only takes things moved into it in the views where it is a group", () => {
+		expect(() => zoom.flow([zoom.on("x").view("inside").move("user", "job")])).not.toThrow()
+		expect(() => zoom.flow([zoom.on("x").move("user", "job")])).toThrow(
+			`step 1 ("x"): "user" is moved into "job", which is a node in view "outside", not a group`,
+		)
+		expect(() => zoom.flow([zoom.on("x").view("inside").move("user", "job"), zoom.on("y").view("outside")])).toThrow(
+			/which is a node in view "outside"/,
+		)
+		expect(() =>
+			zoom.flow([zoom.on("x").view("inside").move("user", "job"), zoom.on("y").view("outside").move("user", null)]),
+		).not.toThrow()
+	})
+
+	it("is accepted by every step method, and only groups can be moved into", () => {
+		const check = () => {
+			zoom.on("x").focus("job").status("job", "active").note("job", "n").label("job", "l").send("user", "job")
+			zoom.on("x").move("fetch", "archive").move("user", "job")
+			// @ts-expect-error "repo" is a node in every view
+			zoom.on("x").move("user", "repo")
+			zoom.flow([], { moves: { user: "archive" } })
+			// @ts-expect-error "user" is never a group
+			zoom.flow([], { moves: { repo: "user" } })
+		}
+		expect(check).toBeTypeOf("function")
 	})
 })

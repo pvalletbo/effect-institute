@@ -131,6 +131,24 @@ function appendTo(group: ArchGroupSpec, targetId: string, item: ArchItemSpec): A
 	}
 }
 
+/**
+ * IDs that are a node in one view and a framed group in another. Switching between those views opens
+ * the node into the group (its box grows into the frame) or closes the group back into the node.
+ */
+export function morphingIds(views: Readonly<Record<string, ArchViewSpec>>): ReadonlySet<string> {
+	const nodes = new Set<string>()
+	const groups = new Set<string>()
+	const visit = (item: ArchItemSpec) => {
+		if (item.type === "node") nodes.add(item.id)
+		else {
+			if (item.framed) groups.add(item.id)
+			for (const child of item.children) visit(child)
+		}
+	}
+	for (const view of Object.values(views)) visit(view.root)
+	return new Set([...nodes].filter((id) => groups.has(id)))
+}
+
 // ============================================================================
 // Measuring and placing
 // ============================================================================
