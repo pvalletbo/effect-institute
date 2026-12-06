@@ -3,7 +3,8 @@
  *
  * Draws a view of an `arch.diagram(...)` (see `src/lib/architecture/dsl.ts`) and animates between
  * the frames its steps resolve to: elements that exist in both frames move and resize into place,
- * new ones fade in, removed ones fade out, and packets travel along their path.
+ * new ones fade in, removed ones fade out, and packets travel along their path. An ID that is a node
+ * in one view and a group in another opens from the node's box into the group's frame, and back.
  *
  * ## Sizing
  *
@@ -46,8 +47,10 @@ import {
 	type LaidOutGroup,
 	type LaidOutNode,
 	layoutView,
+	morphingIds,
 	packetRoutes,
 	traveledEdges,
+	type ViewLayout,
 	visibleBox,
 } from "@/lib/architecture/layout"
 import { METRICS, textWidth } from "@/lib/architecture/metrics"
@@ -129,8 +132,40 @@ const STATUS: Record<ArchStatus, StatusStyle> = {
 
 const opacityFor = (hidden: boolean, emphasis: Emphasis, dimTo: number) => (hidden ? 0 : emphasis === "dim" ? dimTo : 1)
 
+/** How much nodes and groups dim when something else is in the spotlight */
+const DIM = { node: 0.22, group: 0.35 }
+
+function nodeColors(status: ArchStatus | undefined, emphasis: Emphasis) {
+	const style = status ? STATUS[status] : undefined
+	return {
+		style,
+		stroke: style?.stroke ?? (emphasis === "focus" ? BORDER_FOCUS : BORDER),
+		fill: style?.fill ?? FILL,
+		text: style?.text ?? TEXT,
+	}
+}
+
+function groupColors(status: ArchStatus | undefined, emphasis: Emphasis) {
+	const style = status ? STATUS[status] : undefined
+	return {
+		style,
+		stroke: style?.stroke ?? (emphasis === "focus" ? "rgba(255, 255, 255, 0.45)" : "rgba(255, 255, 255, 0.16)"),
+		fill: style ? style.fill.replace(/[\d.]+\)$/, "0.05)") : "rgba(255, 255, 255, 0.018)",
+		label: style?.stroke ?? "rgba(241, 239, 232, 0.6)",
+	}
+}
+
+/** Fades in, after `delay` seconds when the element appears inside a node that is opening into a group */
+const fadeAfter = (delay: number) => (delay > 0 ? { ...fade, delay } : fade)
+
 /** Cap on the drawing's height when the container's height isn't definite */
 const MAX_HEIGHT = "min(44vh, 420px)"
+
+/** How long the contents of a node that opens into a group wait before fading in, so the frame grows first */
+const OPEN_DELAY = 0.22
+
+/** A label leaving with its form fades quickly; the one arriving waits a moment, so they barely overlap */
+const fadeLabel = (shown: boolean) => (shown ? { duration: 0.3, delay: 0.12 } : { duration: 0.16 })
 
 /**
  * Measures the space the diagram gets and picks an arrangement for it. Returns refs for the root
@@ -207,6 +242,13 @@ function heightCap(box: HTMLElement): number {
 	return Number.isFinite(cap) ? cap : Math.min(0.44 * window.innerHeight, 420)
 }
 
+/** Remembers the last defined value, so a label can fade out after its element changed form */
+function useLast<T>(value: T | undefined): T | undefined {
+	const last = useRef(value)
+	if (value !== undefined) last.current = value
+	return last.current
+}
+
 export function ArchitectureDiagram({ state }: StepDrivenComponentProps<ArchitectureState>) {
 	const { diagram, frame, legend } = state
 	const geometry = useGeometry()
@@ -223,6 +265,25 @@ export function ArchitectureDiagram({ state }: StepDrivenComponentProps<Architec
 		() => layoutView(view, { moves: frame.moves, labels: frame.labels }),
 		[view, frame.moves, frame.labels],
 	)
+	const morphing = useMemo(() => morphingIds(diagram.views), [diagram.views])
+
+	// Nodes that just opened into groups: their contents wait for the frame to grow
+	const previous = useRef<ViewLayout | undefined>(undefined)
+	const before = previous.current
+	useLayoutEffect(() => {
+		previous.current = layout
+	}, [layout])
+	const enterDelay = useMemo(() => {
+		const opened = [...morphing].filter(
+			(id) => before?.byId.get(id)?.type === "node" && layout.byId.get(id)?.type === "group",
+		)
+		if (opened.length === 0) return () => 0
+		const inside = new Set(
+			[...layout.byId.values()].filter((e) => e.parents.some((p) => opened.includes(p))).map((e) => e.id),
+		)
+		return (id: string, ends?: readonly string[]) =>
+			inside.has(id) || ends?.some((end) => inside.has(end)) ? OPEN_DELAY : 0
+	}, [before, layout, morphing])
 	const hidden = useMemo(() => hiddenIds(layout, frame.hidden), [layout, frame.hidden])
 	const emphasis = useMemo(() => emphasisOf(layout, frame.focus), [layout, frame.focus])
 
@@ -255,6 +316,12 @@ export function ArchitectureDiagram({ state }: StepDrivenComponentProps<Architec
 	// A different diagram (the next section's), or another arrangement of it, starts fresh instead of morphing
 	const identity = `${Object.keys(diagram.views).join("|")}@${viewBox.join(",")}#${arrangement.level}`
 
+	// Elements that change form are drawn with the groups, outermost first, then as nodes on top of them
+	const frames = [...layout.groups, ...layout.nodes.filter((node) => morphing.has(node.id))] as readonly (
+		| LaidOutGroup
+		| LaidOutNode
+	)[]
+
 	return (
 		<div
 			ref={rootRef}
@@ -277,15 +344,27 @@ export function ArchitectureDiagram({ state }: StepDrivenComponentProps<Architec
 				>
 					<motion.g initial={{ x: dx, y: dy }} animate={{ x: dx, y: dy }} transition={geometry}>
 						<AnimatePresence initial={false}>
-							{layout.groups.map((group) => (
-								<GroupFrame
-									key={group.id}
-									group={group}
-									status={frame.status[group.id]}
-									emphasis={emphasis(group.id)}
-									hidden={hidden.has(group.id)}
-								/>
-							))}
+							{frames.map((element) =>
+								morphing.has(element.id) ? (
+									<Morph
+										key={element.id}
+										element={element}
+										status={frame.status[element.id]}
+										emphasis={emphasis(element.id)}
+										hidden={hidden.has(element.id)}
+										enterDelay={enterDelay(element.id)}
+									/>
+								) : (
+									<GroupFrame
+										key={element.id}
+										group={element as LaidOutGroup}
+										status={frame.status[element.id]}
+										emphasis={emphasis(element.id)}
+										hidden={hidden.has(element.id)}
+										enterDelay={enterDelay(element.id)}
+									/>
+								),
+							)}
 						</AnimatePresence>
 
 						<AnimatePresence initial={false}>
@@ -297,20 +376,24 @@ export function ArchitectureDiagram({ state }: StepDrivenComponentProps<Architec
 									labelBox={layout.edgeLabels.get(edge.id)}
 									traveled={traveled.has(edge.id)}
 									hidden={hidden.has(edge.id)}
+									enterDelay={enterDelay(edge.id, [edge.from, edge.to])}
 								/>
 							))}
 						</AnimatePresence>
 
 						<AnimatePresence initial={false}>
-							{layout.nodes.map((node) => (
-								<Node
-									key={`${node.id}:${node.kind === "database" ? "cylinder" : "box"}`}
-									node={node}
-									status={frame.status[node.id]}
-									emphasis={emphasis(node.id)}
-									hidden={hidden.has(node.id)}
-								/>
-							))}
+							{layout.nodes
+								.filter((node) => !morphing.has(node.id))
+								.map((node) => (
+									<Node
+										key={`${node.id}:${node.kind === "database" ? "cylinder" : "box"}`}
+										node={node}
+										status={frame.status[node.id]}
+										emphasis={emphasis(node.id)}
+										hidden={hidden.has(node.id)}
+										enterDelay={enterDelay(node.id)}
+									/>
+								))}
 						</AnimatePresence>
 
 						<AnimatePresence initial={false}>
@@ -352,18 +435,18 @@ function GroupFrame({
 	status,
 	emphasis,
 	hidden,
+	enterDelay = 0,
 }: {
 	group: LaidOutGroup
 	status: ArchStatus | undefined
 	emphasis: Emphasis
 	hidden: boolean
+	enterDelay?: number
 }) {
 	const { box } = group
 	const geometry = useGeometry()
-	const style = status ? STATUS[status] : undefined
-	const stroke = style?.stroke ?? (emphasis === "focus" ? "rgba(255, 255, 255, 0.45)" : "rgba(255, 255, 255, 0.16)")
-	const fill = style ? style.fill.replace(/[\d.]+\)$/, "0.05)") : "rgba(255, 255, 255, 0.018)"
-	const opacity = opacityFor(hidden, emphasis, 0.35)
+	const { style, stroke, fill, label } = groupColors(status, emphasis)
+	const opacity = opacityFor(hidden, emphasis, DIM.group)
 
 	return (
 		<motion.g
@@ -374,7 +457,7 @@ function GroupFrame({
 			initial={{ opacity: 0 }}
 			animate={{ opacity }}
 			exit={{ opacity: 0 }}
-			transition={fade}
+			transition={fadeAfter(enterDelay)}
 		>
 			<motion.rect
 				initial={{ x: box.x, y: box.y, width: box.w, height: box.h }}
@@ -393,7 +476,7 @@ function GroupFrame({
 						exit={{ opacity: 0 }}
 						transition={{ ...geometry, opacity: fade }}
 						fontSize={METRICS.groupLabelSize}
-						fill={style?.stroke ?? "rgba(241, 239, 232, 0.6)"}
+						fill={label}
 						style={{ letterSpacing: `${METRICS.groupLabelTracking}em` }}
 					>
 						{group.label.toUpperCase()}
@@ -402,6 +485,183 @@ function GroupFrame({
 			)}
 			<AnimatePresence>
 				{status && <StatusBadge key={status} status={status} at={badgeCenter(box, "group")} />}
+			</AnimatePresence>
+		</motion.g>
+	)
+}
+
+// ============================================================================
+// Nodes that open into groups
+// ============================================================================
+
+/**
+ * An element that is a node in some views and a group in others. It stays one element, so switching
+ * views grows the node's box into the group's frame (and shrinks it back): the outline, colors and
+ * badge move, the node's label travels to the group's header while the header's text fades in, and
+ * the node's own decorations fade out.
+ */
+function Morph({
+	element,
+	status,
+	emphasis,
+	hidden,
+	enterDelay = 0,
+}: {
+	element: LaidOutNode | LaidOutGroup
+	status: ArchStatus | undefined
+	emphasis: Emphasis
+	hidden: boolean
+	enterDelay?: number
+}) {
+	const geometry = useGeometry()
+	const node = element.type === "node" ? element : undefined
+	const asNode = nodeColors(status, emphasis)
+	const asGroup = groupColors(status, emphasis)
+	const style = asNode.style
+	const box = node ? node.shape : element.box
+	const kind = node?.kind
+	const isTask = kind === "task"
+	const opacity = opacityFor(hidden, emphasis, node ? DIM.node : DIM.group)
+
+	// Each form's text, kept while it fades out after the element changed form
+	const nodeLabel = useLast(node?.label) ?? element.label ?? ""
+	const sublabel = useLast(node ? (node.sublabel ?? "") : undefined)
+	const header = (useLast(node ? undefined : element.label) ?? nodeLabel).toUpperCase()
+
+	// Where the node's label sits, and where the group's header starts
+	const text = node ? nodeText(node) : undefined
+	const headerAt = { x: box.x + 10, y: box.y + 15 }
+	const nodeLabelSize = isTask ? METRICS.taskLabelSize : METRICS.labelSize
+	const headerWidth = textWidth(header, METRICS.groupLabelSize, METRICS.groupLabelTracking)
+	const labelAt = text
+		? { x: text.x, y: text.labelY }
+		: { x: headerAt.x + textWidth(nodeLabel, nodeLabelSize) / 2, y: headerAt.y }
+	const headerFrom = text ? { x: text.x - headerWidth / 2, y: text.labelY } : headerAt
+	const sublabelAt = text
+		? { x: text.x, y: text.sublabelY }
+		: { x: headerAt.x + textWidth(sublabel ?? "", METRICS.sublabelSize) / 2, y: headerAt.y }
+	const outline = node && kind !== "database" ? 1 : node ? 0 : 1
+
+	return (
+		<motion.g
+			data-arch-morph={element.id}
+			data-arch-node={node ? element.id : undefined}
+			data-arch-group={node ? undefined : element.id}
+			data-kind={kind}
+			data-status={status ?? "normal"}
+			data-emphasis={emphasis}
+			data-hidden={hidden}
+			initial={{ opacity: 0 }}
+			animate={{ opacity }}
+			exit={{ opacity: 0 }}
+			transition={fadeAfter(enterDelay)}
+		>
+			<AnimatePresence initial={false}>
+				{node?.stack && (
+					<motion.g
+						key="stack"
+						initial={{ opacity: 0 }}
+						animate={{ opacity: 1 }}
+						exit={{ opacity: 0 }}
+						transition={fade}
+					>
+						<StackCopies shape={box} stroke={asNode.stroke} rounded={isTask} />
+					</motion.g>
+				)}
+				{kind === "database" && (
+					<motion.g
+						key="cylinder"
+						initial={{ opacity: 0 }}
+						animate={{ opacity: 1 }}
+						exit={{ opacity: 0 }}
+						transition={fade}
+					>
+						<Cylinder shape={box} stroke={asNode.stroke} fill={asNode.fill} dashed={style?.dashed === true} />
+					</motion.g>
+				)}
+			</AnimatePresence>
+
+			<motion.rect
+				initial={{ x: box.x, y: box.y, width: box.w, height: box.h }}
+				animate={{
+					x: box.x,
+					y: box.y,
+					width: box.w,
+					height: box.h,
+					rx: node ? (isTask ? box.h / 2 : 6) : 8,
+					stroke: node ? asNode.stroke : asGroup.stroke,
+					fill: node ? asNode.fill : asGroup.fill,
+					strokeWidth: node ? 1.25 : 1,
+					opacity: outline,
+				}}
+				transition={{ ...geometry, opacity: fade }}
+				strokeDasharray={style?.dashed ? "4 3" : undefined}
+			/>
+
+			<LaneMarker shape={box} shown={kind === "thread"} color={style?.stroke} />
+			<AnimatePresence initial={false}>
+				{kind === "queue" && (
+					<motion.g
+						key="slots"
+						initial={{ opacity: 0 }}
+						animate={{ opacity: 1 }}
+						exit={{ opacity: 0 }}
+						transition={fade}
+					>
+						<QueueSlots shape={box} stroke={asNode.stroke} />
+					</motion.g>
+				)}
+			</AnimatePresence>
+
+			<motion.text
+				initial={{ opacity: node ? 1 : 0, ...labelAt }}
+				animate={{ opacity: node ? 1 : 0, ...labelAt, fill: asNode.text }}
+				transition={{ ...geometry, opacity: fadeLabel(node !== undefined) }}
+				textAnchor="middle"
+				fontSize={nodeLabelSize}
+			>
+				{nodeLabel}
+			</motion.text>
+			{sublabel && !isTask && (
+				<motion.text
+					initial={{ opacity: node ? 1 : 0, ...sublabelAt }}
+					animate={{ opacity: node ? 1 : 0, ...sublabelAt }}
+					transition={{ ...geometry, opacity: fadeLabel(node !== undefined) }}
+					textAnchor="middle"
+					fontSize={METRICS.sublabelSize}
+					fill="rgba(241, 239, 232, 0.6)"
+				>
+					{sublabel}
+				</motion.text>
+			)}
+			<motion.text
+				initial={{ opacity: node ? 0 : 1, ...(node ? headerFrom : headerAt) }}
+				animate={{ opacity: node ? 0 : 1, ...(node ? headerFrom : headerAt), fill: asGroup.label }}
+				transition={{ ...geometry, opacity: fadeLabel(node === undefined) }}
+				fontSize={METRICS.groupLabelSize}
+				style={{ letterSpacing: `${METRICS.groupLabelTracking}em` }}
+			>
+				{header}
+			</motion.text>
+
+			{status === "removed" && node && text && (
+				<motion.line
+					initial={{ opacity: 0, ...strikeThrough(node.label, text) }}
+					animate={{ opacity: 1, ...strikeThrough(node.label, text) }}
+					transition={{ ...geometry, opacity: fade }}
+					stroke={STATUS.removed.stroke}
+					strokeWidth={1.25}
+				/>
+			)}
+
+			<AnimatePresence>
+				{status && (
+					<StatusBadge
+						key={status}
+						status={status}
+						at={node ? badgeCenter(box, node.kind) : badgeCenter(box, "group")}
+					/>
+				)}
 			</AnimatePresence>
 		</motion.g>
 	)
@@ -417,12 +677,14 @@ function Edge({
 	emphasis,
 	traveled,
 	hidden,
+	enterDelay = 0,
 }: {
 	edge: LaidOutEdge
 	labelBox: Box | undefined
 	emphasis: Emphasis
 	traveled: boolean
 	hidden: boolean
+	enterDelay?: number
 }) {
 	const geometry = useGeometry()
 	const stroke =
@@ -442,7 +704,7 @@ function Edge({
 			initial={{ opacity: 0 }}
 			animate={{ opacity: hidden ? 0 : 1 }}
 			exit={{ opacity: 0 }}
-			transition={fade}
+			transition={fadeAfter(enterDelay)}
 		>
 			<motion.path
 				initial={{ d }}
@@ -503,27 +765,21 @@ function Node({
 	status,
 	emphasis,
 	hidden,
+	enterDelay = 0,
 }: {
 	node: LaidOutNode
 	status: ArchStatus | undefined
 	emphasis: Emphasis
 	hidden: boolean
+	enterDelay?: number
 }) {
 	const { shape, kind } = node
 	const geometry = useGeometry()
-	const style = status ? STATUS[status] : undefined
-	const stroke = style?.stroke ?? (emphasis === "focus" ? BORDER_FOCUS : BORDER)
-	const fill = style?.fill ?? FILL
+	const { style, stroke, fill, text: textColor } = nodeColors(status, emphasis)
 	const isTask = kind === "task"
 	const text = nodeText(node)
-	const strike = {
-		x1: text.x - textWidth(node.label, text.size) / 2 - 2,
-		x2: text.x + textWidth(node.label, text.size) / 2 + 2,
-		y1: text.labelY - text.size * 0.32,
-		y2: text.labelY - text.size * 0.32,
-	}
-	const textColor = style?.text ?? TEXT
-	const opacity = opacityFor(hidden, emphasis, 0.22)
+	const strike = strikeThrough(node.label, text)
+	const opacity = opacityFor(hidden, emphasis, DIM.node)
 
 	return (
 		<motion.g
@@ -535,7 +791,7 @@ function Node({
 			initial={{ opacity: 0 }}
 			animate={{ opacity }}
 			exit={{ opacity: 0 }}
-			transition={fade}
+			transition={fadeAfter(enterDelay)}
 		>
 			{node.stack && <StackCopies shape={shape} stroke={stroke} rounded={isTask} />}
 
@@ -559,20 +815,7 @@ function Node({
 				/>
 			)}
 
-			{/* Threads get a lane marker on their left edge */}
-			<motion.rect
-				initial={{ x: shape.x + 1, y: shape.y + 6, height: Math.max(0, shape.h - 12), opacity: 0 }}
-				animate={{
-					x: shape.x + 1,
-					y: shape.y + 6,
-					height: Math.max(0, shape.h - 12),
-					opacity: kind === "thread" ? 1 : 0,
-					fill: style?.stroke ?? "rgba(255, 255, 255, 0.45)",
-				}}
-				transition={geometry}
-				width={3}
-				rx={1.5}
-			/>
+			<LaneMarker shape={shape} shown={kind === "thread"} color={style?.stroke} />
 
 			{kind === "queue" && <QueueSlots shape={shape} stroke={stroke} />}
 
@@ -616,6 +859,34 @@ function Node({
 				{status && <StatusBadge key={status} status={status} at={badgeCenter(shape, kind)} />}
 			</AnimatePresence>
 		</motion.g>
+	)
+}
+
+/** The line through a removed node's label */
+const strikeThrough = (label: string, text: ReturnType<typeof nodeText>) => ({
+	x1: text.x - textWidth(label, text.size) / 2 - 2,
+	x2: text.x + textWidth(label, text.size) / 2 + 2,
+	y1: text.labelY - text.size * 0.32,
+	y2: text.labelY - text.size * 0.32,
+})
+
+/** Threads get a lane marker on their left edge */
+function LaneMarker({ shape, shown, color }: { shape: Box; shown: boolean; color: string | undefined }) {
+	const geometry = useGeometry()
+	return (
+		<motion.rect
+			initial={{ x: shape.x + 1, y: shape.y + 6, height: Math.max(0, shape.h - 12), opacity: 0 }}
+			animate={{
+				x: shape.x + 1,
+				y: shape.y + 6,
+				height: Math.max(0, shape.h - 12),
+				opacity: shown ? 1 : 0,
+				fill: color ?? "rgba(255, 255, 255, 0.45)",
+			}}
+			transition={geometry}
+			width={3}
+			rx={1.5}
+		/>
 	)
 }
 

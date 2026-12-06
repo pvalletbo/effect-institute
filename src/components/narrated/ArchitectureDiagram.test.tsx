@@ -196,3 +196,70 @@ describe("fillsContainer", () => {
 		expect(fillsContainer(collapsed.element, collapsed.drawing, true)).toBe(false)
 	})
 })
+
+describe("a node that opens into a group", () => {
+	const zoom = arch.diagram({
+		outside: arch.view(arch.row(arch.node("user", "User"), arch.node("job", "Build job"), arch.node("repo", "Repo")), [
+			arch.edge("user", "job"),
+			arch.edge("job", "repo"),
+		]),
+		inside: arch.view(
+			arch.row(
+				arch.node("user", "User"),
+				arch.group("job", "Build runner", arch.column(arch.node("fetch", "fetch"), arch.node("save", "save"))),
+				arch.node("repo", "Repo"),
+			),
+			[arch.edge("user", "job"), arch.edge("save", "repo")],
+		),
+	})
+	const states = statesOf(
+		zoom.flow([
+			zoom.on("one").status("job", "active").note("job", "fresh VM").focus("job"),
+			zoom.on("two").view("inside").focus("job"),
+			zoom.on("three").view("outside").label("job", "the job"),
+		]),
+	)
+
+	async function render(step: number) {
+		await act(async () => {
+			root?.render(<ArchitectureDiagram state={states[step]} step={step} totalSteps={states.length} />)
+		})
+	}
+	const morph = () => container.querySelector('[data-arch-morph="job"]')
+
+	it("stays one element that changes form, keeping its status and note", async () => {
+		await mount(0)
+		await render(1)
+		const element = morph()
+		expect(element?.getAttribute("data-arch-node")).toBe("job")
+		expect(element?.getAttribute("data-arch-group")).toBeNull()
+		expect(element?.getAttribute("data-status")).toBe("active")
+		expect(element?.getAttribute("data-emphasis")).toBe("focus")
+
+		await render(2)
+		expect(morph()).toBe(element)
+		expect(element?.getAttribute("data-arch-group")).toBe("job")
+		expect(element?.getAttribute("data-arch-node")).toBeNull()
+		expect(element?.querySelector('[data-arch-badge="active"]')).not.toBeNull()
+		expect(container.querySelector('[data-arch-note="job"]')?.textContent).toBe("fresh VM")
+		expect(container.querySelector('[data-arch-node="fetch"]')?.getAttribute("data-emphasis")).toBe("focus")
+		expect(container.querySelector('[data-arch-edge="user->job"]')).not.toBeNull()
+		expect(element?.textContent).toContain("BUILD RUNNER")
+
+		await render(3)
+		expect(morph()).toBe(element)
+		expect(element?.getAttribute("data-arch-node")).toBe("job")
+		expect(element?.textContent).toContain("the job")
+	})
+
+	it("draws it under the edges in both forms, and the nodes inside on top", async () => {
+		await mount(0)
+		await render(2)
+		const svg = container.querySelector("svg")
+		const order = [...(svg?.querySelectorAll("[data-arch-morph], [data-arch-edge], [data-arch-node]") ?? [])].map(
+			(e) => e.getAttribute("data-arch-morph") ?? e.getAttribute("data-arch-edge") ?? e.getAttribute("data-arch-node"),
+		)
+		expect(order.indexOf("job")).toBeLessThan(order.indexOf("user->job"))
+		expect(order.indexOf("user->job")).toBeLessThan(order.indexOf("fetch"))
+	})
+})
