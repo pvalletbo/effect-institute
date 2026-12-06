@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "@effect/vitest"
-import { Effect, Exit, Layer, Scope } from "effect"
+import { Context, Effect, Exit, Layer, Scope } from "effect"
 import { AudioPlayer } from "./AudioPlayer"
 import { WebAudioFader } from "./audio-player/fader"
 import { AudioPreloader, buildAudioUrl } from "./audio-player/preloader"
@@ -174,6 +174,76 @@ describe("AudioPlayer (browser lifecycle)", () => {
 					}),
 				),
 			)
+		}),
+	)
+
+	it.effect("stays unavailable when the element's late pause event follows a section without audio", () =>
+		Effect.gen(function* () {
+			const listeners = new Map<string, Set<EventListener>>()
+			const fire = (event: string) => {
+				for (const fn of listeners.get(event) ?? []) fn(new Event(event))
+			}
+
+			class FakeAudio {
+				preload = ""
+				crossOrigin = ""
+				src = ""
+				currentTime = 0
+				duration = 12
+				playbackRate = 1
+				volume = 1
+				paused = true
+				ended = false
+				readyState = 4
+				pause = vi.fn()
+				play = vi.fn(async () => {})
+				load = vi.fn()
+				setAttribute = vi.fn()
+				removeAttribute = vi.fn()
+				addEventListener(event: string, fn: EventListener) {
+					if (!listeners.has(event)) listeners.set(event, new Set())
+					listeners.get(event)!.add(fn)
+				}
+				removeEventListener(event: string, fn: EventListener) {
+					listeners.get(event)?.delete(fn)
+				}
+			}
+
+			const originals = {
+				window: globalThis.window,
+				Audio: globalThis.Audio,
+				requestAnimationFrame: globalThis.requestAnimationFrame,
+				cancelAnimationFrame: globalThis.cancelAnimationFrame,
+				AudioContext: globalThis.AudioContext,
+			}
+			const define = (values: Record<string, unknown>) => {
+				for (const [key, value] of Object.entries(values)) {
+					Object.defineProperty(globalThis, key, { value, configurable: true })
+				}
+			}
+			define({
+				window: {},
+				Audio: FakeAudio,
+				requestAnimationFrame: vi.fn(() => 1),
+				cancelAnimationFrame: vi.fn(),
+				AudioContext: undefined,
+			})
+
+			const scope = yield* Scope.make()
+			yield* Effect.gen(function* () {
+				const context = yield* Layer.buildWithScope(AudioPlayer.layer, scope)
+				const player = Context.get(context, AudioPlayer)
+
+				// A section that was playing, then one without audio: the element is paused
+				// synchronously, but its pause event arrives after the state says "unavailable".
+				fire("playing")
+				yield* player.loadSection("no-audio", "chapter", undefined)
+				expect((yield* player.get).playbackState).toBe("unavailable")
+				fire("pause")
+				expect((yield* player.get).playbackState).toBe("unavailable")
+
+				yield* Scope.close(scope, Exit.void)
+			}).pipe(Effect.ensuring(Effect.sync(() => define(originals))))
 		}),
 	)
 })

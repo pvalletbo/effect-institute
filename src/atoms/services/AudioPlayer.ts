@@ -213,6 +213,9 @@ export class AudioPlayer extends Context.Service<AudioPlayer, AudioPlayer.Servic
 			on("pause", () => {
 				if (element.ended) return
 				if (lastPlaybackState === "loading") return
+				// Loading a section without audio pauses the element and marks the player
+				// "unavailable"; the element's late pause event must not turn that into "paused".
+				if (lastPlaybackState === "unavailable") return
 				runSync(
 					updateState((s) => ({
 						...s,
