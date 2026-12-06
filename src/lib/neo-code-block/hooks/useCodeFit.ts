@@ -76,9 +76,13 @@ export function useCodeFit(
 
 	React.useLayoutEffect(() => {
 		if (!el) return
-		setWidth(contentWidth(el))
+		// A block hidden with display: none measures 0 wide; it keeps its last size until it shows again
+		const update = (next: number) => {
+			if (next > 0) setWidth(next)
+		}
+		update(contentWidth(el))
 		if (typeof ResizeObserver === "undefined") return
-		const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width))
+		const observer = new ResizeObserver(([entry]) => update(entry.contentRect.width))
 		observer.observe(el)
 		return () => observer.disconnect()
 	}, [el])
