@@ -356,10 +356,13 @@ export function Transport({
 export function TapToStart({
 	title,
 	sectionLabel,
+	top,
 	onStart,
 }: {
 	title: string
 	sectionLabel: string
+	/** Where the overlay starts, so the top bar (home, captions) stays usable */
+	top: string
 	onStart: () => void
 }) {
 	return (
@@ -369,7 +372,8 @@ export function TapToStart({
 			initial={{ opacity: 0 }}
 			animate={{ opacity: 1 }}
 			exit={{ opacity: 0, transition: { duration: 0.2 } }}
-			className="absolute inset-0 z-50 flex flex-col items-center justify-center gap-6 px-8 text-center bg-black/80 backdrop-blur-sm [touch-action:manipulation] [-webkit-tap-highlight-color:transparent]"
+			style={{ top }}
+			className="absolute inset-x-0 bottom-0 z-50 flex flex-col items-center justify-center gap-6 px-8 text-center bg-black/80 backdrop-blur-sm [touch-action:manipulation] [-webkit-tap-highlight-color:transparent]"
 			aria-label={`Start ${title}`}
 			data-phone-tap-to-start
 		>

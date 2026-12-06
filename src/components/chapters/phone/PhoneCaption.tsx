@@ -19,12 +19,17 @@ interface PhoneCaptionProps {
 
 const LINE_HEIGHT = 1.45
 
+/** Audio time (seconds) before which no word counts as spoken */
+const NOT_STARTED = 0.1
+
 interface SpokenWord {
 	/** Last word started (-1 before the first) */
 	index: number
 	/** The word is still being said */
 	speaking: boolean
 }
+
+const NOTHING_SPOKEN: SpokenWord = { index: -1, speaking: false }
 
 /** Average glyph width of the caption font, so cues fit the box */
 function useCharWidth(fontSize: number) {
@@ -71,6 +76,8 @@ export function PhoneCaption({ section, lines, fontSize, message, className }: P
 		const playback = sectionPlaybackAtom(section.id)
 		return Atom.readable((get): SpokenWord => {
 			const { currentTime } = get(playback)
+			// Nothing is lit before playback starts, as in the desktop transcript
+			if (currentTime < NOT_STARTED) return NOTHING_SPOKEN
 			const index = wordIndexAt(words, currentTime)
 			return { index, speaking: index >= 0 && currentTime <= words[index].end }
 		}).pipe(Atom.withEquality<SpokenWord>((a, b) => a.index === b.index && a.speaking === b.speaking))

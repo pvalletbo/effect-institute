@@ -55,6 +55,7 @@ export function PhoneLayout({ chapter, chapterTitle, sections, activeSection, co
 	const setLastChapter = useAtomSet(lastChapterAtom)
 	const { fontSize, lineHeightPx, lineHeightRatio } = useAtomValue(responsiveSettingsAtom)
 	const landscape = useIsLandscape()
+	const topBarHeight = landscape ? 40 : 48
 	usePhoneViewport()
 
 	const total = sections.length
@@ -136,7 +137,7 @@ export function PhoneLayout({ chapter, chapterTitle, sections, activeSection, co
 				captionsOn={captionsOn}
 				onToggleCaptions={toggleCaptions}
 				onGoHome={goHome}
-				height={landscape ? 40 : 48}
+				height={topBarHeight}
 			/>
 
 			{landscape ? (
@@ -215,7 +216,12 @@ export function PhoneLayout({ chapter, chapterTitle, sections, activeSection, co
 
 			<AnimatePresence>
 				{!unlocked && playbackState !== "playing" ? (
-					<TapToStart title={chapterTitle || chapter} sectionLabel={sectionLabel} onStart={handleStart} />
+					<TapToStart
+						title={chapterTitle || chapter}
+						sectionLabel={sectionLabel}
+						top={`calc(env(safe-area-inset-top) + ${topBarHeight}px)`}
+						onStart={handleStart}
+					/>
 				) : null}
 			</AnimatePresence>
 		</div>

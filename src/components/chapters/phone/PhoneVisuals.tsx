@@ -9,8 +9,9 @@ import type { ComponentFlowData } from "@/lib/tooling/types"
 import { componentStepTimes } from "./usePhoneVisual"
 
 /**
- * The section's step-driven component (usually an architecture diagram), filling
- * a sized box. The component sizes itself to the box's width; the box centers it.
+ * The section's step-driven component (usually an architecture diagram) in a
+ * sized box: the inner box has a definite width and height (the stage's, less
+ * padding) for the component to fill or measure, and centers it vertically.
  */
 export function PhoneDiagram({
 	section,
@@ -31,7 +32,7 @@ export function PhoneDiagram({
 
 	return (
 		<div className="w-full h-full flex items-center justify-center overflow-hidden px-2" data-phone-visual="diagram">
-			<div className="w-full max-h-full">
+			<div className="w-full h-full flex flex-col justify-center">
 				<StepDrivenComponent componentFlow={componentFlow} step={step} />
 			</div>
 		</div>
