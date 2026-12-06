@@ -2,7 +2,7 @@
 
 Voice-narrated, semi-interactive walkthroughs of code. Code on the right changes in step with the narration on the left, word by word. Use it to explain a change you made, a service you built, or how the parts of a system fit together.
 
-Code can be highlighted as TypeScript, Kotlin or Rust (see [Code language](#code-language)), and sections can show animated architecture diagrams next to the code (see [Architecture diagrams](#architecture-diagrams)).
+Code can be highlighted as TypeScript, Kotlin, Rust, Java, Swift, Go, Python, SQL, Bash, Dockerfile, YAML, TOML or JSON (see [Code language](#code-language)), and sections can show animated architecture diagrams next to the code (see [Architecture diagrams](#architecture-diagrams)).
 
 No accounts, no database, and no API keys are needed to run, study, test or build it. The site deploys as a Cloudflare Worker that serves static files. Narration can be generated on your own machine with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), which needs no key. An ElevenLabs key is optional and only used by the local authoring tools, if you want automatic word timings for your recordings or ElevenLabs voices.
 
@@ -94,7 +94,7 @@ A section is a transcript plus the code it narrates. The scaffold looks like thi
 import { line, on, section, slot, stack } from "@/lib/content"
 
 export const mySection = section("my-section", {
-	// The code is highlighted as TypeScript unless you set language: "kotlin" or "rust"
+	// The code is highlighted as TypeScript unless you set language: "kotlin", "rust", "go", "python", ...
 	// (or set it once for the whole chapter in its index.ts).
 	transcript: `
 		Every section starts with a transcript, written in Markdown.
@@ -171,7 +171,7 @@ export const timeoutFix = section("timeout-fix", {
 export default chapter("couriers", "Courier service", [/* sections or groups */], { language: "rust" })
 ```
 
-Supported values are `"typescript"`, `"kotlin"` and `"rust"`. `content/example/` has one Kotlin and one Rust section to copy from. To add another language, import its Shiki grammar in `src/lib/animated-code/animation/compile/highlight.ts` and add its name to `codeLanguages`.
+Supported values are `"typescript"`, `"kotlin"`, `"rust"`, `"java"`, `"swift"`, `"go"`, `"python"`, `"sql"`, `"bash"`, `"dockerfile"`, `"yaml"`, `"toml"` and `"json"`. Each language has one name: write `"bash"` for shell scripts and `"yaml"` for `.yml` files (there are no aliases such as `"sh"` or `"yml"`). `content/example/` has one Kotlin and one Rust section to copy from. To add another language, add its name to `codeLanguages` and its Shiki grammar to `grammars` in `src/lib/animated-code/animation/compile/highlight.ts`, and a sample to `highlight.test.ts` (it checks the grammar works with Shiki's JavaScript regex engine). Highlighting runs only in `bun narrate build`: grammars are not part of the site's bundle.
 
 The full reference is in [`docs/animation-dsl.md`](docs/animation-dsl.md), [`docs/animation-flow.md`](docs/animation-flow.md) and [`docs/animation-patterns.md`](docs/animation-patterns.md).
 
