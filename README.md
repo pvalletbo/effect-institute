@@ -167,6 +167,7 @@ Phones get their own player: any viewport narrower than 768 px, or a touch scree
 - **Landscape shows both side by side.**
 - **No transcript, only a caption**: the sentence being spoken, cut into one or two lines, with the current word lit. The CC button hides it.
 - **Playback starts from a tap** (iOS needs a user gesture). Previous and next keep playing.
+- **The review guide is a bottom sheet**, behind the top bar's diff button when the chapter has one ([`docs/review-guides.md`](docs/review-guides.md)).
 
 The logic is in `src/components/chapters/phone/` (`visualSchedule.ts` decides the visual, `captions.ts` cuts the cues) and the layout in `src/components/chapters/layouts/PhoneLayout.tsx`. To preview it, open a chapter with your browser's device toolbar set to a phone.
 
