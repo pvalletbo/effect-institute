@@ -1,22 +1,36 @@
 /**
  * Build-time syntax highlighting with Shiki (fine-grained core, JS regex engine, github-dark).
  *
- * Supported languages are listed in {@link codeLanguages}. To add one, import its grammar from
- * `shiki/langs/<name>.mjs`, add it to `grammars`, and add its name to `codeLanguages`.
+ * Supported languages are listed in {@link codeLanguages}. Each language's grammar is imported the
+ * first time a section is highlighted in it. To add one, add its name to `codeLanguages` and an
+ * import of `shiki/langs/<grammar>.mjs` to `grammars`, then add a sample to `highlight.test.ts`
+ * to check that the grammar works with the JavaScript regex engine.
  *
  * @module
  */
 
+import type { LanguageRegistration } from "shiki"
 import { createHighlighterCore, type HighlighterCore } from "shiki/core"
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript"
-import kotlin from "shiki/langs/kotlin.mjs"
-import rust from "shiki/langs/rust.mjs"
-import typescript from "shiki/langs/typescript.mjs"
 import githubDark from "shiki/themes/github-dark.mjs"
 import type { Token } from "@/lib/animated-code/slideshow"
 
-/** Languages a section's code can be highlighted as */
-export const codeLanguages = ["typescript", "kotlin", "rust"] as const
+/** Languages a section's code can be highlighted as. One name each: no aliases such as "sh" or "yml". */
+export const codeLanguages = [
+	"typescript",
+	"kotlin",
+	"rust",
+	"java",
+	"swift",
+	"go",
+	"python",
+	"sql",
+	"bash",
+	"dockerfile",
+	"yaml",
+	"toml",
+	"json",
+] as const
 
 export type CodeLanguage = (typeof codeLanguages)[number]
 
@@ -27,7 +41,24 @@ export function isCodeLanguage(value: string): value is CodeLanguage {
 	return (codeLanguages as readonly string[]).includes(value)
 }
 
-const grammars = [typescript, kotlin, rust]
+type Grammar = () => Promise<{ default: LanguageRegistration[] }>
+
+/** Each language's Shiki grammar, loaded on first use. Shiki knows `bash` and `dockerfile` as aliases of the grammars imported for them. */
+export const grammars: Record<CodeLanguage, Grammar> = {
+	typescript: () => import("shiki/langs/typescript.mjs"),
+	kotlin: () => import("shiki/langs/kotlin.mjs"),
+	rust: () => import("shiki/langs/rust.mjs"),
+	java: () => import("shiki/langs/java.mjs"),
+	swift: () => import("shiki/langs/swift.mjs"),
+	go: () => import("shiki/langs/go.mjs"),
+	python: () => import("shiki/langs/python.mjs"),
+	sql: () => import("shiki/langs/sql.mjs"),
+	bash: () => import("shiki/langs/shellscript.mjs"),
+	dockerfile: () => import("shiki/langs/docker.mjs"),
+	yaml: () => import("shiki/langs/yaml.mjs"),
+	toml: () => import("shiki/langs/toml.mjs"),
+	json: () => import("shiki/langs/json.mjs"),
+}
 
 /** Tokens for one line of code */
 export type Highlight = (code: string) => readonly Token[]
@@ -36,19 +67,27 @@ export type Highlight = (code: string) => readonly Token[]
 export const plainText: Highlight = (code) => [{ text: code, type: "default" }]
 
 let highlighterPromise: Promise<HighlighterCore> | null = null
-const highlightersByLanguage = new Map<CodeLanguage, Highlight>()
+const highlightersByLanguage = new Map<CodeLanguage, Promise<Highlight>>()
 
-/** Load Shiki once, then highlight synchronously in `language`. Results are cached by text. */
-export async function codeHighlighter(language: CodeLanguage = defaultCodeLanguage): Promise<Highlight> {
+/** Load Shiki and `language`'s grammar once, then highlight synchronously. Results are cached by text. */
+export function codeHighlighter(language: CodeLanguage = defaultCodeLanguage): Promise<Highlight> {
 	const existing = highlightersByLanguage.get(language)
 	if (existing) return existing
+	const loading = loadHighlighter(language)
+	highlightersByLanguage.set(language, loading)
+	loading.catch(() => highlightersByLanguage.delete(language))
+	return loading
+}
+
+async function loadHighlighter(language: CodeLanguage): Promise<Highlight> {
 	const highlighter = await (highlighterPromise ??= createHighlighterCore({
 		themes: [githubDark],
-		langs: grammars,
+		langs: [],
 		engine: createJavaScriptRegexEngine(),
 	}))
+	await highlighter.loadLanguage((await grammars[language]()).default)
 	const cache = new Map<string, readonly Token[]>()
-	const highlight: Highlight = (code) => {
+	return (code) => {
 		const cached = cache.get(code)
 		if (cached) return cached
 		const tokens: Token[] = []
@@ -66,8 +105,6 @@ export async function codeHighlighter(language: CodeLanguage = defaultCodeLangua
 		cache.set(code, tokens)
 		return tokens
 	}
-	highlightersByLanguage.set(language, highlight)
-	return highlight
 }
 
 /** TypeScript highlighting (the default language) */

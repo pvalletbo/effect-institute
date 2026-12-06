@@ -48,7 +48,11 @@ export interface SectionDef {
 	readonly transcript: string
 	/** Static code string or animated code block */
 	readonly code?: CodeDef
-	/** Language the code is highlighted as. Defaults to the chapter's language, then `"typescript"`. */
+	/**
+	 * Language the code is highlighted as: `"typescript"`, `"kotlin"`, `"rust"`, `"java"`, `"swift"`, `"go"`,
+	 * `"python"`, `"sql"`, `"bash"`, `"dockerfile"`, `"yaml"`, `"toml"` or `"json"` (see `codeLanguages`).
+	 * Defaults to the chapter's language, then `"typescript"`.
+	 */
 	readonly language?: CodeLanguage
 	/** Step-driven component flow */
 	readonly component?: ComponentFlow
@@ -93,7 +97,7 @@ export interface ChapterDef {
 	readonly comingSoon?: boolean
 	/** Explicit ordering (lower numbers first). Chapters without order are sorted alphabetically after ordered ones. */
 	readonly order?: number
-	/** Default code language for every section in the chapter (a section's own `language` wins) */
+	/** Default code language for every section in the chapter (a section's own `language` wins); see {@link SectionDef.language} */
 	readonly language?: CodeLanguage
 }
 

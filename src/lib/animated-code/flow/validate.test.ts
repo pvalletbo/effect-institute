@@ -13,6 +13,38 @@ describe("validateFlowWords", () => {
 		expect(warnings).toHaveLength(1)
 		expect(warnings[0]?.type).toBe("word-not-found")
 	})
+
+	const transcript = ["The", "shared", "client", "pool", "checks", "it,", "then", "we", "check", "again."]
+
+	it("accepts phrases and suggests close ones", () => {
+		expect(validateFlowWords([on("shared client pool"), on("we check")], transcript)).toEqual([])
+		expect(validateFlowWords([on("shared client broker").as("broker")], transcript)).toEqual([
+			{ type: "word-not-found", word: "shared client broker", stepName: "broker", suggestions: ["shared client pool"] },
+		])
+	})
+
+	it("reports an after anchor that matches nothing", () => {
+		expect(validateFlowWords([on("check", { after: "then we" })], transcript)).toEqual([])
+		expect(validateFlowWords([on("check", { after: "than we" })], transcript)).toEqual([
+			{ type: "word-not-found", word: "than we", stepName: "check", suggestions: ["then we"] },
+		])
+	})
+
+	it("flags a step that fires on a prefix match before the exact word", () => {
+		expect(validateFlowWords([on("check")], transcript)).toEqual([
+			{
+				type: "early-prefix-match",
+				word: "check",
+				stepName: "check",
+				firesOn: "checks",
+				firesAt: 4,
+				exact: "check",
+				exactAt: 8,
+				fixes: ['"check again"', '"check", { nth: 2 }', '"check", { after: "we" }'],
+			},
+		])
+		expect(validateFlowWords([on("check", { nth: 2 }), on("check again"), on("checks")], transcript)).toEqual([])
+	})
 })
 
 const validate = (animation: Animation, flow: StepBuilder[]) =>

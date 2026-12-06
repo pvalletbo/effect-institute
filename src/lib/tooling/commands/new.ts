@@ -7,6 +7,7 @@ import { Console, Effect, FileSystem, Option, Path } from "effect"
 import { Command } from "effect/cli"
 import { CourseService } from "@/backend/services"
 import { AppConfig } from "@/backend/services/AppConfig"
+import { codeLanguages, defaultCodeLanguage } from "@/lib/animated-code/animation"
 import { CommandError } from "./narration-shared"
 import { Args, Options } from "./shared"
 
@@ -33,11 +34,18 @@ const titleCase = (id: string) =>
 		.map((w) => w.charAt(0).toUpperCase() + w.slice(1))
 		.join(" ")
 
+/** The languages a section can name besides the default, as the starter's comment lists them */
+const otherLanguages = codeLanguages
+	.filter((language) => language !== defaultCodeLanguage)
+	.map((language) => `"${language}"`)
+	.join(", ")
+
 /** Starter section: one transcript, an animated code block, and two word-triggered steps. */
 export const sectionTemplate = (sectionId: string) => `import { line, on, section, slot, stack } from "@/lib/content"
 
 export const ${camelCase(sectionId)} = section("${sectionId}", {
-	// The code is highlighted as TypeScript unless you set language: "kotlin" or "rust"
+	// The code is highlighted as TypeScript unless you set language to one of:
+	// ${otherLanguages}
 	// (or set it once for the whole chapter in its index.ts).
 	transcript: \`
 		Every section starts with a transcript, written in Markdown.

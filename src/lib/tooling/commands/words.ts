@@ -3,43 +3,46 @@
  *
  * @module
  */
-import { Console, Effect } from "effect"
+import { Console, Effect, Option } from "effect"
 import { Command } from "effect/cli"
 import { CourseService } from "@/backend/services"
-import { normalizeWord } from "@/lib/text"
-import type { WordTiming } from "@/lib/tooling/types"
-import { Args, chapterOpt } from "./shared"
+import { findTriggerMatches } from "@/lib/text"
+import { Args, chapterOpt, Options } from "./shared"
+import { formatWordRows } from "./words-format"
 
 const wordsSectionArg = Args.text({ name: "section" }).pipe(Args.withDescription("Section ID (e.g., section1)"))
 
-/** One output row per word: index, word, nth occurrence, timing and flags. */
-export function formatWordRows(wordTimings: readonly WordTiming[]): string[] {
-	// Count occurrences of each normalized word to show nth values
-	const wordCounts = new Map<string, number>()
+const findOpt = Options.text("find").pipe(
+	Options.withAlias("f"),
+	Options.withDescription(
+		'Mark where a step ref (a word or phrase) matches, with each match\'s nth, e.g. --find "shared client"',
+	),
+	Options.optional,
+)
 
-	return wordTimings.map((w, i) => {
-		const normalized = normalizeWord(w.word)
-		const nth = (wordCounts.get(normalized) ?? 0) + 1
-		wordCounts.set(normalized, nth)
+export const wordsCmd = Command.make(
+	"words",
+	{ section: wordsSectionArg, chapter: chapterOpt, find: findOpt },
+	(args) =>
+		Effect.gen(function* () {
+			const courseService = yield* CourseService
+			const section = yield* courseService.readSection(args.chapter, args.section)
+			const find = Option.getOrUndefined(args.find)
 
-		const styleStr = w.style ? ` (${Object.keys(w.style).join(", ")})` : ""
-		const breakStr = w.paragraphBreak ? " ¶" : ""
-		const listStr = w.listItem ? " •" : ""
-		const nthStr = `#${nth}`
+			yield* Console.log(`\nWords in ${args.chapter}/${args.section} (${section.wordTimings.length} total):`)
+			yield* Console.log(`#n: the nth that makes on("<word>") fire on that word\n`)
 
-		return `${String(i).padStart(3)}: ${w.word.padEnd(20)} ${nthStr.padEnd(4)} ${w.start.toFixed(2)}s - ${w.end.toFixed(2)}s${styleStr}${breakStr}${listStr}`
-	})
-}
-
-export const wordsCmd = Command.make("words", { section: wordsSectionArg, chapter: chapterOpt }, (args) =>
-	Effect.gen(function* () {
-		const courseService = yield* CourseService
-		const section = yield* courseService.readSection(args.chapter, args.section)
-
-		yield* Console.log(`\nWords in ${args.chapter}/${args.section} (${section.wordTimings.length} total):\n`)
-
-		for (const row of formatWordRows(section.wordTimings)) {
-			yield* Console.log(row)
-		}
-	}),
+			for (const row of formatWordRows(section.wordTimings, find)) {
+				yield* Console.log(row)
+			}
+			if (
+				find !== undefined &&
+				findTriggerMatches(
+					find,
+					section.wordTimings.map((w) => w.word),
+				).length === 0
+			) {
+				yield* Console.log(`\n"${find}" matches no word`)
+			}
+		}),
 ).pipe(Command.withDescription("List all words in a section with their indices and nth values"))

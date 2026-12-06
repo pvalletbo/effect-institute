@@ -44,4 +44,15 @@ describe("findStepWordIndex & resolveStepTimes", () => {
 			),
 		).toEqual([0, 0.85])
 	})
+
+	it("fires a phrase on its first word, and anchors after a phrase's last word", () => {
+		const timings = ["the", "shared", "client", "pool", "and", "the", "client"].map(
+			(word, i) => new WordTiming({ word, start: i, end: i + 0.5 }),
+		)
+
+		expect(findStepWordIndex({ word: "shared client" }, timings)).toBe(1)
+		expect(findStepWordIndex({ word: "client", after: "shared client" }, timings)).toBe(6)
+		expect(findStepWordIndex({ word: "the client" }, timings)).toBe(5)
+		expect(resolveStepTimes([new StepRef({ at: "shared client pool" })], timings)).toEqual([0.85])
+	})
 })

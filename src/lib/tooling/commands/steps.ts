@@ -7,7 +7,7 @@ import { Console, Effect } from "effect"
 import { Command } from "effect/cli"
 import { CourseService, type StepPreview } from "@/backend/services"
 import { ARCHITECTURE_COMPONENT } from "@/lib/architecture/types"
-import { findStepWordIndex } from "@/lib/content/resolve-steps"
+import { describeEarlyPrefixMatch, findEarlyPrefixMatch, findTrigger } from "@/lib/text"
 import { Args, chapterOpt } from "./shared"
 import {
 	architectureStepSummary,
@@ -23,6 +23,10 @@ interface UnifiedStep {
 	type: "code" | "component"
 	/** Transcript word the step fires on (-1 = start or not found) */
 	wordIndex: number
+	/** Last transcript word of the match (a phrase spans several) */
+	lastWordIndex: number
+	/** Why the step fires early, if it fires on a prefix match before its exact word */
+	earlyNote?: string
 	triggerWord: string
 	nth?: number
 	after?: string
@@ -38,9 +42,30 @@ export const stepsCmd = Command.make("steps", { section: stepsSectionArg, chapte
 		const section = yield* courseService.readSection(args.chapter, args.section)
 		const words = section.wordTimings.map((w) => w.word)
 
-		// Same word lookup playback uses to time steps
-		const findWordIndex = (word: string, opts: { nth?: number | undefined; after?: string | undefined }): number =>
-			word === "start" ? -1 : (findStepWordIndex({ word, ...opts }, section.wordTimings) ?? -1)
+		// The lookup the build uses to time steps
+		const locate = (
+			word: string,
+			opts: { nth?: number | undefined; after?: string | undefined },
+		): Pick<UnifiedStep, "wordIndex" | "lastWordIndex" | "earlyNote"> => {
+			const ref = { word, ...opts }
+			const match = word === "start" ? undefined : findTrigger(ref, words)
+			if (!match) return { wordIndex: -1, lastWordIndex: -1 }
+			const early = findEarlyPrefixMatch(ref, words)
+			return {
+				wordIndex: match.word,
+				lastWordIndex: match.lastWord,
+				...(early && {
+					earlyNote: describeEarlyPrefixMatch({
+						word,
+						firesOn: words[early.firesAt],
+						firesAt: early.firesAt,
+						exact: words[early.exactAt],
+						exactAt: early.exactAt,
+						fixes: early.fixes,
+					}),
+				}),
+			}
+		}
 
 		// Check for stability issues first
 		const warnings = yield* courseService
@@ -67,7 +92,7 @@ export const stepsCmd = Command.make("steps", { section: stepsSectionArg, chapte
 
 		const unifiedSteps: UnifiedStep[] = previews.map((preview) => ({
 			type: "code",
-			wordIndex: findWordIndex(preview.triggerWord, preview),
+			...locate(preview.triggerWord, preview),
 			triggerWord: preview.triggerWord,
 			codePreview: preview,
 			...ref(preview),
@@ -78,7 +103,7 @@ export const stepsCmd = Command.make("steps", { section: stepsSectionArg, chapte
 			cf.steps.forEach((step, i) => {
 				unifiedSteps.push({
 					type: "component",
-					wordIndex: findWordIndex(step.at, step),
+					...locate(step.at, step),
 					triggerWord: step.at,
 					componentStep: { index: i, name: step.name ?? cf.name, snapshot: cf.snapshots[i]?.state ?? {} },
 					...ref(step),
@@ -102,7 +127,7 @@ export const stepsCmd = Command.make("steps", { section: stepsSectionArg, chapte
 		let prevState: Record<string, unknown> = {}
 
 		for (const step of unifiedSteps) {
-			const contextStr = transcriptContext(words, step.wordIndex, step.triggerWord)
+			const contextStr = transcriptContext(words, step.wordIndex, step.triggerWord, step.lastWordIndex)
 			const nthStr = step.nth ? ` nth=${step.nth}` : ""
 			const afterStr = step.after ? ` after="${step.after}"` : ""
 
@@ -113,6 +138,7 @@ export const stepsCmd = Command.make("steps", { section: stepsSectionArg, chapte
 					`[CODE] Step ${preview.index}: "${preview.name}" (on: ${preview.triggerWord}${nthStr}${afterStr})`,
 				)
 				yield* Console.log(`Transcript: ${contextStr}`)
+				if (step.earlyNote) yield* Console.log(`⚠ ${step.earlyNote}`)
 				for (const line of formatCodeStepBody(preview, prevSlots)) {
 					yield* Console.log(line)
 				}
@@ -124,6 +150,7 @@ export const stepsCmd = Command.make("steps", { section: stepsSectionArg, chapte
 					`[${componentName.toUpperCase()}] Step ${index}: "${name}" (on: ${step.triggerWord}${nthStr}${afterStr})`,
 				)
 				yield* Console.log(`Transcript: ${contextStr}`)
+				if (step.earlyNote) yield* Console.log(`⚠ ${step.earlyNote}`)
 				const state =
 					componentName === ARCHITECTURE_COMPONENT
 						? architectureStepSummary(index, snapshot, prevState)

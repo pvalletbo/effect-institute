@@ -25,7 +25,7 @@ import {
 } from "@/lib/animated-code/flow"
 import { sizeNotice } from "@/lib/architecture/dsl"
 import { ARCHITECTURE_COMPONENT, type ArchitectureState } from "@/lib/architecture/types"
-import { normalizeWord } from "@/lib/text"
+import { describeEarlyPrefixMatch, normalizeWord } from "@/lib/text"
 import type { ChapterManifest, ManifestGroupEntry } from "@/lib/tooling/types"
 import type { AnimatedCodeFlow, ChapterDef, GroupDef, SectionDef } from "./dsl"
 import { isAnimatedCodeFlow, isComponentFlow, isGroup } from "./dsl"
@@ -96,23 +96,26 @@ export type { ChapterManifest } from "@/lib/tooling/types"
 // Warning Logging
 // ============================================================================
 
-function logFlowWarnings(sectionId: string, warnings: FlowWarning[], prefix = ""): void {
+/** @param label - Where the warnings come from: `chapter/section`, or the section ID alone */
+function logFlowWarnings(label: string, warnings: FlowWarning[], prefix = ""): void {
 	for (const w of warnings) {
 		const pre = prefix ? `${prefix}: ` : ""
 		if (w.type === "word-not-found") {
-			const suggestions = w.suggestions ? `. Did you mean: ${w.suggestions.join(", ")}?` : ""
-			console.warn(
-				`⚠ [${sectionId}] ${pre}Word "${w.word}" not found in transcript for step "${w.stepName}"${suggestions}`,
-			)
+			const suggestions = w.suggestions
+				? `. Did you mean: ${w.suggestions.map((s) => JSON.stringify(s)).join(", ")}?`
+				: ""
+			console.warn(`⚠ [${label}] ${pre}Word "${w.word}" not found in transcript for step "${w.stepName}"${suggestions}`)
+		} else if (w.type === "early-prefix-match") {
+			console.warn(`⚠ [${label}] ${pre}Step "${w.stepName}": ${describeEarlyPrefixMatch(w)}`)
 		} else if (w.type === "pattern-not-found") {
 			console.warn(
-				`⚠ [${sectionId}] ${pre}Pattern "${w.pattern}" not found for annotation "${w.annotation}" in step "${w.stepName}"`,
+				`⚠ [${label}] ${pre}Pattern "${w.pattern}" not found for annotation "${w.annotation}" in step "${w.stepName}"`,
 			)
 		} else if (w.type === "line-id-not-found") {
-			console.warn(`⚠ [${sectionId}] ${pre}Line ID "${w.lineId}" not found in step "${w.stepName}"`)
+			console.warn(`⚠ [${label}] ${pre}Line ID "${w.lineId}" not found in step "${w.stepName}"`)
 		} else if (w.type === "slot-not-found") {
 			const available = w.availableSlots.length > 0 ? `. Available slots: ${w.availableSlots.join(", ")}` : ""
-			console.warn(`⚠ [${sectionId}] ${pre}Slot "${w.slotName}" not found in step "${w.stepName}"${available}`)
+			console.warn(`⚠ [${label}] ${pre}Slot "${w.slotName}" not found in step "${w.stepName}"${available}`)
 		}
 	}
 }
@@ -203,19 +206,20 @@ const staticAnimation = (code: string, language: CodeLanguage): CompiledAnimatio
 
 /**
  * Compile a section definition to output format.
- * @param chapterLanguage - The chapter's default code language, used when the section names none
+ * @param chapter - The section's chapter: its ID labels warnings, and its code language is used when the section names none
  */
 export function compileSection(
 	def: SectionDef,
 	groupContext?: GroupContext,
-	chapterLanguage?: CodeLanguage,
+	chapter?: Pick<ChapterDef, "id" | "language">,
 ): CompiledSection & {
 	parsedWords: ParsedWordTiming[]
 	warnings?: FlowWarning[]
 } {
 	const { text, words } = parseTranscript(def.transcript)
 	const code = def.code ? extractCode(def.code) : ""
-	const language = def.language ?? chapterLanguage ?? defaultCodeLanguage
+	const language = def.language ?? chapter?.language ?? defaultCodeLanguage
+	const label = chapter ? `${chapter.id}/${def.id}` : def.id
 
 	// Generate placeholder wordTimings from parsed words (no real timing data)
 	const parsedWords: ParsedWordTiming[] = words.map((w, i) => {
@@ -268,7 +272,7 @@ export function compileSection(
 
 		warnings = [...flowWarnings, ...wordWarnings, ...patternWarnings]
 		if (warnings.length > 0) {
-			logFlowWarnings(def.id, warnings)
+			logFlowWarnings(label, warnings)
 		}
 	}
 
@@ -289,7 +293,7 @@ export function compileSection(
 		const componentWarnings = validateFlowWords([...def.component.flow], transcriptWords)
 		if (componentWarnings.length > 0) {
 			warnings = [...(warnings ?? []), ...componentWarnings]
-			logFlowWarnings(def.id, componentWarnings, "Component flow")
+			logFlowWarnings(label, componentWarnings, "Component flow")
 		}
 	}
 
@@ -428,13 +432,13 @@ export function compileSectionsWithGroups(
 							isFirstInGroup: index === 0,
 							...(item.draft && { groupDraft: item.draft }),
 						},
-						def.language,
+						def,
 					),
 				)
 			})
 		} else {
 			// Ungrouped section
-			result.push(compileSection(item, undefined, def.language))
+			result.push(compileSection(item, undefined, def))
 		}
 	}
 

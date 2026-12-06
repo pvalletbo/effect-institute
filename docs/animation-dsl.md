@@ -5,7 +5,7 @@ Algebraic data type for composable code animations.
 Most section authors do **not** write `snapshots` directly. Instead, define:
 - `code.animation` (the Animation tree)
 - `code.base` (initial slot assignments)
-- `code.flow` (word-triggered steps via `on(...)` — see `docs/animation-flow.md`)
+- `code.flow` (word- or phrase-triggered steps via `on(...)` — see `docs/animation-flow.md`)
 
 ## Primitives
 
@@ -177,6 +177,23 @@ import { compile, compileSlideshow, evaluateLines } from "@/lib/animated-code/an
 import type { Animation, Snapshot, AnimationDef } from "@/lib/animated-code/animation"
 ```
 
+## Code Language
+
+Code is highlighted at build time (`bun narrate build`) with Shiki's `github-dark` theme. Set `language` on a section, or once on its chapter (`chapter(id, title, items, { language })`; a section's own setting wins). The default is `"typescript"`.
+
+| Value | For |
+|-------|-----|
+| `"typescript"` | TypeScript and JavaScript |
+| `"kotlin"`, `"rust"`, `"java"`, `"swift"`, `"go"`, `"python"` | Those languages |
+| `"sql"` | SQL queries and migrations |
+| `"bash"` | Shell scripts and commands (`sh`, `bash`, `zsh`) |
+| `"dockerfile"` | Dockerfiles |
+| `"yaml"` | YAML (`.yml`, `.yaml`): CI workflows, Kubernetes manifests |
+| `"toml"` | TOML: `Cargo.toml`, `pyproject.toml` |
+| `"json"` | JSON |
+
+Each language has exactly one name; aliases such as `"sh"` or `"yml"` are type errors. The list is `codeLanguages` in `src/lib/animated-code/animation/compile/highlight.ts`.
+
 ## Debugging
 
 Use the CLI to preview animation steps:
@@ -185,4 +202,10 @@ Use the CLI to preview animation steps:
 bun narrate steps <section> --chapter <chapter>
 ```
 
-Shows each step's code exactly as the player shows it, with slot values, where every annotation lands, and `(not found!)` for targets that match nothing.
+Shows each step's code exactly as the player shows it, with slot values, where every annotation lands, and `(not found!)` for targets that match nothing. The transcript line brackets the word or phrase the step fires on.
+
+To see where a word or phrase matches, and which `nth` reaches each match:
+
+```bash
+bun narrate words <section> --chapter <chapter> --find "shared client"
+```

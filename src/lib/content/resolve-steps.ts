@@ -6,7 +6,7 @@
  * @module
  */
 
-import { wordMatchesRef } from "@/lib/text"
+import { findTrigger, type TriggerRef } from "@/lib/text"
 import type { StepRef } from "@/lib/tooling/types"
 
 interface WordTiming {
@@ -18,34 +18,22 @@ interface WordTiming {
 const LEAD_TIME = 0.15 // Step triggers slightly before word
 
 /**
- * Find the transcript word a step fires on - the same lookup playback uses.
+ * Find the transcript word a step fires on: the build's lookup for step times, also used by
+ * `narrate steps` and the storyboard. See `findTrigger` in `@/lib/text` for the matching rules.
  *
- * @param ref.word - Target word (case-insensitive, punctuation-stripped, prefix match for 3+ chars)
+ * @param ref.word - Target word or phrase (case-insensitive, punctuation-stripped; a phrase fires on its first word)
  * @param ref.nth - Which match to find (1-based, default 1)
- * @param ref.after - Only search after this word (ignored if the anchor is not in the transcript)
+ * @param ref.after - Only search after this word or phrase (ignored if the anchor is not in the transcript)
  * @returns The word index, or undefined if not found
  */
 export function findStepWordIndex(
-	ref: { readonly word: string; readonly nth?: number | undefined; readonly after?: string | undefined },
+	ref: TriggerRef,
 	words: ReadonlyArray<{ readonly word: string }>,
 ): number | undefined {
-	const nth = ref.nth ?? 1
-	let startIndex = 0
-
-	if (ref.after) {
-		const afterWord = ref.after
-		const afterIndex = words.findIndex((w) => wordMatchesRef(w.word, afterWord))
-		if (afterIndex !== -1) startIndex = afterIndex + 1
-	}
-
-	let found = 0
-	for (let i = startIndex; i < words.length; i++) {
-		if (wordMatchesRef(words[i].word, ref.word)) {
-			found++
-			if (found === nth) return i
-		}
-	}
-	return undefined
+	return findTrigger(
+		ref,
+		words.map((w) => w.word),
+	)?.word
 }
 
 /**
