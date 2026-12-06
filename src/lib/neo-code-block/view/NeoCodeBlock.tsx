@@ -18,9 +18,11 @@ import {
 	LINE_OPACITY_TRANSITION,
 	LINE_TRANSITION,
 } from "../constants"
+import { CODE_MIN_FONT_SIZE } from "../fit"
 import { NeoCodeMeasurementsProvider } from "../hooks/NeoCodeMeasurementsContext"
 import { NeoCodeMeasurementsManager } from "../hooks/NeoCodeMeasurementsManager"
 import { useBurningLines } from "../hooks/useBurningLines"
+import { useCodeFit } from "../hooks/useCodeFit"
 import { useFrame } from "../useFrame"
 import { BurstEffect } from "./BurstEffect"
 import { Cursor } from "./Cursor"
@@ -41,8 +43,8 @@ import { SingleSquiggle } from "./SingleSquiggle"
  */
 interface PooledLine {
 	line: FrameLine
+	/** Where it last was; its position follows the current line height */
 	lineIndex: number
-	y: number
 }
 
 /**
@@ -55,7 +57,7 @@ interface PooledLine {
  *
  * Returns the pooled lines that are NOT in the current frame.
  */
-function useLinePool(dataKey: unknown, lines: readonly FrameLine[], lineHeight: number): PooledLine[] {
+function useLinePool(dataKey: unknown, lines: readonly FrameLine[]): PooledLine[] {
 	const poolRef = React.useRef<{ dataKey: unknown; entries: Map<string, PooledLine> } | null>(null)
 	if (poolRef.current === null || poolRef.current.dataKey !== dataKey) {
 		poolRef.current = { dataKey, entries: new Map() }
@@ -65,7 +67,7 @@ function useLinePool(dataKey: unknown, lines: readonly FrameLine[], lineHeight: 
 	// Idempotent render-time update: remember every line's latest content
 	// and position while it is on screen.
 	lines.forEach((line, lineIndex) => {
-		entries.set(line.lineId, { line, lineIndex, y: lineIndex * lineHeight })
+		entries.set(line.lineId, { line, lineIndex })
 	})
 
 	const currentIds = new Set(lines.map((line) => line.lineId))
@@ -75,6 +77,9 @@ function useLinePool(dataKey: unknown, lines: readonly FrameLine[], lineHeight: 
 /* ------------------------------------------------------------------ */
 /* CodeLine                                                            */
 /* ------------------------------------------------------------------ */
+
+/** A move with no animation */
+const INSTANT = { duration: 0 }
 
 const LINE_BACKGROUND_CLASSES = {
 	success: "bg-green-500/20",
@@ -105,6 +110,8 @@ interface CodeLineProps {
 	burning?: boolean
 	/** Render the hidden measurement replica (cursor target line) */
 	withMeasurementLine?: boolean
+	/** Jump to `y` instead of animating: the font size changed with the box, not the step */
+	instant?: boolean
 }
 
 /**
@@ -126,6 +133,7 @@ const CodeLine = React.memo(function CodeLine({
 	delay = 0,
 	burning = false,
 	withMeasurementLine = false,
+	instant = false,
 }: CodeLineProps) {
 	const backgroundClass = visible && line.background ? LINE_BACKGROUND_CLASSES[line.background] : undefined
 	const opacity = visible ? (line.dimmed ? LINE_DIMMED_OPACITY : LINE_ANIMATE_OPACITY) : 0
@@ -153,7 +161,7 @@ const CodeLine = React.memo(function CodeLine({
 					: visible && line.entering && delay > 0
 						? { ...LINE_OPACITY_TRANSITION, delay }
 						: LINE_OPACITY_TRANSITION,
-				y: delay > 0 ? { ...LINE_TRANSITION, delay } : LINE_TRANSITION,
+				y: instant ? INSTANT : delay > 0 ? { ...LINE_TRANSITION, delay } : LINE_TRANSITION,
 			}}
 		>
 			<motion.div
@@ -193,14 +201,43 @@ const CodeLine = React.memo(function CodeLine({
 /* NeoCodeBlock                                                        */
 /* ------------------------------------------------------------------ */
 
+/** Width of the fade over code cut off at the right edge */
+const OVERFLOW_FADE = "3em"
+
+/** How far marks, glows and line backgrounds may still reach past the left edge while lines are cut off */
+const OVERFLOW_LEFT_ROOM = 64
+
+/**
+ * While some line is too long for the box: cut everything off at the block's right edge (lines,
+ * marks, the cursor, fire), but not at the other edges, and keep the cut-off part from widening a
+ * scrolling parent. `overflow-x: clip` clips at the padding box, so padding on the left (undone by
+ * the negative margin) moves that edge out of the way. The block itself keeps its width.
+ */
+const CLIP_RIGHT_EDGE: React.CSSProperties = {
+	overflowX: "clip",
+	paddingLeft: OVERFLOW_LEFT_ROOM,
+	marginLeft: -OVERFLOW_LEFT_ROOM,
+	width: `calc(100% + ${OVERFLOW_LEFT_ROOM}px)`,
+}
+
 interface NeoCodeBlockProps {
 	data: CodeSlideshow
 	snapshot: number
 	className?: string
 	style?: React.CSSProperties
+	/** Largest font size in px, used whenever the code fits (default: the breakpoint's size) */
+	maxFontSize?: number
+	/** Smallest font size in px; longer lines are cut off behind a fade (default {@link CODE_MIN_FONT_SIZE}) */
+	minFontSize?: number
 }
 
-export function NeoCodeBlock({ data, snapshot, className, style }: NeoCodeBlockProps) {
+/**
+ * Animated code that fits the width of its box: the font shrinks, between `maxFontSize` and
+ * `minFontSize`, until the longest line of any frame fits. Lines still too long at the smallest
+ * size are cut off at the right edge behind a fade. The block takes the full width of its parent
+ * and grows as tall as its lines.
+ */
+export function NeoCodeBlock({ data, snapshot, className, style, maxFontSize, minFontSize }: NeoCodeBlockProps) {
 	const managerRef = React.useRef<NeoCodeMeasurementsManager | null>(null)
 	if (!managerRef.current) {
 		managerRef.current = new NeoCodeMeasurementsManager()
@@ -208,10 +245,12 @@ export function NeoCodeBlock({ data, snapshot, className, style }: NeoCodeBlockP
 	const manager = managerRef.current
 
 	const codeBlockRef = React.useRef<HTMLPreElement | null>(null)
+	const [codeBlockEl, setCodeBlockEl] = React.useState<HTMLPreElement | null>(null)
 	const setCodeBlockRef = React.useCallback(
 		(el: HTMLPreElement | null) => {
 			codeBlockRef.current = el
 			manager.setCodeBlockElement(el)
+			setCodeBlockEl(el)
 		},
 		[manager],
 	)
@@ -220,7 +259,22 @@ export function NeoCodeBlock({ data, snapshot, className, style }: NeoCodeBlockP
 		return () => manager.dispose()
 	}, [manager])
 
-	const { lineHeightPx: lineHeight } = useAtomValue(responsiveSettingsAtom)
+	const settings = useAtomValue(responsiveSettingsAtom)
+	const maxSize = maxFontSize ?? settings.fontSize
+	const { fontSize, overflows } = useCodeFit(codeBlockEl, data, {
+		min: minFontSize ?? CODE_MIN_FONT_SIZE,
+		max: maxSize,
+	})
+	const lineHeightRatio = settings.lineHeightRatio
+	const lineHeight = fontSize * lineHeightRatio
+
+	// A new line height comes from a resize (or the first fit), not a step: lines jump to their
+	// new rows instead of sliding there, so text and rows never disagree mid-animation.
+	const lastLineHeightRef = React.useRef(lineHeight)
+	const resized = lastLineHeightRef.current !== lineHeight
+	React.useLayoutEffect(() => {
+		lastLineHeightRef.current = lineHeight
+	}, [lineHeight])
 
 	// Re-measure overlays during transitions triggered by snapshot changes.
 	// Line springs (LINE_TRANSITION, visualDuration 0.45) can take well over a
@@ -248,9 +302,9 @@ export function NeoCodeBlock({ data, snapshot, className, style }: NeoCodeBlockP
 
 	// Reconstruct frame from template + state (memoized)
 	const frame = useFrame(data, snapshot)
-	const hiddenLines = useLinePool(data, frame?.lines ?? [], lineHeight)
+	const hiddenLines = useLinePool(data, frame?.lines ?? [])
 
-	const { burning, collapseIn, extinguish } = useBurningLines(data, snapshot, frame, lineHeight)
+	const { burning, collapseIn, extinguish } = useBurningLines(data, snapshot, frame)
 	const burningIds = new Set(burning.map((b) => b.line.lineId))
 	const delay = collapseIn / 1000
 
@@ -282,9 +336,9 @@ export function NeoCodeBlock({ data, snapshot, className, style }: NeoCodeBlockP
 		.trim()
 
 	const mergedStyle: MotionStyle = {
-		fontSize: "var(--code-text-size, 18px)",
-		lineHeight: "var(--code-line-height, 1.75)",
 		...((style ?? {}) as MotionStyle),
+		fontSize: `${fontSize}px`,
+		lineHeight: lineHeightRatio,
 	}
 
 	// Get line text for overlays (marks, glows, etc.)
@@ -294,135 +348,162 @@ export function NeoCodeBlock({ data, snapshot, className, style }: NeoCodeBlockP
 
 	return (
 		<NeoCodeMeasurementsProvider manager={manager}>
-			<motion.pre
-				ref={setCodeBlockRef}
-				className={mergedClassName}
-				style={mergedStyle}
-				initial={false}
-				animate={{ height: containerHeight }}
-				transition={delay > 0 ? { ...CONTAINER_TRANSITION, delay } : CONTAINER_TRANSITION}
-			>
-				{/* Current frame lines */}
-				{frame.lines.map((line, lineIndex) => (
-					<CodeLine
-						key={line.lineId}
-						line={line}
-						lineIndex={lineIndex}
-						y={lineIndex * lineHeight}
-						lineHeight={lineHeight}
-						visible
-						mountStatic={mountStatic}
-						isAnimating={isAnimating}
-						{...(frame.spotlight && { spotlight: frame.spotlight })}
-						{...(frame.status && { status: frame.status })}
-						brightRanges={frame.brightRanges}
-						delay={delay}
-						withMeasurementLine={frame.cursor?.lineIndex === lineIndex}
-					/>
-				))}
+			<div className="w-full" style={overflows ? CLIP_RIGHT_EDGE : undefined}>
+				<motion.pre
+					ref={setCodeBlockRef}
+					className={mergedClassName}
+					style={mergedStyle}
+					data-code-font-size={fontSize}
+					data-code-overflow={overflows ? "" : undefined}
+					initial={false}
+					animate={{ height: containerHeight }}
+					transition={resized ? INSTANT : delay > 0 ? { ...CONTAINER_TRANSITION, delay } : CONTAINER_TRANSITION}
+				>
+					{/* Current frame lines */}
+					{frame.lines.map((line, lineIndex) => (
+						<CodeLine
+							key={line.lineId}
+							line={line}
+							lineIndex={lineIndex}
+							y={lineIndex * lineHeight}
+							lineHeight={lineHeight}
+							visible
+							mountStatic={mountStatic}
+							isAnimating={isAnimating}
+							{...(frame.spotlight && { spotlight: frame.spotlight })}
+							{...(frame.status && { status: frame.status })}
+							brightRanges={frame.brightRanges}
+							delay={delay}
+							withMeasurementLine={frame.cursor?.lineIndex === lineIndex}
+							instant={resized}
+						/>
+					))}
 
-				{/* Pooled lines absent from this frame: mounted, invisible, frozen */}
-				{hiddenLines.map((entry) => (
-					<CodeLine
-						key={entry.line.lineId}
-						line={entry.line}
-						lineIndex={entry.lineIndex}
-						y={entry.y}
-						lineHeight={lineHeight}
-						visible={false}
-						mountStatic={mountStatic}
-						isAnimating={isAnimating}
-						burning={burningIds.has(entry.line.lineId)}
-					/>
-				))}
+					{/* Pooled lines absent from this frame: mounted, invisible, frozen */}
+					{hiddenLines.map((entry) => (
+						<CodeLine
+							key={entry.line.lineId}
+							line={entry.line}
+							lineIndex={entry.lineIndex}
+							y={entry.lineIndex * lineHeight}
+							lineHeight={lineHeight}
+							visible={false}
+							mountStatic={mountStatic}
+							isAnimating={isAnimating}
+							burning={burningIds.has(entry.line.lineId)}
+							instant={resized}
+						/>
+					))}
 
-				{/* Lines burning away, drawn over everything else while their fire lasts */}
-				{burning.map((b) => (
-					<LineBurn key={b.key} line={b.line} y={b.y} lineHeight={lineHeight} onDone={() => extinguish(b.key)} />
-				))}
+					{/* Lines burning away, drawn over everything else while their fire lasts */}
+					{burning.map((b) => (
+						<LineBurn
+							key={b.key}
+							line={b.line}
+							y={b.lineIndex * lineHeight}
+							lineHeight={lineHeight}
+							startedAt={b.startedAt}
+							onDone={() => extinguish(b.key)}
+						/>
+					))}
 
-				{/* Glow layer */}
-				{/* Overlays are keyed by target identity (line + char range) rather than
+					{/* Glow layer */}
+					{/* Overlays are keyed by target identity (line + char range) rather than
 				    array index, so changing targets between steps exits the old overlay and
 				    enters the new one instead of morphing one across the screen. */}
-				<svg className="absolute top-0 left-0 pointer-events-none overflow-visible w-full h-full z-[5]">
-					<AnimatePresence>
-						{frame.glows.map((glow) => (
-							<SingleGlow
-								key={overlayKey("glow", glow)}
-								lineId={frame.lines[glow.lineIndex]?.lineId ?? ""}
-								lineText={getLineText(glow.lineIndex)}
-								glow={glow}
-								color={getGlowColor(glow.color)}
-								codeBlockRef={codeBlockRef}
-							/>
-						))}
-					</AnimatePresence>
-				</svg>
+					<svg className="absolute top-0 left-0 pointer-events-none overflow-visible w-full h-full z-[5]">
+						<AnimatePresence>
+							{frame.glows.map((glow) => (
+								<SingleGlow
+									key={overlayKey("glow", glow)}
+									lineId={frame.lines[glow.lineIndex]?.lineId ?? ""}
+									lineText={getLineText(glow.lineIndex)}
+									glow={glow}
+									color={getGlowColor(glow.color)}
+									codeBlockRef={codeBlockRef}
+								/>
+							))}
+						</AnimatePresence>
+					</svg>
 
-				{/* Mark layer */}
-				<svg className="absolute top-0 left-0 pointer-events-none overflow-visible w-full h-full z-10">
-					<AnimatePresence>
-						{frame.marks.map((mark) => (
-							<SingleMark
-								key={overlayKey("mark", mark)}
-								lineId={frame.lines[mark.lineIndex]?.lineId ?? ""}
-								lineText={getLineText(mark.lineIndex)}
-								mark={mark}
-								colors={getHighlightColor(mark.color)}
-								codeBlockRef={codeBlockRef}
-							/>
-						))}
-					</AnimatePresence>
-				</svg>
+					{/* Mark layer */}
+					<svg className="absolute top-0 left-0 pointer-events-none overflow-visible w-full h-full z-10">
+						<AnimatePresence>
+							{frame.marks.map((mark) => (
+								<SingleMark
+									key={overlayKey("mark", mark)}
+									lineId={frame.lines[mark.lineIndex]?.lineId ?? ""}
+									lineText={getLineText(mark.lineIndex)}
+									mark={mark}
+									colors={getHighlightColor(mark.color)}
+									codeBlockRef={codeBlockRef}
+								/>
+							))}
+						</AnimatePresence>
+					</svg>
 
-				{/* Squiggle layer */}
-				<svg className="absolute top-0 left-0 pointer-events-none overflow-visible w-full h-full z-[6]">
-					<AnimatePresence>
-						{frame.squiggles.map((squiggle) => (
-							<SingleSquiggle
-								key={overlayKey("squiggle", squiggle)}
-								lineId={frame.lines[squiggle.lineIndex]?.lineId ?? ""}
-								lineText={getLineText(squiggle.lineIndex)}
-								squiggle={squiggle}
-								color={squiggle.color ?? "#ef4444"}
-								codeBlockRef={codeBlockRef}
-							/>
-						))}
-					</AnimatePresence>
-				</svg>
+					{/* Squiggle layer */}
+					<svg className="absolute top-0 left-0 pointer-events-none overflow-visible w-full h-full z-[6]">
+						<AnimatePresence>
+							{frame.squiggles.map((squiggle) => (
+								<SingleSquiggle
+									key={overlayKey("squiggle", squiggle)}
+									lineId={frame.lines[squiggle.lineIndex]?.lineId ?? ""}
+									lineText={getLineText(squiggle.lineIndex)}
+									squiggle={squiggle}
+									color={squiggle.color ?? "#ef4444"}
+									codeBlockRef={codeBlockRef}
+								/>
+							))}
+						</AnimatePresence>
+					</svg>
 
-				{/* Burst effect */}
-				<BurstEffect
-					bursts={frame.bursts.map((burst) => ({
-						lineId: frame.lines[burst.lineIndex]?.lineId ?? "",
-						charOffset: burst.charOffset,
-						textLength: burst.textLength,
-						emoji: burst.emoji,
-						count: burst.count,
-					}))}
-					codeBlockRef={codeBlockRef}
-					lineTexts={new Map(frame.lines.map((line, index) => [line.lineId, getLineText(index)]))}
-				/>
+					{/* Burst effect */}
+					<BurstEffect
+						bursts={frame.bursts.map((burst) => ({
+							lineId: frame.lines[burst.lineIndex]?.lineId ?? "",
+							charOffset: burst.charOffset,
+							textLength: burst.textLength,
+							emoji: burst.emoji,
+							count: burst.count,
+						}))}
+						codeBlockRef={codeBlockRef}
+						lineTexts={new Map(frame.lines.map((line, index) => [line.lineId, getLineText(index)]))}
+					/>
 
-				{/* Cursor */}
-				<Cursor
-					target={
-						frame.cursor
-							? {
-									lineId: frame.lines[frame.cursor.lineIndex]?.lineId ?? "",
-									lineText: getLineText(frame.cursor.lineIndex),
-									charOffset: frame.cursor.charOffset,
-									textLength: frame.cursor.textLength,
-									...(frame.cursor.type && { type: frame.cursor.type }),
-								}
-							: null
-					}
-					codeBlockRef={codeBlockRef}
-					containerHeight={containerHeight}
-					say={frame.say}
-				/>
-			</motion.pre>
+					{/* Cursor */}
+					<Cursor
+						target={
+							frame.cursor
+								? {
+										lineId: frame.lines[frame.cursor.lineIndex]?.lineId ?? "",
+										lineText: getLineText(frame.cursor.lineIndex),
+										charOffset: frame.cursor.charOffset,
+										textLength: frame.cursor.textLength,
+										...(frame.cursor.type && { type: frame.cursor.type }),
+									}
+								: null
+						}
+						codeBlockRef={codeBlockRef}
+						containerHeight={containerHeight}
+						say={frame.say}
+					/>
+
+					{/* Fade over the cut-off ends of lines too long for the box */}
+					{overflows ? (
+						<div
+							aria-hidden="true"
+							data-code-overflow-fade=""
+							className="absolute top-0 right-0 h-full pointer-events-none"
+							style={{
+								width: OVERFLOW_FADE,
+								background: "linear-gradient(to right, transparent, var(--code-fade-color, #000))",
+								zIndex: 21,
+							}}
+						/>
+					) : null}
+				</motion.pre>
+			</div>
 		</NeoCodeMeasurementsProvider>
 	)
 }

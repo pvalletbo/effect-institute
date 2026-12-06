@@ -23,6 +23,8 @@ interface LineBurnProps {
 	/** Where it last was, from the top of the block */
 	y: number
 	lineHeight: number
+	/** When the fire started (`performance.now()`), so a new line height resizes it without starting over */
+	startedAt: number
 	onDone: () => void
 }
 
@@ -30,7 +32,7 @@ interface LineBurnProps {
  * A line burning away: a copy of its text that fades behind a fire front moving left to right, under
  * pixel-art flames. The real line is already hidden (see CodeLine), so nothing here affects layout.
  */
-export const LineBurn = React.memo(function LineBurn({ line, y, lineHeight, onDone }: LineBurnProps) {
+export const LineBurn = React.memo(function LineBurn({ line, y, lineHeight, startedAt, onDone }: LineBurnProps) {
 	const textRef = React.useRef<HTMLDivElement | null>(null)
 	const canvasRef = React.useRef<HTMLCanvasElement | null>(null)
 	const onDoneRef = React.useRef(onDone)
@@ -70,7 +72,7 @@ export const LineBurn = React.memo(function LineBurn({ line, y, lineHeight, onDo
 			return strength * tongues * edge
 		}
 
-		const start = performance.now()
+		const start = startedAt
 		let ticks = 0
 		let handle = 0
 		const draw = () => {
@@ -99,7 +101,7 @@ export const LineBurn = React.memo(function LineBurn({ line, y, lineHeight, onDo
 		}
 		draw()
 		return () => cancelAnimationFrame(handle)
-	}, [line, lineHeight])
+	}, [line, lineHeight, startedAt])
 
 	return (
 		<div
