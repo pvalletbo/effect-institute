@@ -5,6 +5,7 @@ export interface ResponsiveSettings {
 	lineHeightRatio: number
 	lineHeightPx: number
 	leftMaxWidth: string
+	/** "mobile" means a phone (see isPhoneViewport): the chapter page shows the phone player */
 	breakpoint: "mobile" | "narrow" | "medium" | "full"
 }
 
@@ -39,6 +40,28 @@ const LEFT_MAX_WIDTHS = {
 	full: "640px",
 } as const
 
+/**
+ * Phones get the phone player; everything else gets the desktop layout.
+ *
+ * A viewport is a phone when it is narrower than 768 px, or when it belongs to a
+ * touch-first device whose shorter side is under 768 px. The second half keeps a
+ * phone in landscape (852×393) on the phone player, while an iPad (touch, shorter
+ * side 768 or more) keeps the desktop layout in both orientations.
+ */
+export const PHONE_MAX_SIDE = BREAKPOINTS.mobile
+
+export interface ViewportInfo {
+	width: number
+	height: number
+	/** Touch is the primary input (`(pointer: coarse)`) */
+	isTouch: boolean
+}
+
+export function isPhoneViewport({ width, height, isTouch }: ViewportInfo): boolean {
+	if (width < PHONE_MAX_SIDE) return true
+	return isTouch && Math.min(width, height) < PHONE_MAX_SIDE
+}
+
 // Detect if device is touch-primary (phones/tablets)
 function isTouchDevice(): boolean {
 	if (typeof window === "undefined") return false
@@ -46,16 +69,10 @@ function isTouchDevice(): boolean {
 	return window.matchMedia("(pointer: coarse)").matches
 }
 
-function calculateSettings(width: number, height: number): ResponsiveSettings {
+export function calculateSettings(width: number, height: number, isTouch = isTouchDevice()): ResponsiveSettings {
 	let breakpoint: ResponsiveSettings["breakpoint"]
 
-	// On touch devices, use mobile layout if either dimension is small
-	// This handles landscape phones where width > 768 but height is small
-	const isTouch = isTouchDevice()
-	const smallestDimension = Math.min(width, height)
-	const forceMobile = isTouch && smallestDimension < BREAKPOINTS.mobile
-
-	if (width < BREAKPOINTS.mobile || forceMobile) {
+	if (isPhoneViewport({ width, height, isTouch })) {
 		breakpoint = "mobile"
 	} else if (width < BREAKPOINTS.narrow) {
 		breakpoint = "narrow"
