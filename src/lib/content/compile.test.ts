@@ -1,5 +1,7 @@
+import { Schema } from "effect"
 import { describe, expect, it } from "vitest"
 import { line, slot } from "@/lib/animated-code/animation"
+import { ChapterManifest } from "@/lib/tooling/types"
 import { compileChapter, compileSection, compileSectionsWithGroups, validateChapterDefinition } from "./compile"
 import { chapter, group, section } from "./dsl"
 
@@ -76,5 +78,62 @@ describe("code language", () => {
 	it("passes the chapter's language into groups", () => {
 		const def = chapter("grouped", "Grouped", [group("g", "G", [plainSection])], { language: "kotlin" })
 		expect(compileSectionsWithGroups(def)[0].animation?.language).toBe("kotlin")
+	})
+})
+
+describe("review guide", () => {
+	const lease = section("lease", {
+		transcript: "A lease.",
+		files: [{ path: "crates/cli/src/client_broker.rs", lines: [120, 168], note: "Lease handling" }, "Cargo.toml"],
+	})
+	const forward = section("forward", { transcript: "Forwarding.", files: ["crates/cli/src/forward.rs"] })
+	const def = chapter(
+		"pr",
+		"PR",
+		[group("after", "After", [lease]), group("draft", "Draft", [forward], { draft: true })],
+		{
+			source: { pullRequest: "https://github.com/pvalletbo/attached/pull/114" },
+			reviewOrder: [
+				{ path: "crates/cli/src/client_broker.rs", note: "Start with the broker" },
+				{ path: "crates/cli/src/forward.rs", note: "Then the forwarder" },
+			],
+		},
+	)
+
+	it("carries linked files into section data", () => {
+		const [compiled] = compileSectionsWithGroups(def)
+		expect(compiled.files?.[0]).toEqual({
+			path: "crates/cli/src/client_broker.rs",
+			lines: [120, 168],
+			note: "Lease handling",
+			url: "https://github.com/pvalletbo/attached/pull/114/files#diff-c3f6ef725e04da11845aa42a4d8496cf8421519c0dbda9ed2890b7258f5defccR120-R168",
+		})
+		expect(compiled.files?.[1].path).toBe("Cargo.toml")
+	})
+
+	it("emits a manifest guide that decodes with the manifest schema", () => {
+		const manifest = Schema.decodeUnknownSync(ChapterManifest)(compileChapter(def))
+		expect(manifest.reviewGuide?.source?.label).toBe("pvalletbo/attached#114")
+		expect(manifest.reviewGuide?.files.map((file) => [file.path, file.sectionIds])).toEqual([
+			["crates/cli/src/client_broker.rs", ["lease"]],
+			["crates/cli/src/forward.rs", []],
+			["Cargo.toml", ["lease"]],
+		])
+		const drafts = compileChapter(def, undefined, { includeDrafts: true })
+		expect(drafts.reviewGuide?.files[1].sectionIds).toEqual(["forward"])
+	})
+
+	it("leaves the guide out of chapters without files", () => {
+		expect(compileChapter(fixture).reviewGuide).toBeUndefined()
+	})
+
+	it("fails the build on a bad line range", () => {
+		const invalid = chapter("bad", "Bad", [
+			section("s", { transcript: "S.", files: [{ path: "a.rs", lines: [9, 2] }] }),
+		])
+		expect(() => validateChapterDefinition(invalid)).toThrow(
+			'Invalid review guide: [s] files[0] "a.rs": lines [9,2]: start after end',
+		)
+		expect(() => compileSectionsWithGroups(invalid)).toThrow("Invalid review guide")
 	})
 })

@@ -56,6 +56,8 @@ export interface SectionDef {
 	readonly glossary?: Record<string, string>
 	/** Hyperlinks for words (word → URL) */
 	readonly links?: Record<string, string>
+	/** The files the section talks about, linked from under its transcript (see `docs/review-guides.md`) */
+	readonly files?: readonly FileRefInput[]
 }
 
 // ============================================================================
@@ -95,6 +97,51 @@ export interface ChapterDef {
 	readonly order?: number
 	/** Default code language for every section in the chapter (a section's own `language` wins) */
 	readonly language?: CodeLanguage
+	/** Where the files that sections list live, so they can be linked (see `docs/review-guides.md`) */
+	readonly source?: ReviewSource
+	/** Suggested order for reading the diff, one note per file (see `docs/review-guides.md`) */
+	readonly reviewOrder?: readonly ReviewStep[]
+}
+
+// ============================================================================
+// Review Guide
+// ============================================================================
+
+/** A single line, or an inclusive `[start, end]` range. Lines count from 1. */
+export type LineRange = number | readonly [start: number, end: number]
+
+/** A file a section talks about. `path` is relative to the repository root, e.g. `"src/server.rs"`. */
+export interface FileRef {
+	readonly path: string
+	/** The lines the section talks about */
+	readonly lines?: LineRange
+	/** Which side of the diff `lines` count in: the new code (default) or the old code */
+	readonly side?: "new" | "old"
+	/** A short note shown next to the file */
+	readonly note?: string
+}
+
+/** A file path, or a {@link FileRef} with lines and a note */
+export type FileRefInput = string | FileRef
+
+/**
+ * Where a chapter's files live: a pull request (links go to its diff) or a repository at a ref
+ * (links go to the file at that commit or branch).
+ */
+export type ReviewSource =
+	| { readonly pullRequest: string; readonly repository?: never; readonly ref?: never }
+	| { readonly repository: string; readonly ref: string; readonly pullRequest?: never }
+
+/** One file in the suggested reading order of the diff */
+export interface ReviewStep {
+	readonly path: string
+	readonly note: string
+}
+
+/** Chapter options for review guides */
+export interface ReviewGuideOptions {
+	readonly source?: ReviewSource
+	readonly reviewOrder?: readonly ReviewStep[]
 }
 
 // ============================================================================
@@ -109,6 +156,8 @@ export interface ChapterDef {
  * section("lookup", {
  *   transcript: `The handler calls \`orders.find\`...`,
  *   code: `const order = await orders.find(id)`,
+ *   // Optional: the files the section talks about
+ *   files: [{ path: "src/orders/handler.ts", lines: [12, 30], note: "The lookup" }],
  * })
  * ```
  */
@@ -149,14 +198,24 @@ export function group(
  *   group("after", "After the change", [
  *     timeoutFix,
  *   ]),
- * ])
+ * ], {
+ *   // Optional: link sections' `files` into the pull request, and suggest an order for its diff
+ *   source: { pullRequest: "https://github.com/acme/orders/pull/42" },
+ *   reviewOrder: [{ path: "src/orders/client.ts", note: "The new timeout" }],
+ * })
  * ```
  */
 export function chapter(
 	id: string,
 	title: string,
 	items: readonly ChapterItem[],
-	options?: { description?: string; draft?: boolean; comingSoon?: boolean; order?: number; language?: CodeLanguage },
+	options?: {
+		description?: string
+		draft?: boolean
+		comingSoon?: boolean
+		order?: number
+		language?: CodeLanguage
+	} & ReviewGuideOptions,
 ): ChapterDef {
 	return { id: ChapterId.make(id), title, items, ...options }
 }
