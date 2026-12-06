@@ -68,7 +68,15 @@ export type IdsOf<T> =
 				: never
 			: never
 
+/** The framed group IDs inside an item: what things can move into */
+export type GroupsOf<T> = T extends { readonly __groups?: infer Groups }
+	? Groups extends string
+		? Groups
+		: never
+	: never
+
 type ViewIds<V> = { [K in keyof V]: IdsOf<V[K]> }[keyof V]
+type ViewGroups<V> = { [K in keyof V]: GroupsOf<V[K]> }[keyof V]
 
 // ============================================================================
 // Elements
@@ -111,21 +119,25 @@ function arrange(direction: "row" | "column", args: readonly unknown[]): ArchGro
 }
 
 /** Children side by side, left to right. Draws nothing itself. */
-function row<const C extends readonly ArchItemSpec[]>(...children: C): ArchGroupSpec<IdsOf<C[number]>>
+function row<const C extends readonly ArchItemSpec[]>(
+	...children: C
+): ArchGroupSpec<IdsOf<C[number]>, GroupsOf<C[number]>>
 function row<const C extends readonly ArchItemSpec[]>(
 	options: ArrangeOptions,
 	...children: C
-): ArchGroupSpec<IdsOf<C[number]>>
+): ArchGroupSpec<IdsOf<C[number]>, GroupsOf<C[number]>>
 function row(...args: readonly unknown[]): ArchGroupSpec {
 	return arrange("row", args)
 }
 
 /** Children stacked top to bottom. Draws nothing itself. */
-function column<const C extends readonly ArchItemSpec[]>(...children: C): ArchGroupSpec<IdsOf<C[number]>>
+function column<const C extends readonly ArchItemSpec[]>(
+	...children: C
+): ArchGroupSpec<IdsOf<C[number]>, GroupsOf<C[number]>>
 function column<const C extends readonly ArchItemSpec[]>(
 	options: ArrangeOptions,
 	...children: C
-): ArchGroupSpec<IdsOf<C[number]>>
+): ArchGroupSpec<IdsOf<C[number]>, GroupsOf<C[number]>>
 function column(...args: readonly unknown[]): ArchGroupSpec {
 	return arrange("column", args)
 }
@@ -134,11 +146,11 @@ function column(...args: readonly unknown[]): ArchGroupSpec {
  * A labeled frame around `content`. Pass a `row(...)` or `column(...)` to set how its children
  * are arranged, or nothing for an empty frame that things can be moved into later.
  */
-function group<const Id extends string, C extends ArchItemSpec = ArchGroupSpec<never>>(
+function group<const Id extends string, C extends ArchItemSpec = ArchGroupSpec<never, never>>(
 	id: Id,
 	label: string,
 	content?: C,
-): ArchGroupSpec<Id | IdsOf<C>> {
+): ArchGroupSpec<Id | IdsOf<C>, Id | GroupsOf<C>> {
 	if (content === undefined) {
 		return { type: "group", id, label, direction: "row", children: [], framed: true }
 	}
@@ -176,14 +188,15 @@ function edge<const From extends string, const To extends string>(
 function view<R extends ArchItemSpec, const E extends readonly ArchEdgeSpec[] = readonly []>(
 	root: R,
 	edges?: E,
-): ArchViewSpec<IdsOf<R> | E[number]["id"]> {
+): ArchViewSpec<IdsOf<R> | E[number]["id"], GroupsOf<R>> {
 	const rootGroup: ArchGroupSpec =
 		root.type === "group"
 			? root
 			: { type: "group", id: "~column", direction: "column", children: [root], framed: false }
 	const spec: ArchViewSpec = { root: rootGroup, edges: edges ?? [] }
 	validateView(spec)
-	return spec
+	// The ID types are only a type-level record (never set at runtime)
+	return spec as ArchViewSpec<IdsOf<R> | E[number]["id"], GroupsOf<R>>
 }
 
 function validateView(spec: ArchViewSpec): void {
@@ -249,31 +262,31 @@ export interface ArchOnOptions {
  * One diagram step. Spotlights (`focus`) and packets (`send`) last for this step only;
  * everything else stays until a later step changes it.
  */
-export interface ArchStep<View extends string, Id extends string> {
+export interface ArchStep<View extends string, Id extends string, Group extends string = Id> {
 	/** Switch to another view; shared elements move to their new place */
-	view(name: View): ArchStep<View, Id>
+	view(name: View): ArchStep<View, Id, Group>
 	/** Reveal hidden elements */
-	show(...ids: Id[]): ArchStep<View, Id>
+	show(...ids: Id[]): ArchStep<View, Id, Group>
 	/** Hide elements (they keep their space, so nothing shifts) */
-	hide(...ids: Id[]): ArchStep<View, Id>
+	hide(...ids: Id[]): ArchStep<View, Id, Group>
 	/** Spotlight elements for this step; everything else dims. Focusing a group lights its contents. */
-	focus(...ids: Id[]): ArchStep<View, Id>
+	focus(...ids: Id[]): ArchStep<View, Id, Group>
 	/** Set a status; `"normal"` clears it */
-	status(ids: Id | readonly Id[], status: StatusInput): ArchStep<View, Id>
-	status(statuses: Partial<Record<Id, StatusInput>>): ArchStep<View, Id>
+	status(ids: Id | readonly Id[], status: StatusInput): ArchStep<View, Id, Group>
+	status(statuses: Partial<Record<Id, StatusInput>>): ArchStep<View, Id, Group>
 	/** Pin a small tag to an element; `null` removes it */
-	note(id: Id, text: string | null): ArchStep<View, Id>
+	note(id: Id, text: string | null): ArchStep<View, Id, Group>
 	/** Replace an element's label; `null` restores it */
-	label(id: Id, text: string | null): ArchStep<View, Id>
-	/** Move a node or group into another framed group; `null` puts it back */
-	move(id: Id, into: Id | null): ArchStep<View, Id>
+	label(id: Id, text: string | null): ArchStep<View, Id, Group>
+	/** Move a node or group into a framed group; `null` puts it back */
+	move(id: Id, into: Group | null): ArchStep<View, Id, Group>
 	/** Send a packet along a path of elements for this step */
-	send(...path: Id[]): ArchStep<View, Id>
+	send(...path: Id[]): ArchStep<View, Id, Group>
 	/** Reset statuses and notes, or the listed kinds of change */
-	clear(...what: ClearTarget[]): ArchStep<View, Id>
+	clear(...what: ClearTarget[]): ArchStep<View, Id, Group>
 	/** Name the step in `narrate steps` output (default: the word) */
-	as(name: string): ArchStep<View, Id>
-	sound(name: AnimationSoundName): ArchStep<View, Id>
+	as(name: string): ArchStep<View, Id, Group>
+	sound(name: AnimationSoundName): ArchStep<View, Id, Group>
 }
 
 interface StepData {
@@ -286,9 +299,12 @@ interface StepData {
 
 const stepData = new WeakMap<object, StepData>()
 
-function makeStep<View extends string, Id extends string>(word: string, options: ArchOnOptions): ArchStep<View, Id> {
+function makeStep<View extends string, Id extends string, Group extends string>(
+	word: string,
+	options: ArchOnOptions,
+): ArchStep<View, Id, Group> {
 	const data: StepData = { word, options, ops: [] }
-	const step: ArchStep<View, Id> = {
+	const step: ArchStep<View, Id, Group> = {
 		view: (name) => push({ op: "view", view: name }),
 		show: (...ids) => push({ op: "show", ids }),
 		hide: (...ids) => push({ op: "hide", ids }),
@@ -326,14 +342,14 @@ function makeStep<View extends string, Id extends string>(word: string, options:
 }
 
 /** The diagram's state before the first step */
-export interface ArchStart<View extends string, Id extends string> {
+export interface ArchStart<View extends string, Id extends string, Group extends string = Id> {
 	/** Starting view (default: the first one) */
 	readonly view?: View
 	readonly hide?: readonly Id[]
 	readonly status?: Partial<Record<Id, ArchStatus>>
 	readonly notes?: Partial<Record<Id, string>>
 	readonly labels?: Partial<Record<Id, string>>
-	readonly moves?: Partial<Record<Id, Id>>
+	readonly moves?: Partial<Record<Id, Group>>
 	/** What each status means in this diagram, e.g. `{ removed: "filtered out" }`; `false` draws no legend */
 	readonly legend?: Partial<Record<ArchStatus, string>> | false
 }
@@ -345,20 +361,22 @@ export interface ArchitectureComponentFlow {
 	readonly flow: readonly StepBuilder[]
 }
 
-export interface ArchDiagram<View extends string, Id extends string> {
+export interface ArchDiagram<View extends string, Id extends string, Group extends string = Id> {
 	readonly spec: ArchDiagramSpec
 	/** A step that starts when the narration reaches `word` */
-	on(word: string, options?: ArchOnOptions): ArchStep<View, Id>
+	on(word: string, options?: ArchOnOptions): ArchStep<View, Id, Group>
 	/** The section's `component`: the diagram, its starting state and its steps, in narration order */
-	flow(steps: readonly ArchStep<View, Id>[], start?: ArchStart<View, Id>): ArchitectureComponentFlow
+	flow(steps: readonly ArchStep<View, Id, Group>[], start?: ArchStart<View, Id, Group>): ArchitectureComponentFlow
 }
 
 /** A diagram with one or more named views. Pass a single view to use the name "main". */
 function diagram<const V extends Readonly<Record<string, ArchViewSpec>>>(
 	views: V,
-): ArchDiagram<keyof V & string, ViewIds<V>>
-function diagram<const S extends ArchViewSpec>(view: S): ArchDiagram<"main", IdsOf<S>>
-function diagram(viewsOrView: ArchViewSpec | Readonly<Record<string, ArchViewSpec>>): ArchDiagram<string, string> {
+): ArchDiagram<keyof V & string, ViewIds<V>, ViewGroups<V>>
+function diagram<const S extends ArchViewSpec>(view: S): ArchDiagram<"main", IdsOf<S>, GroupsOf<S>>
+function diagram(
+	viewsOrView: ArchViewSpec | Readonly<Record<string, ArchViewSpec>>,
+): ArchDiagram<string, string, string> {
 	const views: Readonly<Record<string, ArchViewSpec>> =
 		"root" in viewsOrView && "edges" in viewsOrView
 			? { main: viewsOrView as ArchViewSpec }
@@ -557,8 +575,15 @@ export function resolveFrames(
 		}
 		for (const { id, into } of frame.moves) {
 			const view = spec.views[frame.view]
-			if (findItem(view.root, id) && !findItem(view.root, into)) {
+			if (!findItem(view.root, id)) continue
+			const target = findItem(view.root, into)
+			if (!target) {
 				throw new StepError(`${where}: "${id}" is moved into "${into}", which isn't in view "${frame.view}"`)
+			}
+			if (target.type === "node") {
+				throw new StepError(
+					`${where}: "${id}" is moved into "${into}", which is a node in view "${frame.view}", not a group`,
+				)
 			}
 		}
 

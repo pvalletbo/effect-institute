@@ -38,7 +38,7 @@ export interface ArchNodeSpec<Id extends string = string> {
 	readonly width?: number
 }
 
-export interface ArchGroupSpec<Ids extends string = string> {
+export interface ArchGroupSpec<Ids extends string = string, Groups extends string = string> {
 	readonly type: "group"
 	/** Framed groups need a unique ID; layout-only rows and columns get an internal one */
 	readonly id: string
@@ -50,6 +50,8 @@ export interface ArchGroupSpec<Ids extends string = string> {
 	readonly gap?: number
 	/** Type-level record of the IDs inside, for autocomplete; never set at runtime */
 	readonly __ids?: Ids
+	/** Type-level record of the framed group IDs among them (what things can move into); never set at runtime */
+	readonly __groups?: Groups
 }
 
 export type ArchItemSpec = ArchNodeSpec | ArchGroupSpec
@@ -62,10 +64,11 @@ export interface ArchEdgeSpec<Id extends string = string> {
 	readonly dashed?: boolean
 }
 
-export interface ArchViewSpec<Ids extends string = string> {
+export interface ArchViewSpec<Ids extends string = string, Groups extends string = string> {
 	readonly root: ArchGroupSpec
 	readonly edges: readonly ArchEdgeSpec[]
 	readonly __ids?: Ids
+	readonly __groups?: Groups
 }
 
 export interface ArchDiagramSpec {
