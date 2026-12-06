@@ -4,10 +4,28 @@
  * Draws a view of an `arch.diagram(...)` (see `src/lib/architecture/dsl.ts`) and animates between
  * the frames its steps resolve to: elements that exist in both frames move and resize into place,
  * new ones fade in, removed ones fade out, and packets travel along their path.
+ *
+ * ## Sizing
+ *
+ * The diagram is always as wide as its container. Its root asks for `height: 100%`, which only takes
+ * effect when the container's height is definite, and that decides how tall it gets:
+ *
+ * - **Flow** (the container's height comes from its content, as beside the narration): the drawing
+ *   is as tall as the diagram's aspect ratio makes it, at most `min(44vh, 420px)`, with the legend
+ *   under it. This is how diagrams have always been sized.
+ * - **Fill** (the container has a definite height, like the phone player's stage): the component is
+ *   exactly as tall as the container, and the drawing fills what the legend leaves, scaled to fit and
+ *   centered. The vh cap doesn't apply.
+ *
+ * It tells the two apart by measuring: in a container of definite height the root's height differs
+ * from its content's. It measures the space it gets with a ResizeObserver (width, and the cap or the
+ * height it fills) and picks one of the flow's arrangements for it: in a narrow space rows turn into
+ * columns (see `src/lib/architecture/arrange.ts`). It never looks at the window's breakpoints.
  */
 
 import { AnimatePresence, motion, useAnimationFrame, useMotionValue, useReducedMotion } from "motion/react"
-import { useMemo } from "react"
+import { useLayoutEffect, useMemo, useRef, useState } from "react"
+import { chooseLevel, type Size, turnView } from "@/lib/architecture/arrange"
 import {
 	arrowHead,
 	type Box,
@@ -34,7 +52,7 @@ import {
 } from "@/lib/architecture/layout"
 import { METRICS, textWidth } from "@/lib/architecture/metrics"
 import { badgeCenter, nodeText, placeNotes } from "@/lib/architecture/placement"
-import type { ArchitectureState, ArchLegendItem, ArchStatus } from "@/lib/architecture/types"
+import type { ArchArrangement, ArchitectureState, ArchLegendItem, ArchStatus } from "@/lib/architecture/types"
 import type { StepDrivenComponentProps } from "./componentRegistry"
 
 const spring = { type: "spring" as const, visualDuration: 0.6, bounce: 0.12 }
@@ -111,10 +129,96 @@ const STATUS: Record<ArchStatus, StatusStyle> = {
 
 const opacityFor = (hidden: boolean, emphasis: Emphasis, dimTo: number) => (hidden ? 0 : emphasis === "dim" ? dimTo : 1)
 
+/** Cap on the drawing's height when the container's height isn't definite */
+const MAX_HEIGHT = "min(44vh, 420px)"
+
+/**
+ * Measures the space the diagram gets and picks an arrangement for it. Returns refs for the root
+ * and for the box the drawing goes in, whether it fills a container of definite height, and the
+ * chosen level.
+ */
+function useArrangement(arrangements: readonly ArchArrangement[]) {
+	const rootRef = useRef<HTMLDivElement>(null)
+	const boxRef = useRef<HTMLDivElement>(null)
+	const [fill, setFill] = useState(false)
+	// Whether the container has a definite height, and whether the layout on screen fills it yet
+	const filling = useRef(false)
+	const rendered = useRef(fill)
+	rendered.current = fill
+	const measureNow = useRef(() => {})
+	const [level, setLevel] = useState(0)
+	const latest = useRef(arrangements)
+	latest.current = arrangements
+	// Snapshots of one flow carry equal copies of the list, so only a different list starts over
+	const key = arrangements.map(({ level, viewBox }) => `${level}:${viewBox.join(",")}`).join("|")
+
+	useLayoutEffect(() => {
+		const root = rootRef.current
+		const box = boxRef.current
+		if (!root || !box) return
+		const measure = () => {
+			filling.current = fillsContainer(root, box, filling.current)
+			// Switch between flow and fill first; the level is chosen once that layout is on screen
+			if (filling.current !== rendered.current) {
+				setFill(filling.current)
+				return
+			}
+			const space: Size = { w: box.clientWidth, h: filling.current ? box.clientHeight : heightCap(box) }
+			setLevel((current) => chooseLevel(latest.current, space, current))
+		}
+		measureNow.current = measure
+		measure()
+		if (typeof ResizeObserver === "undefined") return
+		const observer = new ResizeObserver(measure)
+		observer.observe(root)
+		observer.observe(box)
+		// The default cap follows the window's height, which can change without resizing the diagram
+		window.addEventListener("resize", measure)
+		return () => {
+			observer.disconnect()
+			window.removeEventListener("resize", measure)
+		}
+	}, [key])
+	useLayoutEffect(() => measureNow.current(), [fill])
+
+	return { rootRef, boxRef, fill, level }
+}
+
+/**
+ * Whether the container has a definite height for the diagram to fill. The root asks for
+ * `height: 100%`, which only resolves in such a container: then the root's height differs from what
+ * its content takes (it has room to spare, or too little). When filling, the drawing has no height
+ * of its own, so its box only gets any height in such a container.
+ */
+export function fillsContainer(root: HTMLElement, box: HTMLElement, filling: boolean): boolean {
+	if (filling && box.clientHeight >= 1) return true
+	const last = root.lastElementChild
+	if (!last) return false
+	const padding = Number.parseFloat(getComputedStyle(root).paddingBottom) || 0
+	const contentBottom = root.getBoundingClientRect().bottom - padding
+	const slack = contentBottom - last.getBoundingClientRect().bottom
+	return Math.abs(slack) > 1
+}
+
+/** The most height the drawing can take when it isn't filling a box: its `max-height`, in pixels */
+function heightCap(box: HTMLElement): number {
+	const svg = box.querySelector("svg")
+	const cap = svg ? Number.parseFloat(getComputedStyle(svg).maxHeight) : Number.NaN
+	return Number.isFinite(cap) ? cap : Math.min(0.44 * window.innerHeight, 420)
+}
+
 export function ArchitectureDiagram({ state }: StepDrivenComponentProps<ArchitectureState>) {
-	const { diagram, frame, viewBox, legend } = state
+	const { diagram, frame, legend } = state
 	const geometry = useGeometry()
-	const view = diagram.views[frame.view]
+	const arrangements = useMemo(
+		(): readonly ArchArrangement[] =>
+			state.arrangements && state.arrangements.length > 0 ? state.arrangements : [{ level: 0, viewBox: state.viewBox }],
+		[state.arrangements, state.viewBox],
+	)
+	const { rootRef, boxRef, fill, level } = useArrangement(arrangements)
+	const arrangement = arrangements.find((a) => a.level === level) ?? arrangements[0]
+	const viewBox = arrangement.viewBox
+	const view = turnView(diagram.views[frame.view], arrangement.level)
 	const layout = useMemo(
 		() => layoutView(view, { moves: frame.moves, labels: frame.labels }),
 		[view, frame.moves, frame.labels],
@@ -148,84 +252,92 @@ export function ArchitectureDiagram({ state }: StepDrivenComponentProps<Architec
 	const dx = Math.round(vx + vw / 2 - midX(visible))
 	const dy = Math.round(vy + vh / 2 - midY(visible))
 
-	// A different diagram (the next section's) starts fresh instead of morphing from this one
-	const identity = `${Object.keys(diagram.views).join("|")}@${viewBox.join(",")}`
+	// A different diagram (the next section's), or another arrangement of it, starts fresh instead of morphing
+	const identity = `${Object.keys(diagram.views).join("|")}@${viewBox.join(",")}#${arrangement.level}`
 
 	return (
-		<div className="w-full font-mono select-none py-2" data-arch-view={frame.view}>
-			<motion.svg
-				key={identity}
-				initial={{ opacity: 0 }}
-				animate={{ opacity: 1 }}
-				transition={fade}
-				viewBox={viewBox.join(" ")}
-				className="block w-full h-auto mx-auto"
-				style={{ maxHeight: "min(44vh, 420px)", letterSpacing: 0, overflow: "visible" }}
-				role="img"
-				aria-label={`Architecture diagram: ${layout.nodes.map((n) => n.label).join(", ")}`}
-			>
-				<motion.g initial={{ x: dx, y: dy }} animate={{ x: dx, y: dy }} transition={geometry}>
-					<AnimatePresence initial={false}>
-						{layout.groups.map((group) => (
-							<GroupFrame
-								key={group.id}
-								group={group}
-								status={frame.status[group.id]}
-								emphasis={emphasis(group.id)}
-								hidden={hidden.has(group.id)}
+		<div
+			ref={rootRef}
+			className={`h-full min-h-0 w-full font-mono select-none py-2${fill ? " flex flex-col" : ""}`}
+			data-arch-view={frame.view}
+			data-arch-level={arrangement.level}
+			data-arch-fill={fill}
+		>
+			<div ref={boxRef} className={fill ? "relative min-h-0 w-full flex-1" : "w-full"}>
+				<motion.svg
+					key={identity}
+					initial={{ opacity: 0 }}
+					animate={{ opacity: 1 }}
+					transition={fade}
+					viewBox={viewBox.join(" ")}
+					className={fill ? "absolute inset-0 block h-full w-full" : "block w-full h-auto mx-auto"}
+					style={{ maxHeight: fill ? "none" : MAX_HEIGHT, letterSpacing: 0, overflow: "visible" }}
+					role="img"
+					aria-label={`Architecture diagram: ${layout.nodes.map((n) => n.label).join(", ")}`}
+				>
+					<motion.g initial={{ x: dx, y: dy }} animate={{ x: dx, y: dy }} transition={geometry}>
+						<AnimatePresence initial={false}>
+							{layout.groups.map((group) => (
+								<GroupFrame
+									key={group.id}
+									group={group}
+									status={frame.status[group.id]}
+									emphasis={emphasis(group.id)}
+									hidden={hidden.has(group.id)}
+								/>
+							))}
+						</AnimatePresence>
+
+						<AnimatePresence initial={false}>
+							{layout.edges.map((edge) => (
+								<Edge
+									key={edge.id}
+									edge={edge}
+									emphasis={emphasis(edge.id)}
+									labelBox={layout.edgeLabels.get(edge.id)}
+									traveled={traveled.has(edge.id)}
+									hidden={hidden.has(edge.id)}
+								/>
+							))}
+						</AnimatePresence>
+
+						<AnimatePresence initial={false}>
+							{layout.nodes.map((node) => (
+								<Node
+									key={`${node.id}:${node.kind === "database" ? "cylinder" : "box"}`}
+									node={node}
+									status={frame.status[node.id]}
+									emphasis={emphasis(node.id)}
+									hidden={hidden.has(node.id)}
+								/>
+							))}
+						</AnimatePresence>
+
+						<AnimatePresence initial={false}>
+							{notes.map(({ id, text, box }) => (
+								<Note
+									key={id}
+									id={id}
+									text={text}
+									box={box}
+									status={frame.status[id]}
+									hidden={hidden.has(id)}
+									dim={emphasis(id) === "dim"}
+								/>
+							))}
+						</AnimatePresence>
+
+						{packets.map(({ id, routes }, index) => (
+							<Packet
+								// A new step restarts its packets
+								key={`${frame.view}:${index}:${id}`}
+								routes={routes}
+								delay={index * 0.35}
 							/>
 						))}
-					</AnimatePresence>
-
-					<AnimatePresence initial={false}>
-						{layout.edges.map((edge) => (
-							<Edge
-								key={edge.id}
-								edge={edge}
-								emphasis={emphasis(edge.id)}
-								labelBox={layout.edgeLabels.get(edge.id)}
-								traveled={traveled.has(edge.id)}
-								hidden={hidden.has(edge.id)}
-							/>
-						))}
-					</AnimatePresence>
-
-					<AnimatePresence initial={false}>
-						{layout.nodes.map((node) => (
-							<Node
-								key={`${node.id}:${node.kind === "database" ? "cylinder" : "box"}`}
-								node={node}
-								status={frame.status[node.id]}
-								emphasis={emphasis(node.id)}
-								hidden={hidden.has(node.id)}
-							/>
-						))}
-					</AnimatePresence>
-
-					<AnimatePresence initial={false}>
-						{notes.map(({ id, text, box }) => (
-							<Note
-								key={id}
-								id={id}
-								text={text}
-								box={box}
-								status={frame.status[id]}
-								hidden={hidden.has(id)}
-								dim={emphasis(id) === "dim"}
-							/>
-						))}
-					</AnimatePresence>
-
-					{packets.map(({ id, routes }, index) => (
-						<Packet
-							// A new step restarts its packets
-							key={`${frame.view}:${index}:${id}`}
-							routes={routes}
-							delay={index * 0.35}
-						/>
-					))}
-				</motion.g>
-			</motion.svg>
+					</motion.g>
+				</motion.svg>
+			</div>
 			{legend?.length > 0 && <Legend items={legend} current={statuses} />}
 		</div>
 	)
