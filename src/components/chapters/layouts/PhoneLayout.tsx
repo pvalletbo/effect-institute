@@ -1,7 +1,7 @@
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react"
 import { AnimatePresence } from "motion/react"
 import { type CSSProperties, useCallback, useEffect, useRef } from "react"
-import { loadedSectionIdAtom, type PlaybackState, playAtom, playbackStateAtom } from "@/atoms/audioPlayer"
+import { loadedSectionIdAtom, type PlaybackState, pauseAtom, playAtom, playbackStateAtom } from "@/atoms/audioPlayer"
 import { activeIndexAtom, lastChapterAtom, type SectionData } from "@/atoms/narration"
 import { responsiveSettingsAtom } from "@/atoms/responsiveSettings"
 import type { AudioController } from "@/hooks/useAudioController"
@@ -14,10 +14,12 @@ import {
 	Transport,
 	VisualSwitch,
 } from "../phone/PhoneChrome"
+import { PhoneReviewSheet } from "../phone/PhoneReviewSheet"
 import { PhoneCode, PhoneDiagram, VisualLayer } from "../phone/PhoneVisuals"
 import { phoneAudioUnlockedAtom, phoneCaptionsAtom } from "../phone/phoneAtoms"
 import { usePhoneVisual } from "../phone/usePhoneVisual"
 import { useIsLandscape, usePhoneViewport } from "../phone/useViewport"
+import { reviewGuideOpenAtom, useOpenReviewGuideAtChapterEnd, useReviewGuide } from "../review/reviewGuideState"
 
 interface PhoneLayoutProps {
 	chapter: string
@@ -101,6 +103,32 @@ export function PhoneLayout({ chapter, chapterTitle, sections, activeSection, co
 	}, [controller, playbackState, setUnlocked])
 
 	const goHome = useCallback(() => setLastChapter(chapter), [setLastChapter, chapter])
+
+	// Review guide: a bottom sheet from the top bar, and by itself when the chapter's last section ends
+	// (the last section has no "Next section" button to compete with)
+	const guide = useReviewGuide(chapter)
+	const [guideOpen, setGuideOpen] = useAtom(reviewGuideOpenAtom)
+	useOpenReviewGuideAtChapterEnd(chapter, guide !== null)
+	const pause = useAtomSet(pauseAtom)
+	// Opening the guide pauses the narration, and cancels playing a section that is still loading;
+	// closing it doesn't resume
+	const guideWasOpenRef = useRef(guideOpen)
+	useEffect(() => {
+		const opened = guideOpen && !guideWasOpenRef.current
+		guideWasOpenRef.current = guideOpen
+		if (!opened) return
+		playOnLoadRef.current = null
+		if (reportedState === "playing") pause()
+	}, [guideOpen, reportedState, pause])
+	const toggleGuide = useCallback(() => setGuideOpen((open) => !open), [setGuideOpen])
+	const closeGuide = useCallback(() => setGuideOpen(false), [setGuideOpen])
+	const selectGuideSection = useCallback(
+		(index: number) => {
+			setGuideOpen(false)
+			controller.goToSection(index)
+		},
+		[setGuideOpen, controller],
+	)
 	const toggleCaptions = useCallback(() => setCaptionsOn((on) => !on), [setCaptionsOn])
 
 	const visualState = usePhoneVisual(activeSection)
@@ -136,6 +164,8 @@ export function PhoneLayout({ chapter, chapterTitle, sections, activeSection, co
 				subtitle={activeSection.groupTitle}
 				captionsOn={captionsOn}
 				onToggleCaptions={toggleCaptions}
+				guideOpen={guideOpen}
+				onToggleGuide={guide ? toggleGuide : undefined}
 				onGoHome={goHome}
 				height={topBarHeight}
 			/>
@@ -213,6 +243,19 @@ export function PhoneLayout({ chapter, chapterTitle, sections, activeSection, co
 					</div>
 				</>
 			)}
+
+			<AnimatePresence>
+				{guide && guideOpen ? (
+					<PhoneReviewSheet
+						key="review-guide"
+						guide={guide}
+						sections={sections}
+						activeSection={activeSection}
+						onSelectSection={selectGuideSection}
+						onClose={closeGuide}
+					/>
+				) : null}
+			</AnimatePresence>
 
 			<AnimatePresence>
 				{!unlocked && playbackState !== "playing" ? (

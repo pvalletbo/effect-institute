@@ -4,6 +4,7 @@ import {
 	CheckIcon,
 	ClosedCaptioningIcon,
 	CodeIcon,
+	GitDiffIcon,
 	HouseIcon,
 	PauseIcon,
 	PlayIcon,
@@ -36,6 +37,8 @@ export function PhoneTopBar({
 	subtitle,
 	captionsOn,
 	onToggleCaptions,
+	guideOpen,
+	onToggleGuide,
 	onGoHome,
 	height = TOUCH,
 }: {
@@ -43,6 +46,9 @@ export function PhoneTopBar({
 	subtitle?: string | undefined
 	captionsOn: boolean
 	onToggleCaptions: () => void
+	guideOpen: boolean
+	/** Shows the review guide button; leave out when the chapter has no guide */
+	onToggleGuide?: (() => void) | undefined
 	onGoHome: () => void
 	height?: number
 }) {
@@ -69,6 +75,22 @@ export function PhoneTopBar({
 					</p>
 				) : null}
 			</div>
+			{onToggleGuide ? (
+				<button
+					type="button"
+					onClick={() => {
+						playClick()
+						onToggleGuide()
+					}}
+					aria-label={guideOpen ? "Hide review guide" : "Show review guide"}
+					aria-pressed={guideOpen}
+					className={cn(touchButton, guideOpen ? "text-white" : "text-white/70")}
+					style={{ width: TOUCH, height }}
+					data-phone-guide-toggle
+				>
+					<GitDiffIcon size={20} weight="bold" />
+				</button>
+			) : null}
 			<button
 				type="button"
 				onClick={() => {
