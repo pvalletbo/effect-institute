@@ -26,6 +26,12 @@ export const archStatuses: readonly ArchStatus[] = [
 
 export type ArchDirection = "row" | "column"
 
+/**
+ * What a row may do in a narrow container: `"auto"` (default) lets it turn into a column when
+ * the diagram would otherwise be too small to read, `"keep"` keeps it as written.
+ */
+export type ArchNarrow = "auto" | "keep"
+
 export interface ArchNodeSpec<Id extends string = string> {
 	readonly type: "node"
 	readonly id: Id
@@ -48,6 +54,8 @@ export interface ArchGroupSpec<Ids extends string = string, Groups extends strin
 	/** Framed groups draw a border and their label; unframed ones only arrange their children */
 	readonly framed: boolean
 	readonly gap?: number
+	/** `"keep"`: never turn this row into a column (or this column into a row) in a narrow container */
+	readonly narrow?: ArchNarrow
 	/** Type-level record of the IDs inside, for autocomplete; never set at runtime */
 	readonly __ids?: Ids
 	/** Type-level record of the framed group IDs among them (what things can move into); never set at runtime */
@@ -67,6 +75,8 @@ export interface ArchEdgeSpec<Id extends string = string> {
 export interface ArchViewSpec<Ids extends string = string, Groups extends string = string> {
 	readonly root: ArchGroupSpec
 	readonly edges: readonly ArchEdgeSpec[]
+	/** `"keep"`: lay this view out as written even in a narrow container */
+	readonly narrow?: ArchNarrow
 	readonly __ids?: Ids
 	readonly __groups?: Groups
 }
@@ -109,12 +119,27 @@ export interface ArchFrame {
 	readonly packets: readonly ArchPacket[]
 }
 
+/**
+ * One way to lay the diagram out. Level 0 is the diagram as written; each level turns one more
+ * level of rows into columns, outermost first (see `arrange.ts`).
+ */
+export interface ArchArrangement {
+	readonly level: number
+	/** Fits every frame in the flow at this level, centered on the origin */
+	readonly viewBox: readonly [number, number, number, number]
+}
+
 /** Component state the ArchitectureDiagram receives at every step */
 export interface ArchitectureState {
 	readonly diagram: ArchDiagramSpec
 	readonly frame: ArchFrame
 	/** Fits every frame in the flow, centered on the origin, so the diagram never rescales mid-section: [x, y, width, height] */
 	readonly viewBox: readonly [number, number, number, number]
+	/**
+	 * The layouts a narrow container can choose from, level 0 (the one `viewBox` belongs to) first.
+	 * Missing in diagrams built before narrow layouts existed.
+	 */
+	readonly arrangements?: readonly ArchArrangement[]
 	/** Every status the flow uses and what it means, in a fixed order */
 	readonly legend: readonly ArchLegendItem[]
 }

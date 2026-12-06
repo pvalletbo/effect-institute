@@ -35,10 +35,12 @@
 
 import type { AnimationSoundName } from "@/lib/animated-code/annotations"
 import { on, type StepBuilder } from "@/lib/animated-code/flow"
+import { turnLevels, turnView } from "./arrange"
 import { findItem, frameReach, hiddenIds, layoutView } from "./layout"
 import { METRICS } from "./metrics"
 import {
 	ARCHITECTURE_COMPONENT,
+	type ArchArrangement,
 	type ArchDiagramSpec,
 	type ArchEdgeSpec,
 	type ArchFrame,
@@ -47,6 +49,7 @@ import {
 	type ArchitectureState,
 	type ArchLegendItem,
 	type ArchMove,
+	type ArchNarrow,
 	type ArchNodeKind,
 	type ArchNodeSpec,
 	type ArchStatus,
@@ -100,6 +103,11 @@ function node<const Id extends string>(id: Id, label: string, options: NodeOptio
 export interface ArrangeOptions {
 	/** Least space between children (default 34 in rows, 12 in columns). It grows to fit an arrow's label. */
 	readonly gap?: number
+	/**
+	 * In a narrow container a row may turn into a column (and a column in a row that turns, into a row).
+	 * `"keep"` keeps this one as written; its rows and columns inside may still turn.
+	 */
+	readonly narrow?: ArchNarrow
 }
 
 const isItem = (value: unknown): value is ArchItemSpec => typeof value === "object" && value !== null && "type" in value
@@ -115,6 +123,7 @@ function arrange(direction: "row" | "column", args: readonly unknown[]): ArchGro
 		children,
 		framed: false,
 		...(options.gap !== undefined && { gap: options.gap }),
+		...(options.narrow !== undefined && { narrow: options.narrow }),
 	}
 }
 
@@ -164,6 +173,7 @@ function group<const Id extends string, C extends ArchItemSpec = ArchGroupSpec<n
 			children: layout.children,
 			framed: true,
 			...(layout.gap !== undefined && { gap: layout.gap }),
+			...(layout.narrow !== undefined && { narrow: layout.narrow }),
 		}
 	}
 	return { type: "group", id, label, direction: "column", children: [content], framed: true }
@@ -184,16 +194,29 @@ function edge<const From extends string, const To extends string>(
 	return { id: `${from}->${to}`, from, to, ...options }
 }
 
+export interface ViewOptions {
+	/**
+	 * In a narrow container (a phone, a narrow side panel) rows may turn into columns so the text stays
+	 * readable (`"auto"`, the default). `"keep"` always lays this view out as written.
+	 */
+	readonly narrow?: ArchNarrow
+}
+
 /** One arrangement of the diagram: a layout tree plus its edges */
 function view<R extends ArchItemSpec, const E extends readonly ArchEdgeSpec[] = readonly []>(
 	root: R,
 	edges?: E,
+	options: ViewOptions = {},
 ): ArchViewSpec<IdsOf<R> | E[number]["id"], GroupsOf<R>> {
 	const rootGroup: ArchGroupSpec =
 		root.type === "group"
 			? root
 			: { type: "group", id: "~column", direction: "column", children: [root], framed: false }
-	const spec: ArchViewSpec = { root: rootGroup, edges: edges ?? [] }
+	const spec: ArchViewSpec = {
+		root: rootGroup,
+		edges: edges ?? [],
+		...(options.narrow !== undefined && { narrow: options.narrow }),
+	}
 	validateView(spec)
 	// The ID types are only a type-level record (never set at runtime)
 	return spec as ArchViewSpec<IdsOf<R> | E[number]["id"], GroupsOf<R>>
@@ -601,6 +624,25 @@ export function framesViewBox(spec: ArchDiagramSpec, frames: readonly ArchFrame[
 	return [-x, -y, 2 * x, 2 * y]
 }
 
+/**
+ * Every level the flow can be laid out at in a narrow container (see `arrange.ts`), each with the
+ * viewBox that fits all its frames. Level 0, the layout as written, comes first.
+ */
+export function flowArrangements(
+	spec: ArchDiagramSpec,
+	frames: readonly ArchFrame[],
+	viewBox: ArchArrangement["viewBox"] = framesViewBox(spec, frames),
+): ArchArrangement[] {
+	const used = [...new Set(frames.map((frame) => frame.view))]
+	const levels = Math.max(0, ...used.map((name) => turnLevels(spec.views[name])))
+	const result: ArchArrangement[] = [{ level: 0, viewBox }]
+	for (let level = 1; level <= levels; level++) {
+		const views = Object.fromEntries(used.map((name) => [name, turnView(spec.views[name], level)]))
+		result.push({ level, viewBox: framesViewBox({ views }, frames) })
+	}
+	return result
+}
+
 /** The space a diagram gets beside the narration on a 1440 × 900 screen */
 const SCREEN = { width: 728, height: 396 }
 const SMALLEST_READABLE = 10
@@ -653,10 +695,12 @@ function buildFlow(
 		throw error
 	}
 
+	const viewBox = framesViewBox(spec, frames)
 	const base: ArchitectureState = {
 		diagram: spec,
 		frame: frames[0],
-		viewBox: framesViewBox(spec, frames),
+		viewBox,
+		arrangements: flowArrangements(spec, frames, viewBox),
 		legend: legendOf(frames, start.legend),
 	}
 	return {
