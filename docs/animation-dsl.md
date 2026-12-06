@@ -194,6 +194,18 @@ Code is highlighted at build time (`bun narrate build`) with Shiki's `github-dar
 
 Each language has exactly one name; aliases such as `"sh"` or `"yml"` are type errors. The list is `codeLanguages` in `src/lib/animated-code/animation/compile/highlight.ts`.
 
+## Code Size and Long Lines
+
+The code block fits its text to the width it is given. It finds the longest line in any step of the section, so the size never changes between steps, and uses the largest font size at which that line fits, up to the screen's usual size (19px on wide screens, 14px on phones). The smallest size is 10px. A line too long even at 10px is cut off at the right edge behind a short fade, and cursors, marks and squiggles on the cut-off part are hidden with it.
+
+Every character of the longest line shrinks the whole section, so keep lines short. Indentation counts.
+
+- Up to 61 characters keep full size on a 1440×900 screen.
+- Up to 52 characters fit a 360px phone in portrait, and 56 fit a 390px phone. 64 characters fit on phones only in landscape.
+- A status indicator adds about two characters to its line.
+
+Hosts: `NeoCodeBlock` takes the full width of its parent. `maxFontSize` and `minFontSize` override the limits, and `--code-fade-color` sets the fade color (default black).
+
 ## Debugging
 
 Use the CLI to preview animation steps:
