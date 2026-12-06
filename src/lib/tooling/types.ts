@@ -71,6 +71,46 @@ export class DebugInfo extends Schema.Class<DebugInfo>("DebugInfo")({
 	message: Schema.optional(Schema.String),
 }) {}
 
+// --- Review guide ---
+
+/** A file a section talks about, with its link (see `docs/review-guides.md`) */
+export class ReviewFile extends Schema.Class<ReviewFile>("ReviewFile")({
+	/** Path relative to the repository root */
+	path: Schema.String,
+	/** Inclusive line range; `start === end` for one line */
+	lines: Schema.optional(Schema.Tuple([Schema.Number, Schema.Number])),
+	/** Present only when the lines count in the old code of a diff */
+	side: Schema.optional(Schema.Literal("old")),
+	note: Schema.optional(Schema.String),
+	/** Link to the file (and lines). Absent when the chapter has no source. */
+	url: Schema.optional(Schema.String),
+}) {}
+
+/** Where a chapter's files live */
+export class ReviewSourceInfo extends Schema.Class<ReviewSourceInfo>("ReviewSourceInfo")({
+	kind: Schema.Literals(["pullRequest", "repository"]),
+	/** The pull request's diff, or the repository tree at the ref */
+	url: Schema.String,
+	/** Short label, e.g. `owner/repo#114` or `owner/repo@main` */
+	label: Schema.String,
+}) {}
+
+/** One file in a chapter's suggested reading order */
+export class ReviewGuideFile extends Schema.Class<ReviewGuideFile>("ReviewGuideFile")({
+	path: Schema.String,
+	note: Schema.optional(Schema.String),
+	/** Link to the whole file. Absent when the chapter has no source. */
+	url: Schema.optional(Schema.String),
+	/** Sections that list this file, in chapter order */
+	sectionIds: Schema.Array(SectionId),
+}) {}
+
+/** A chapter's guide into the code review: the files in suggested reading order */
+export class ReviewGuide extends Schema.Class<ReviewGuide>("ReviewGuide")({
+	source: Schema.optional(ReviewSourceInfo),
+	files: Schema.Array(ReviewGuideFile),
+}) {}
+
 // --- Section data ---
 
 export class SectionData extends Schema.Class<SectionData>("SectionData")({
@@ -101,6 +141,8 @@ export class SectionData extends Schema.Class<SectionData>("SectionData")({
 	groupDraft: Schema.optional(Schema.Boolean),
 	/** Hashed audio filename (e.g., "welcome.a1b2c3d4.webm") for cache busting */
 	audioFile: Schema.optional(Schema.String),
+	/** The files the section talks about, with links */
+	files: Schema.optional(Schema.Array(ReviewFile)),
 }) {}
 
 // --- Chapter types ---
@@ -136,6 +178,8 @@ export class ChapterManifest extends Schema.Class<ChapterManifest>("ChapterManif
 	groups: Schema.optional(Schema.Array(ManifestGroupEntry)),
 	draft: Schema.optional(Schema.Boolean),
 	draftGroups: Schema.optional(Schema.Array(GroupId)),
+	/** Suggested order for reading the diff; present when the chapter lists files or a review order */
+	reviewGuide: Schema.optional(ReviewGuide),
 }) {}
 
 export class CourseManifest extends Schema.Class<CourseManifest>("CourseManifest")({

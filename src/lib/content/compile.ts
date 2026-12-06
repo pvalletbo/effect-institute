@@ -30,6 +30,14 @@ import type { ChapterManifest, ManifestGroupEntry } from "@/lib/tooling/types"
 import type { AnimatedCodeFlow, ChapterDef, GroupDef, SectionDef } from "./dsl"
 import { isAnimatedCodeFlow, isComponentFlow, isGroup } from "./dsl"
 import { parseTranscript, type WordStyle } from "./markdown"
+import {
+	type CompiledReviewFile,
+	chapterSource,
+	compileReviewGuide,
+	compileSectionFiles,
+	type ParsedSource,
+	validateReviewGuide,
+} from "./review"
 
 export { type ParsedWord, parseTranscript, type WordStyle } from "./markdown"
 
@@ -58,6 +66,8 @@ export interface CompiledSection {
 	readonly isFirstInGroup?: boolean
 	/** Whether the group this section belongs to is a draft */
 	readonly groupDraft?: boolean
+	/** The files the section talks about, with links when the chapter has a source */
+	readonly files?: readonly CompiledReviewFile[]
 }
 
 /** Compiled animation with step references */
@@ -207,11 +217,13 @@ const staticAnimation = (code: string, language: CodeLanguage): CompiledAnimatio
 /**
  * Compile a section definition to output format.
  * @param chapter - The section's chapter: its ID labels warnings, and its code language is used when the section names none
+ * @param source - The chapter's source, which the section's `files` link into
  */
 export function compileSection(
 	def: SectionDef,
 	groupContext?: GroupContext,
 	chapter?: Pick<ChapterDef, "id" | "language">,
+	source?: ParsedSource,
 ): CompiledSection & {
 	parsedWords: ParsedWordTiming[]
 	warnings?: FlowWarning[]
@@ -297,12 +309,15 @@ export function compileSection(
 		}
 	}
 
+	const files = compileSectionFiles(def.files, source)
+
 	const compiled = {
 		id: def.id,
 		text,
 		code,
 		contentHash: hash(def.transcript + code),
 		parsedWords,
+		...(files && { files }),
 		// Step-driven component flow
 		...(componentFlowData && { componentFlow: componentFlowData }),
 		...(animationData && { animation: animationData }),
@@ -353,6 +368,11 @@ export function validateChapterDefinition(def: ChapterDef): void {
 			sectionIds.add(item.id)
 		}
 	}
+
+	const { errors } = validateReviewGuide(def)
+	if (errors.length > 0) {
+		throw new Error(`Invalid review guide: ${errors.join("; ")}`)
+	}
 }
 
 export function compileChapter(
@@ -383,6 +403,8 @@ export function compileChapter(
 		return [item]
 	})
 
+	const reviewGuide = compileReviewGuide(def, sections, chapterSource(def))
+
 	return {
 		id: def.id,
 		title: def.title,
@@ -394,6 +416,7 @@ export function compileChapter(
 		...(groups.length > 0 && { groups }),
 		...(def.draft && { draft: true }),
 		...(draftGroupIds.length > 0 && { draftGroups: draftGroupIds }),
+		...(reviewGuide && { reviewGuide }),
 	}
 }
 
@@ -411,6 +434,10 @@ export function compileSectionsWithGroups(
 	}
 > {
 	validateChapterDefinition(def)
+	for (const warning of validateReviewGuide(def).warnings) {
+		console.warn(`⚠ [${def.id}] Review guide: ${warning}`)
+	}
+	const source = chapterSource(def)
 	const result: Array<
 		CompiledSection & {
 			parsedWords: ParsedWordTiming[]
@@ -433,12 +460,13 @@ export function compileSectionsWithGroups(
 							...(item.draft && { groupDraft: item.draft }),
 						},
 						def,
+						source,
 					),
 				)
 			})
 		} else {
 			// Ungrouped section
-			result.push(compileSection(item, undefined, def))
+			result.push(compileSection(item, undefined, def, source))
 		}
 	}
 

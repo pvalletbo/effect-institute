@@ -18,6 +18,8 @@ import { CodePanel } from "../code-panel/CodePanel"
 import { NAV_BAR_HEIGHT } from "../constants"
 import { StickyGroupHeader } from "../group-headers/StickyGroupHeader"
 import { ChapterTitleBar } from "../header/ChapterTitleBar"
+import { DesktopReviewGuide } from "../review/DesktopReviewGuide"
+import { ReviewGuideButton } from "../review/ReviewGuideButton"
 import { GroupOutline } from "./GroupOutline"
 import { SectionContextMenu } from "./SectionContextMenu"
 import { SectionIndicator } from "./SectionIndicator"
@@ -230,6 +232,7 @@ export function DesktopLayout({
 						feedbackOpen={feedbackOpen}
 						onFeedbackOpenChange={setFeedbackOpen}
 						feedbackSectionId={feedbackSectionId}
+						actions={<ReviewGuideButton chapter={chapter} />}
 					/>
 
 					<AnimatePresence>
@@ -301,6 +304,13 @@ export function DesktopLayout({
 					{outlineMode && (
 						<GroupOutline groupBoundaries={groupBoundaries} sections={sections} onSelectSection={handleSelectGroup} />
 					)}
+
+					<DesktopReviewGuide
+						chapter={chapter}
+						sections={sections}
+						activeSectionId={activeSection?.id}
+						onSelectSection={controller.goToSection}
+					/>
 				</div>
 
 				{/* Right side: Code + optional component */}
