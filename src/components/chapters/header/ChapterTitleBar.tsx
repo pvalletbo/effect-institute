@@ -1,4 +1,5 @@
 import { useAtomSet } from "@effect/atom-react"
+import type { ReactNode } from "react"
 import { outlineModeAtom } from "@/atoms/outline"
 import { FeedbackWidget } from "@/components/feedback/FeedbackWidget"
 import { useClickSound } from "@/hooks/useClickSound"
@@ -13,6 +14,8 @@ interface ChapterTitleBarProps {
 	feedbackOpen?: boolean
 	onFeedbackOpenChange?: (open: boolean) => void
 	feedbackSectionId?: string | null
+	/** Extra buttons, shown before the menu */
+	actions?: ReactNode
 }
 
 export function ChapterTitleBar({
@@ -22,6 +25,7 @@ export function ChapterTitleBar({
 	feedbackOpen,
 	onFeedbackOpenChange,
 	feedbackSectionId,
+	actions,
 }: ChapterTitleBarProps) {
 	const setOutlineMode = useAtomSet(outlineModeAtom)
 	const playClick = useClickSound()
@@ -45,6 +49,7 @@ export function ChapterTitleBar({
 				<span>{title}</span>
 			</button>
 			<div className="flex items-center h-full justify-end">
+				{actions}
 				<HeaderMenu openFeedback={() => onFeedbackOpenChange?.(true)} />
 				{onFeedbackOpenChange && (
 					<FeedbackWidget
