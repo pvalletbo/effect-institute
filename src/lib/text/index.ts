@@ -1,5 +1,8 @@
 export { normalizeWord } from "./normalize"
 export {
+	describeEarlyPrefixMatch,
+	type EarlyPrefixMatch,
+	findEarlyPrefixMatch,
 	findTrigger,
 	findTriggerMatches,
 	MIN_PREFIX_LENGTH,

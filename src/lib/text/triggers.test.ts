@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest"
 import { parseTranscript } from "@/lib/content/markdown"
-import { findTrigger, findTriggerMatches, suggestTriggers, triggerTokens, wordMatchesRef } from "./triggers"
+import {
+	findEarlyPrefixMatch,
+	findTrigger,
+	findTriggerMatches,
+	suggestTriggers,
+	triggerTokens,
+	wordMatchesRef,
+} from "./triggers"
 
 /** Transcript words exactly as the build splits them */
 const words = (markdown: string) => parseTranscript(markdown).words.map((w) => w.word)
@@ -111,6 +118,42 @@ describe("findTrigger", () => {
 
 	it("ignores an anchor that is not in the transcript", () => {
 		expect(findTrigger({ word: "broker", after: "never said" }, transcript)?.word).toBe(1)
+	})
+})
+
+describe("findEarlyPrefixMatch", () => {
+	it("flags a ref that fires on a longer word before its exact word", () => {
+		const transcript = words("Lint checks every file. Then we check it again.")
+		expect(findEarlyPrefixMatch({ word: "check" }, transcript)).toEqual({
+			firesAt: 1,
+			exactAt: 6,
+			fixes: ['"check it"', '"check", { nth: 2 }', '"check", { after: "we" }'],
+		})
+	})
+
+	it("only flags prefix matches with an exact match later", () => {
+		expect(findEarlyPrefixMatch({ word: "check" }, words("We check the checks."))).toBeUndefined()
+		expect(findEarlyPrefixMatch({ word: "check" }, words("Lint checks every file."))).toBeUndefined()
+		expect(findEarlyPrefixMatch({ word: "Promise" }, words("A `Promise<Order>` resolves."))).toBeUndefined()
+	})
+
+	it("treats a word inside a hyphenated word as exact", () => {
+		expect(findEarlyPrefixMatch({ word: "hand" }, words("The hand-off, then the hand."))).toBeUndefined()
+	})
+
+	it("respects nth and after when it finds the exact word", () => {
+		const transcript = words("check, checks, and check twice")
+		expect(findEarlyPrefixMatch({ word: "check" }, transcript)).toBeUndefined()
+		expect(findEarlyPrefixMatch({ word: "check", nth: 2 }, transcript)).toEqual({
+			firesAt: 1,
+			exactAt: 3,
+			fixes: ['"check twice"', '"check", { nth: 3 }', '"check", { after: "and" }'],
+		})
+		expect(findEarlyPrefixMatch({ word: "check", after: "check" }, transcript)?.fixes).toEqual([
+			'"check twice", { after: "check" }',
+			'"check", { after: "check", nth: 2 }',
+			'"check", { after: "and" }',
+		])
 	})
 })
 

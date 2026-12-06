@@ -127,6 +127,84 @@ function asRef(word: string): string {
 }
 
 // ============================================================================
+// Early prefix matches
+// ============================================================================
+
+/** A step that fires on a longer word (`checks`) although its exact word (`check`) is spoken later. */
+export interface EarlyPrefixMatch {
+	/** Index of the word the step fires on */
+	readonly firesAt: number
+	/** Index of the first later word the ref matches exactly */
+	readonly exactAt: number
+	/** Ways to fire on the exact word instead, as `on()` arguments, e.g. `"check it"` or `"check", { nth: 2 }` */
+	readonly fixes: readonly string[]
+}
+
+const onArgs = (word: string, opts: { nth?: number; after?: string | undefined } = {}): string => {
+	const entries = [
+		...(opts.after !== undefined ? [`after: ${JSON.stringify(opts.after)}`] : []),
+		...(opts.nth !== undefined && opts.nth !== 1 ? [`nth: ${opts.nth}`] : []),
+	]
+	return entries.length > 0 ? `${JSON.stringify(word)}, { ${entries.join(", ")} }` : JSON.stringify(word)
+}
+
+/**
+ * Whether the step fires on a prefix match (the transcript word is longer than the ref) while the
+ * ref is spoken exactly later on. Returns where it fires, where the exact word is, and fixes:
+ * a phrase that starts at the exact word, the `nth` that reaches it, or an `after` anchor.
+ */
+export function findEarlyPrefixMatch(ref: TriggerRef, words: readonly string[]): EarlyPrefixMatch | undefined {
+	const fired = findTrigger(ref, words)
+	if (!fired?.prefix) return undefined
+	const pool = candidates(ref, words)
+	const exactIndex = pool.findIndex((m) => m.word > fired.word && !m.prefix)
+	if (exactIndex === -1) return undefined
+	const exactAt = pool[exactIndex].word
+	const firesOnExact = (candidate: TriggerRef) => findTrigger(candidate, words)?.word === exactAt
+
+	const fixes: string[] = []
+	// A phrase: the ref plus the words spoken after it, the fewest that single it out
+	let phrase = ref.word
+	for (let next = pool[exactIndex].lastWord + 1; next < Math.min(words.length, exactAt + 4); next++) {
+		const extra = asRef(words[next])
+		if (!extra) continue
+		phrase = `${phrase} ${extra}`
+		if (firesOnExact({ word: phrase, after: ref.after })) {
+			fixes.push(onArgs(phrase, { after: ref.after }))
+			break
+		}
+	}
+	fixes.push(onArgs(ref.word, { after: ref.after, nth: exactIndex + 1 }))
+	// An anchor: the word spoken just before the exact match
+	const before = exactAt > 0 ? asRef(words[exactAt - 1]) : ""
+	if (before && before !== ref.after && firesOnExact({ word: ref.word, after: before })) {
+		fixes.push(onArgs(ref.word, { after: before }))
+	}
+	return { firesAt: fired.word, exactAt, fixes }
+}
+
+/** "a", "b" or "c" */
+const orList = (items: readonly string[]): string =>
+	items.length <= 1 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} or ${items[items.length - 1]}`
+
+/** An early prefix match in words, for build warnings and `narrate steps`. */
+export function describeEarlyPrefixMatch(early: {
+	/** The step's ref */
+	readonly word: string
+	readonly firesOn: string
+	readonly firesAt: number
+	readonly exact: string
+	readonly exactAt: number
+	readonly fixes: readonly string[]
+}): string {
+	const fixes = orList(early.fixes.map((fix) => `on(${fix})`))
+	return (
+		`"${early.word}" fires on "${early.firesOn}" (word ${early.firesAt}), a prefix match, ` +
+		`before the exact word "${early.exact}" (word ${early.exactAt}). To fire there, use ${fixes}.`
+	)
+}
+
+// ============================================================================
 // Suggestions
 // ============================================================================
 

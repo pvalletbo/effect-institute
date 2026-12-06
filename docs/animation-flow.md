@@ -38,6 +38,16 @@ How a ref matches, the same way for code steps, diagram steps (`diagram.on()`), 
 
 `bun narrate words -c <chapter> <section>` shows each word's `#n`: the `nth` that makes `on("<that word>")` fire on it. `--find "<ref>"` marks every match of a word or phrase with its `nth`, and says which matched only as a prefix.
 
+#### Early prefix matches
+
+A short ref can fire early on a longer word: with "Lint checks every file. Then we check it again.", `on("check")` fires on "checks". When a step fires on a prefix match and its exact word is spoken later, the build prints a warning (it does not fail) naming the chapter, section and step, with fixes that fire on the exact word:
+
+```
+⚠ [my-chapter/my-section] Step "check": "check" fires on "checks" (word 1), a prefix match, before the exact word "check" (word 6). To fire there, use on("check it"), on("check", { nth: 2 }) or on("check", { after: "we" }).
+```
+
+`bun narrate steps` prints the same note under the step. If the longer word is the one you want, name it (`on("checks")`) and the warning goes away.
+
 ### State Changes
 
 | Method | Description |
@@ -162,7 +172,7 @@ An initial `start` step/snapshot is automatically added at step 0.
 
 ### Build Validation
 
-The course build resolves every annotation against the code its step shows, the same way the player does, and fails on any target that matches nothing (a persisting annotation is reported at the first step it misses), any line ID a line focus names that doesn't exist, and any trigger word, phrase or `after` anchor missing from the transcript (with suggestions of close words and phrases).
+The course build resolves every annotation against the code its step shows, the same way the player does, and fails on any target that matches nothing (a persisting annotation is reported at the first step it misses), any line ID a line focus names that doesn't exist, and any trigger word, phrase or `after` anchor missing from the transcript (with suggestions of close words and phrases). It warns, without failing, about steps that fire on a prefix match before their exact word (see [Early prefix matches](#early-prefix-matches)).
 
 ## Imports (Content Authoring)
 

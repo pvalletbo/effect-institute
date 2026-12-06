@@ -25,7 +25,7 @@ import {
 } from "@/lib/animated-code/flow"
 import { sizeNotice } from "@/lib/architecture/dsl"
 import { ARCHITECTURE_COMPONENT, type ArchitectureState } from "@/lib/architecture/types"
-import { normalizeWord } from "@/lib/text"
+import { describeEarlyPrefixMatch, normalizeWord } from "@/lib/text"
 import type { ChapterManifest, ManifestGroupEntry } from "@/lib/tooling/types"
 import type { AnimatedCodeFlow, ChapterDef, GroupDef, SectionDef } from "./dsl"
 import { isAnimatedCodeFlow, isComponentFlow, isGroup } from "./dsl"
@@ -105,6 +105,8 @@ function logFlowWarnings(label: string, warnings: FlowWarning[], prefix = ""): v
 				? `. Did you mean: ${w.suggestions.map((s) => JSON.stringify(s)).join(", ")}?`
 				: ""
 			console.warn(`⚠ [${label}] ${pre}Word "${w.word}" not found in transcript for step "${w.stepName}"${suggestions}`)
+		} else if (w.type === "early-prefix-match") {
+			console.warn(`⚠ [${label}] ${pre}Step "${w.stepName}": ${describeEarlyPrefixMatch(w)}`)
 		} else if (w.type === "pattern-not-found") {
 			console.warn(
 				`⚠ [${label}] ${pre}Pattern "${w.pattern}" not found for annotation "${w.annotation}" in step "${w.stepName}"`,

@@ -7,7 +7,7 @@
 import type { Animation, Snapshot } from "@/lib/animated-code/animation/animation"
 import { evaluateLines } from "@/lib/animated-code/animation/compile/evaluate"
 import { type AnnotationMiss, resolveAnnotations, type TargetKind } from "@/lib/animated-code/animation/compile/resolve"
-import { findTriggerMatches, suggestTriggers } from "@/lib/text"
+import { findEarlyPrefixMatch, findTriggerMatches, suggestTriggers } from "@/lib/text"
 import { extractLineIds } from "./compile"
 import type { FocusSpec, StepBuilder } from "./types"
 
@@ -22,6 +22,20 @@ export type FlowWarning =
 			word: string
 			stepName: string
 			suggestions?: string[]
+	  }
+	| {
+			/** The step fires on a longer word (`checks`) although its exact word (`check`) comes later. Not an error. */
+			type: "early-prefix-match"
+			word: string
+			stepName: string
+			/** The transcript word the step fires on, and its index */
+			firesOn: string
+			firesAt: number
+			/** The first later transcript word the ref matches exactly, and its index */
+			exact: string
+			exactAt: number
+			/** `on()` arguments that fire on the exact word instead */
+			fixes: string[]
 	  }
 	| {
 			type: "pattern-not-found"
@@ -44,7 +58,8 @@ export type FlowWarning =
 /**
  * Validate step triggers against the transcript, with the matching the build uses to time them:
  * every step's word or phrase, and its `after` anchor, must match somewhere ("word-not-found",
- * with suggestions).
+ * with suggestions), and a step that fires on a prefix match before an exact one is flagged
+ * ("early-prefix-match").
  */
 export function validateFlowWords(flow: readonly StepBuilder[], transcriptWords: readonly string[]): FlowWarning[] {
 	const warnings: FlowWarning[] = []
@@ -62,6 +77,21 @@ export function validateFlowWords(flow: readonly StepBuilder[], transcriptWords:
 				word,
 				stepName,
 				...(suggestions.length > 0 && { suggestions }),
+			})
+		}
+		if (missing.length > 0) continue
+
+		const early = findEarlyPrefixMatch({ word: step.word, nth: step.nth, after: step.after }, transcriptWords)
+		if (early) {
+			warnings.push({
+				type: "early-prefix-match",
+				word: step.word,
+				stepName,
+				firesOn: transcriptWords[early.firesAt],
+				firesAt: early.firesAt,
+				exact: transcriptWords[early.exactAt],
+				exactAt: early.exactAt,
+				fixes: [...early.fixes],
 			})
 		}
 	}
