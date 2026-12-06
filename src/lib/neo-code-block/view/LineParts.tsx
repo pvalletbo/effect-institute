@@ -139,13 +139,13 @@ function renderTokensWithAnnotations(
 						transition={{ type: "spring", visualDuration: 0.3, bounce: 0 }}
 						style={{ display: "inline-flex", overflow: "hidden" }}
 					>
-						<StatusIndicator status={currentStatus?.status ?? "idle"} size="md" className="ml-1" />
+						<StatusIndicator status={currentStatus?.status ?? "idle"} size="text" className="ml-1" />
 					</motion.span>,
 				)
 			} else if (currentStatus) {
 				result.push(
 					<span key={`status-slot-${segment.end}`} style={{ display: "inline-flex" }}>
-						<StatusIndicator status={currentStatus.status} size="md" className="ml-1" />
+						<StatusIndicator status={currentStatus.status} size="text" className="ml-1" />
 					</span>,
 				)
 			}
@@ -242,7 +242,7 @@ export const LineParts = React.memo(function LineParts({
 						// This keeps source offsets = DOM text offsets for Range API measurement
 						return (
 							<span className="ml-2 inline-flex items-center bg-zinc-800/50 px-2 text-zinc-400 shadow-[inset_0_0_0_1px_rgba(63,63,70,0.5)]">
-								<ArrowRight weight="bold" className="mr-2 size-4 text-zinc-500" />
+								<ArrowRight weight="bold" className="mr-2 size-[min(1rem,1.1em)] text-zinc-500" />
 								{rendered}
 							</span>
 						)

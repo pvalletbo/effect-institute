@@ -33,9 +33,10 @@ export function CodePanel({ section, sectionIndex }: CodePanelProps) {
 				<CodePanelContent section={section} sectionIndex={sectionIndex} />
 			</div>
 
-			{/* Right fade overlay */}
+			{/* Right fade overlay, over the code box's right padding only: the code fits its box, and
+			    a line too long for it fades out at the box's edge (see NeoCodeBlock) */}
 			<div
-				className="absolute top-0 right-0 bottom-0 w-16 pointer-events-none z-10"
+				className="absolute top-0 right-0 bottom-0 w-2 sm:w-8 pointer-events-none z-10"
 				style={{
 					background: "linear-gradient(to right, transparent 0%, rgba(0,0,0,0.8) 100%)",
 				}}

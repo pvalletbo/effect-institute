@@ -4,7 +4,7 @@ import type { ReactNode } from "react"
 import { cn } from "@/lib/utils"
 
 export type Status = "idle" | "running" | "success" | "error" | "interrupted" | "die"
-type Size = "sm" | "md" | "lg"
+type Size = "sm" | "md" | "lg" | "text"
 
 interface StatusIndicatorProps {
 	status: Status
@@ -16,6 +16,8 @@ const sizeClasses: Record<Size, string> = {
 	sm: "w-3 h-3",
 	md: "w-4 h-4",
 	lg: "w-5 h-5",
+	// md, shrinking with text under 14.5px so the icon never makes a line of code taller than its row
+	text: "w-[min(1rem,1.1em)] h-[min(1rem,1.1em)]",
 }
 
 const transition = { type: "spring" as const, stiffness: 400, damping: 25 }

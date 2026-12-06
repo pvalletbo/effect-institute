@@ -7,7 +7,8 @@ export interface BurningLine {
 	/** Unique per burn, so burning the same line again starts a new fire */
 	readonly key: string
 	readonly line: FrameLine
-	readonly y: number
+	/** Its row when it started to burn; the row's position follows the current line height */
+	readonly lineIndex: number
 	readonly startedAt: number
 }
 
@@ -23,7 +24,7 @@ interface BurnState {
  * previous frame showed, and outlives that frame: it ends when it burns out, when playback moves
  * back, or when the line returns. With reduced motion nothing burns, and lines just fade.
  */
-export function useBurningLines(data: CodeSlideshow, snapshot: number, frame: Frame | null, lineHeight: number) {
+export function useBurningLines(data: CodeSlideshow, snapshot: number, frame: Frame | null) {
 	const reduceMotion = useReducedMotion()
 	const lines = frame?.lines ?? []
 	const [state, setState] = React.useState<BurnState>(() => ({ data, snapshot, lines, burning: [] }))
@@ -36,7 +37,7 @@ export function useBurningLines(data: CodeSlideshow, snapshot: number, frame: Fr
 			const index = state.lines.findIndex((l) => l.lineId === lineId)
 			const line = state.lines[index]
 			if (!line || line.text.trim() === "") return []
-			return [{ key: `${lineId}@${startedAt}`, line, y: index * lineHeight, startedAt }]
+			return [{ key: `${lineId}@${startedAt}`, line, lineIndex: index, startedAt }]
 		})
 		const returned = new Set(lines.map((l) => l.lineId))
 		const kept = forward ? state.burning.filter((b) => !returned.has(b.line.lineId)) : []
