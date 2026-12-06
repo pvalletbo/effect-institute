@@ -28,7 +28,7 @@ import { ChapterCursor } from "@/components/chapters/cursor/ChapterCursor"
 import { CursorTooltipRenderer } from "@/components/chapters/cursor/CursorTooltipRenderer"
 import { ChapterTitleBar } from "@/components/chapters/header/ChapterTitleBar"
 import { DesktopLayout } from "@/components/chapters/layouts/DesktopLayout"
-import { MobileLayout } from "@/components/chapters/layouts/MobileLayout"
+import { PhoneLayout } from "@/components/chapters/layouts/PhoneLayout"
 import { CompletionEffects } from "@/components/narrated/CompletionEffects"
 import { useAudioController } from "@/hooks/useAudioController"
 import { useChapterControls } from "@/hooks/useChapterControls"
@@ -113,9 +113,9 @@ function ChapterPage() {
 
 	const setLastChapter = useAtomSet(lastChapterAtom)
 
-	// Read responsive settings from atom
+	// Phones get the phone player (see isPhoneViewport)
 	const responsiveSettings = useAtomValue(responsiveSettingsAtom)
-	const isMobile = responsiveSettings.breakpoint === "mobile"
+	const isPhone = responsiveSettings.breakpoint === "mobile"
 
 	// Atom state
 	const setState = useAtomSet(narrationAtom)
@@ -201,9 +201,6 @@ function ChapterPage() {
 	useEffect(() => {
 		return () => pause()
 	}, [pause])
-	useEffect(() => {
-		if (isMobile) pause()
-	}, [isMobile, pause])
 
 	const [sectionsVersion, setSectionsVersion] = useState(0)
 	const refreshSections = useCallback(() => setSectionsVersion((version) => version + 1), [])
@@ -380,8 +377,19 @@ function ChapterPage() {
 		)
 	}
 
-	if (isMobile) {
-		return <MobileLayout />
+	if (isPhone && activeSection) {
+		return (
+			<>
+				<CompletionEffects />
+				<PhoneLayout
+					chapter={chapter}
+					chapterTitle={chapterTitle}
+					sections={sections}
+					activeSection={activeSection}
+					controller={controller}
+				/>
+			</>
+		)
 	}
 
 	return (

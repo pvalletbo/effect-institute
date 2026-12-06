@@ -110,3 +110,4 @@ With reduced motion, elements jump to their new places and only fades remain.
 - **Show work moving.** Put tasks or requests in groups (`run queue`, `worker`, `parked`) and `move` them as the narration describes scheduling.
 - **Build up gradually.** Start with `hide` and `show` elements as they're mentioned. Their space is reserved, and the visible part stays centered.
 - **One idea per step.** A focus, a status or a packet per step reads better than all three at once.
+- **Think of phones.** A phone in portrait shows the diagram or the code, not both: whichever stepped last, alternating when both step on the same word (see "On phones" in the README). Steps on words of their own make sure a phone viewer sees each change.

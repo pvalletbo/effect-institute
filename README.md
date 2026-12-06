@@ -4,6 +4,8 @@ Voice-narrated, semi-interactive walkthroughs of code. Code on the right changes
 
 Code can be highlighted as TypeScript, Kotlin, Rust, Java, Swift, Go, Python, SQL, Bash, Dockerfile, YAML, TOML or JSON (see [Code language](#code-language)), and sections can show animated architecture diagrams next to the code (see [Architecture diagrams](#architecture-diagrams)).
 
+On phones the same chapters play in a phone player: one visual at a time in portrait (the diagram or the code, whichever the narration is animating), both side by side in landscape, and a caption with the sentence being spoken (see [On phones](#on-phones)).
+
 No accounts, no database, and no API keys are needed to run, study, test or build it. The site deploys as a Cloudflare Worker that serves static files. Narration can be generated on your own machine with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M), which needs no key. An ElevenLabs key is optional and only used by the local authoring tools, if you want automatic word timings for your recordings or ElevenLabs voices.
 
 Built with TanStack Start, React, Cloudflare Workers, Shiki and Tone.js. The app's own code is written with the Effect v4 TypeScript library and `@effect/atom-react`.
@@ -156,6 +158,17 @@ export const overview = section("overview", {
 ```
 
 Element IDs are type-checked, and the build fails on steps that reference something not in view. The full reference is [`docs/architecture-diagrams.md`](docs/architecture-diagrams.md); `content/threads-to-tokio/` is a complete five-section lesson that uses it.
+
+#### On phones
+
+Phones get their own player: any viewport narrower than 768 px, or a touch screen whose shorter side is under 768 px (so a phone in landscape too; iPads keep the desktop layout). Nothing changes in how you write a lesson, but it helps to know how it plays:
+
+- **Portrait shows one visual at a time.** A section with a diagram and code shows whichever one stepped last. When both step on the same word, the player switches to the one that wasn't showing, so a section that always steps both on the same words alternates between them; give each visual its own trigger words where you want the viewer to see a particular change. A visual stays at least about a second before the next switch. Viewers can tap the visual or the Diagram/Code switch to pick one; their choice holds until the narration next switches on its own, or the section changes.
+- **Landscape shows both side by side.**
+- **No transcript, only a caption**: the sentence being spoken, cut into one or two lines, with the current word lit. The CC button hides it.
+- **Playback starts from a tap** (iOS needs a user gesture). Previous and next keep playing.
+
+The logic is in `src/components/chapters/phone/` (`visualSchedule.ts` decides the visual, `captions.ts` cuts the cues) and the layout in `src/components/chapters/layouts/PhoneLayout.tsx`. To preview it, open a chapter with your browser's device toolbar set to a phone.
 
 #### Code language
 
