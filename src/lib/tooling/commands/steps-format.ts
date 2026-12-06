@@ -20,16 +20,26 @@ export const STEPS_LEGEND =
 const LINE_NUM_WIDTH = 3
 const GUTTER = "│ "
 
-/** Transcript words around `wordIdx`, with the trigger word in brackets. */
-export function transcriptContext(words: readonly string[], wordIdx: number, triggerWord: string): string {
+/**
+ * Transcript words around the words a step fires on, `wordIdx` to `lastIdx` (a phrase), in
+ * brackets, with three words either side.
+ */
+export function transcriptContext(
+	words: readonly string[],
+	wordIdx: number,
+	triggerWord: string,
+	lastIdx = wordIdx,
+): string {
 	if (wordIdx === -1) {
 		if (triggerWord === "start") return "(section start)"
 		return `"${triggerWord}" (not found)`
 	}
 
 	const start = Math.max(0, wordIdx - 3)
-	const end = Math.min(words.length, wordIdx + 4)
-	const contextWords = words.slice(start, end).map((w, i) => (start + i === wordIdx ? `[${w}]` : w))
+	const end = Math.min(words.length, lastIdx + 4)
+	const contextWords = words
+		.slice(start, end)
+		.map((w, i) => `${start + i === wordIdx ? "[" : ""}${w}${start + i === lastIdx ? "]" : ""}`)
 	const prefix = start > 0 ? "..." : ""
 	const suffix = end < words.length ? "..." : ""
 	return `${prefix}${contextWords.join(" ")}${suffix}`

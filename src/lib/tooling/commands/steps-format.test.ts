@@ -27,6 +27,10 @@ describe("transcriptContext", () => {
 		expect(transcriptContext(words, 8, "nine")).toBe("...six seven eight [nine]")
 	})
 
+	it("brackets every word of a phrase", () => {
+		expect(transcriptContext(words, 2, "three four five", 4)).toBe("one two [three four five] six seven eight...")
+	})
+
 	it("explains start and missing words", () => {
 		expect(transcriptContext(words, -1, "start")).toBe("(section start)")
 		expect(transcriptContext(words, -1, "ten")).toBe('"ten" (not found)')

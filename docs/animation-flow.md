@@ -4,7 +4,7 @@ Word-triggered steps for:
 - animated code (`code: { animation, base, flow }`)
 - step-driven components (`component: { name, base, flow }`)
 
-Each step fires when a transcript word is spoken.
+Each step fires when a transcript word or phrase is spoken.
 
 ## Entry Point
 
@@ -19,14 +19,24 @@ on(
 
 ### Word Matching
 
-Word refs are normalized (case-insensitive, common punctuation stripped). Refs can also be prefixes of transcript words (for refs with 3+ characters), e.g. `on("Promise")` can match a transcript word like `Promise<Order>`.
+A ref is a word (`on("broker")`) or a phrase (`on("shared client broker")`). A phrase matches those words spoken one after another and fires on its first word, so it can single out one occurrence of a repeated word without `nth` or `after`.
+
+How a ref matches, the same way for code steps, diagram steps (`diagram.on()`), `after` anchors, `nth`, build validation, `bun narrate steps` and `bun narrate words`:
+
+- **Normalized:** case-insensitive, with common punctuation (`. , ! ? ; : ' " ( ) [ ] { } < >`), markdown markers (`**`, `*`, `` ` ``) and curly quotes removed. So `on("Cache.sync")` matches `` `Cache.sync` `` and `on("thread::spawn")` matches `thread::spawn`.
+- **Split into words** on spaces, hyphens, dashes and slashes, in the ref and in the transcript alike: `on("hand-off")`, `on("hand off")` and `on("hand")` all match the transcript word `hand-off`, and `on("worker and")` matches `worker—and`. A backticked name with spaces, such as `` `Result<A, E>` ``, is several words: `on("Result<A, E>")` and `on("returns Result<A, E> to")` match it.
+- **Every word of a phrase but the last must match exactly.** The last word, or a single-word ref, may also match the start of a longer word when it has 3+ characters: `on("check")` matches `checks`, `on("Promise")` matches `Promise<Order>`, and `on("shared client broker")` matches "shared client brokers".
+- **Matches start at the beginning of a transcript word:** `on("off")` does not match `hand-off`.
+- Sentence punctuation is ignored, so a phrase can run across it: `on("broker then")` matches "the broker. Then".
 
 | Method | Description |
 |--------|-------------|
 | `.as(name)` | Custom step name (default: `word`) |
-| `.after(word)` | Only trigger after `word` appears |
-| `.nth(n)` | Trigger on the Nth match (1-based) |
+| `.after(word)` | Only trigger after `word` (a word or phrase) has been spoken: the search starts after the anchor's first match. An anchor that matches nothing fails the build. |
+| `.nth(n)` | Trigger on the Nth match (1-based), counting prefix matches and, with `after`, only matches after the anchor |
 | `.offset(seconds)` | Trigger `seconds` after the word timing |
+
+`bun narrate words -c <chapter> <section>` shows each word's `#n`: the `nth` that makes `on("<that word>")` fire on it. `--find "<ref>"` marks every match of a word or phrase with its `nth`, and says which matched only as a prefix.
 
 ### State Changes
 
@@ -152,7 +162,7 @@ An initial `start` step/snapshot is automatically added at step 0.
 
 ### Build Validation
 
-The course build resolves every annotation against the code its step shows, the same way the player does, and fails on any target that matches nothing (a persisting annotation is reported at the first step it misses), any line ID a line focus names that doesn't exist, and any trigger word missing from the transcript.
+The course build resolves every annotation against the code its step shows, the same way the player does, and fails on any target that matches nothing (a persisting annotation is reported at the first step it misses), any line ID a line focus names that doesn't exist, and any trigger word, phrase or `after` anchor missing from the transcript (with suggestions of close words and phrases).
 
 ## Imports (Content Authoring)
 

@@ -13,6 +13,22 @@ describe("validateFlowWords", () => {
 		expect(warnings).toHaveLength(1)
 		expect(warnings[0]?.type).toBe("word-not-found")
 	})
+
+	const transcript = ["The", "shared", "client", "pool", "checks", "it,", "then", "we", "check", "again."]
+
+	it("accepts phrases and suggests close ones", () => {
+		expect(validateFlowWords([on("shared client pool"), on("we check")], transcript)).toEqual([])
+		expect(validateFlowWords([on("shared client broker").as("broker")], transcript)).toEqual([
+			{ type: "word-not-found", word: "shared client broker", stepName: "broker", suggestions: ["shared client pool"] },
+		])
+	})
+
+	it("reports an after anchor that matches nothing", () => {
+		expect(validateFlowWords([on("check", { after: "then we" })], transcript)).toEqual([])
+		expect(validateFlowWords([on("check", { after: "than we" })], transcript)).toEqual([
+			{ type: "word-not-found", word: "than we", stepName: "check", suggestions: ["then we"] },
+		])
+	})
 })
 
 const validate = (animation: Animation, flow: StepBuilder[]) =>

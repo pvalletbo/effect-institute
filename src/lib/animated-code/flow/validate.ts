@@ -7,7 +7,7 @@
 import type { Animation, Snapshot } from "@/lib/animated-code/animation/animation"
 import { evaluateLines } from "@/lib/animated-code/animation/compile/evaluate"
 import { type AnnotationMiss, resolveAnnotations, type TargetKind } from "@/lib/animated-code/animation/compile/resolve"
-import { normalizeWord, wordMatchesRef } from "@/lib/text"
+import { findTriggerMatches, suggestTriggers } from "@/lib/text"
 import { extractLineIds } from "./compile"
 import type { FocusSpec, StepBuilder } from "./types"
 
@@ -17,6 +17,7 @@ import type { FocusSpec, StepBuilder } from "./types"
 
 export type FlowWarning =
 	| {
+			/** The step's word or phrase, or its `after` anchor, matches nothing in the transcript */
 			type: "word-not-found"
 			word: string
 			stepName: string
@@ -41,32 +42,27 @@ export type FlowWarning =
 // ============================================================================
 
 /**
- * Validate that step words exist in the transcript.
+ * Validate step triggers against the transcript, with the matching the build uses to time them:
+ * every step's word or phrase, and its `after` anchor, must match somewhere ("word-not-found",
+ * with suggestions).
  */
-export function validateFlowWords(flow: StepBuilder[], transcriptWords: string[]): FlowWarning[] {
+export function validateFlowWords(flow: readonly StepBuilder[], transcriptWords: readonly string[]): FlowWarning[] {
 	const warnings: FlowWarning[] = []
-	const normalizedTranscript = transcriptWords.map(normalizeWord)
 
 	for (const builder of flow) {
 		const step = builder._build()
-		const targetWord = normalizeWord(step.word)
-
-		const found = transcriptWords.some((w) => wordMatchesRef(w, step.word))
-
-		if (!found) {
-			const suggestions = normalizedTranscript
-				.filter((w) => w.includes(targetWord.slice(0, 3)) || targetWord.includes(w.slice(0, 3)))
-				.slice(0, 3)
-
-			const warning: FlowWarning = {
+		const stepName = step.name ?? step.word
+		const missing = [step.word, ...(step.after !== undefined ? [step.after] : [])].filter(
+			(ref) => findTriggerMatches(ref, transcriptWords).length === 0,
+		)
+		for (const word of missing) {
+			const suggestions = suggestTriggers(word, transcriptWords)
+			warnings.push({
 				type: "word-not-found",
-				word: step.word,
-				stepName: step.name ?? step.word,
-			}
-			if (suggestions.length > 0) {
-				warning.suggestions = suggestions
-			}
-			warnings.push(warning)
+				word,
+				stepName,
+				...(suggestions.length > 0 && { suggestions }),
+			})
 		}
 	}
 

@@ -5,7 +5,7 @@ Algebraic data type for composable code animations.
 Most section authors do **not** write `snapshots` directly. Instead, define:
 - `code.animation` (the Animation tree)
 - `code.base` (initial slot assignments)
-- `code.flow` (word-triggered steps via `on(...)` — see `docs/animation-flow.md`)
+- `code.flow` (word- or phrase-triggered steps via `on(...)` — see `docs/animation-flow.md`)
 
 ## Primitives
 
@@ -185,4 +185,10 @@ Use the CLI to preview animation steps:
 bun narrate steps <section> --chapter <chapter>
 ```
 
-Shows each step's code exactly as the player shows it, with slot values, where every annotation lands, and `(not found!)` for targets that match nothing.
+Shows each step's code exactly as the player shows it, with slot values, where every annotation lands, and `(not found!)` for targets that match nothing. The transcript line brackets the word or phrase the step fires on.
+
+To see where a word or phrase matches, and which `nth` reaches each match:
+
+```bash
+bun narrate words <section> --chapter <chapter> --find "shared client"
+```
