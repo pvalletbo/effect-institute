@@ -1,0 +1,685 @@
+{
+	"wordTimings": [
+		{
+			"index": 0,
+			"word": "Fanal",
+			"start": 0.3,
+			"end": 0.663
+		},
+		{
+			"index": 1,
+			"word": "turns",
+			"start": 0.663,
+			"end": 0.988
+		},
+		{
+			"index": 2,
+			"word": "a",
+			"start": 0.988,
+			"end": 1.088
+		},
+		{
+			"index": 3,
+			"word": "scene",
+			"start": 1.088,
+			"end": 1.413
+		},
+		{
+			"index": 4,
+			"word": "file",
+			"start": 1.413,
+			"end": 1.788
+		},
+		{
+			"index": 5,
+			"word": "into",
+			"start": 1.788,
+			"end": 1.988
+		},
+		{
+			"index": 6,
+			"word": "an",
+			"start": 1.988,
+			"end": 2.075
+		},
+		{
+			"index": 7,
+			"word": "animation",
+			"start": 2.075,
+			"end": 2.7
+		},
+		{
+			"index": 8,
+			"word": "with",
+			"start": 2.7,
+			"end": 2.875
+		},
+		{
+			"index": 9,
+			"word": "sound.",
+			"start": 2.875,
+			"end": 3.725
+		},
+		{
+			"index": 10,
+			"word": "The",
+			"start": 3.888,
+			"end": 4.05
+		},
+		{
+			"index": 11,
+			"word": "file",
+			"start": 4.05,
+			"end": 4.5
+		},
+		{
+			"index": 12,
+			"word": "is",
+			"start": 4.5,
+			"end": 4.675
+		},
+		{
+			"index": 13,
+			"word": "written",
+			"start": 4.675,
+			"end": 5
+		},
+		{
+			"index": 14,
+			"word": "in",
+			"start": 5,
+			"end": 5.163
+		},
+		{
+			"index": 15,
+			"word": "RON,",
+			"start": 5.163,
+			"end": 5.725
+		},
+		{
+			"index": 16,
+			"word": "short",
+			"start": 5.875,
+			"end": 6.2
+		},
+		{
+			"index": 17,
+			"word": "for",
+			"start": 6.2,
+			"end": 6.363
+		},
+		{
+			"index": 18,
+			"word": "Rusty",
+			"start": 6.363,
+			"end": 6.813
+		},
+		{
+			"index": 19,
+			"word": "Object",
+			"start": 6.813,
+			"end": 7.188
+		},
+		{
+			"index": 20,
+			"word": "Notation,",
+			"start": 7.188,
+			"end": 8.075
+		},
+		{
+			"index": 21,
+			"word": "and",
+			"start": 8.175,
+			"end": 8.288
+		},
+		{
+			"index": 22,
+			"word": "it",
+			"start": 8.288,
+			"end": 8.375
+		},
+		{
+			"index": 23,
+			"word": "holds",
+			"start": 8.375,
+			"end": 8.713
+		},
+		{
+			"index": 24,
+			"word": "two",
+			"start": 8.713,
+			"end": 8.963
+		},
+		{
+			"index": 25,
+			"word": "things:",
+			"start": 8.963,
+			"end": 9.65
+		},
+		{
+			"index": 26,
+			"word": "the",
+			"start": 9.75,
+			"end": 9.9
+		},
+		{
+			"index": 27,
+			"word": "elements",
+			"start": 9.9,
+			"end": 10.313
+		},
+		{
+			"index": 28,
+			"word": "of",
+			"start": 10.313,
+			"end": 10.388
+		},
+		{
+			"index": 29,
+			"word": "a",
+			"start": 10.388,
+			"end": 10.45
+		},
+		{
+			"index": 30,
+			"word": "diagram,",
+			"start": 10.45,
+			"end": 11.225
+		},
+		{
+			"index": 31,
+			"word": "and",
+			"start": 11.325,
+			"end": 11.438
+		},
+		{
+			"index": 32,
+			"word": "the",
+			"start": 11.438,
+			"end": 11.538
+		},
+		{
+			"index": 33,
+			"word": "steps",
+			"start": 11.538,
+			"end": 11.875
+		},
+		{
+			"index": 34,
+			"word": "that",
+			"start": 11.875,
+			"end": 12.063
+		},
+		{
+			"index": 35,
+			"word": "change",
+			"start": 12.063,
+			"end": 12.45
+		},
+		{
+			"index": 36,
+			"word": "them.",
+			"start": 12.45,
+			"end": 13
+		},
+		{
+			"index": 37,
+			"word": "Six",
+			"start": 13.975,
+			"end": 14.225
+		},
+		{
+			"index": 38,
+			"word": "modules",
+			"start": 14.225,
+			"end": 14.7
+		},
+		{
+			"index": 39,
+			"word": "carry",
+			"start": 14.7,
+			"end": 15.025
+		},
+		{
+			"index": 40,
+			"word": "a",
+			"start": 15.025,
+			"end": 15.138
+		},
+		{
+			"index": 41,
+			"word": "scene",
+			"start": 15.138,
+			"end": 15.45
+		},
+		{
+			"index": 42,
+			"word": "from",
+			"start": 15.45,
+			"end": 15.588
+		},
+		{
+			"index": 43,
+			"word": "the",
+			"start": 15.588,
+			"end": 15.688
+		},
+		{
+			"index": 44,
+			"word": "file",
+			"start": 15.688,
+			"end": 16.05
+		},
+		{
+			"index": 45,
+			"word": "to",
+			"start": 16.05,
+			"end": 16.138
+		},
+		{
+			"index": 46,
+			"word": "the",
+			"start": 16.138,
+			"end": 16.225
+		},
+		{
+			"index": 47,
+			"word": "screen.",
+			"start": 16.225,
+			"end": 17.05
+		},
+		{
+			"index": 48,
+			"word": "doc",
+			"start": 17.225,
+			"end": 17.588
+		},
+		{
+			"index": 49,
+			"word": "reads",
+			"start": 17.588,
+			"end": 17.925
+		},
+		{
+			"index": 50,
+			"word": "the",
+			"start": 17.925,
+			"end": 18.063
+		},
+		{
+			"index": 51,
+			"word": "file",
+			"start": 18.063,
+			"end": 18.413
+		},
+		{
+			"index": 52,
+			"word": "into",
+			"start": 18.413,
+			"end": 18.613
+		},
+		{
+			"index": 53,
+			"word": "a",
+			"start": 18.613,
+			"end": 18.713
+		},
+		{
+			"index": 54,
+			"word": "Scene",
+			"start": 18.713,
+			"end": 19.325
+		},
+		{
+			"index": 55,
+			"word": "and",
+			"start": 19.325,
+			"end": 19.488
+		},
+		{
+			"index": 56,
+			"word": "checks",
+			"start": 19.488,
+			"end": 19.8
+		},
+		{
+			"index": 57,
+			"word": "it",
+			"start": 19.8,
+			"end": 19.9
+		},
+		{
+			"index": 58,
+			"word": "for",
+			"start": 19.9,
+			"end": 20.013
+		},
+		{
+			"index": 59,
+			"word": "mistakes.",
+			"start": 20.013,
+			"end": 20.8
+		},
+		{
+			"index": 60,
+			"word": "The",
+			"start": 21.275,
+			"end": 21.412
+		},
+		{
+			"index": 61,
+			"word": "engine",
+			"start": 21.412,
+			"end": 21.85
+		},
+		{
+			"index": 62,
+			"word": "compiles",
+			"start": 21.85,
+			"end": 22.375
+		},
+		{
+			"index": 63,
+			"word": "the",
+			"start": 22.375,
+			"end": 22.513
+		},
+		{
+			"index": 64,
+			"word": "scene",
+			"start": 22.513,
+			"end": 22.763
+		},
+		{
+			"index": 65,
+			"word": "into",
+			"start": 22.763,
+			"end": 22.975
+		},
+		{
+			"index": 66,
+			"word": "tracks,",
+			"start": 22.975,
+			"end": 23.675
+		},
+		{
+			"index": 67,
+			"word": "then",
+			"start": 23.775,
+			"end": 24
+		},
+		{
+			"index": 68,
+			"word": "works",
+			"start": 24,
+			"end": 24.237
+		},
+		{
+			"index": 69,
+			"word": "out",
+			"start": 24.237,
+			"end": 24.362
+		},
+		{
+			"index": 70,
+			"word": "a",
+			"start": 24.362,
+			"end": 24.438
+		},
+		{
+			"index": 71,
+			"word": "frame",
+			"start": 24.438,
+			"end": 24.8
+		},
+		{
+			"index": 72,
+			"word": "for",
+			"start": 24.8,
+			"end": 24.95
+		},
+		{
+			"index": 73,
+			"word": "any",
+			"start": 24.95,
+			"end": 25.175
+		},
+		{
+			"index": 74,
+			"word": "moment.",
+			"start": 25.175,
+			"end": 26
+		},
+		{
+			"index": 75,
+			"word": "render",
+			"start": 26.175,
+			"end": 26.612
+		},
+		{
+			"index": 76,
+			"word": "turns",
+			"start": 26.612,
+			"end": 27.037
+		},
+		{
+			"index": 77,
+			"word": "each",
+			"start": 27.037,
+			"end": 27.338
+		},
+		{
+			"index": 78,
+			"word": "frame",
+			"start": 27.338,
+			"end": 27.688
+		},
+		{
+			"index": 79,
+			"word": "into",
+			"start": 27.688,
+			"end": 27.938
+		},
+		{
+			"index": 80,
+			"word": "Rune",
+			"start": 27.938,
+			"end": 28.225
+		},
+		{
+			"index": 81,
+			"word": "elements,",
+			"start": 28.225,
+			"end": 28.95
+		},
+		{
+			"index": 82,
+			"word": "drawn",
+			"start": 29.063,
+			"end": 29.463
+		},
+		{
+			"index": 83,
+			"word": "in",
+			"start": 29.463,
+			"end": 29.537
+		},
+		{
+			"index": 84,
+			"word": "the",
+			"start": 29.537,
+			"end": 29.65
+		},
+		{
+			"index": 85,
+			"word": "editor's",
+			"start": 29.65,
+			"end": 30.075
+		},
+		{
+			"index": 86,
+			"word": "window",
+			"start": 30.075,
+			"end": 30.65
+		},
+		{
+			"index": 87,
+			"word": "or",
+			"start": 30.65,
+			"end": 30.875
+		},
+		{
+			"index": 88,
+			"word": "saved",
+			"start": 30.875,
+			"end": 31.275
+		},
+		{
+			"index": 89,
+			"word": "as",
+			"start": 31.275,
+			"end": 31.425
+		},
+		{
+			"index": 90,
+			"word": "images",
+			"start": 31.425,
+			"end": 31.875
+		},
+		{
+			"index": 91,
+			"word": "for",
+			"start": 31.875,
+			"end": 32.025
+		},
+		{
+			"index": 92,
+			"word": "a",
+			"start": 32.025,
+			"end": 32.1
+		},
+		{
+			"index": 93,
+			"word": "video.",
+			"start": 32.1,
+			"end": 33.025
+		},
+		{
+			"index": 94,
+			"word": "audio",
+			"start": 33.225,
+			"end": 33.675
+		},
+		{
+			"index": 95,
+			"word": "makes",
+			"start": 33.675,
+			"end": 33.95
+		},
+		{
+			"index": 96,
+			"word": "the",
+			"start": 33.95,
+			"end": 34.05
+		},
+		{
+			"index": 97,
+			"word": "soundtrack",
+			"start": 34.05,
+			"end": 34.65
+		},
+		{
+			"index": 98,
+			"word": "from",
+			"start": 34.65,
+			"end": 34.787
+		},
+		{
+			"index": 99,
+			"word": "the",
+			"start": 34.787,
+			"end": 34.888
+		},
+		{
+			"index": 100,
+			"word": "same",
+			"start": 34.888,
+			"end": 35.2
+		},
+		{
+			"index": 101,
+			"word": "steps,",
+			"start": 35.2,
+			"end": 35.825
+		},
+		{
+			"index": 102,
+			"word": "look",
+			"start": 35.938,
+			"end": 36.175
+		},
+		{
+			"index": 103,
+			"word": "holds",
+			"start": 36.175,
+			"end": 36.5
+		},
+		{
+			"index": 104,
+			"word": "the",
+			"start": 36.5,
+			"end": 36.638
+		},
+		{
+			"index": 105,
+			"word": "themes,",
+			"start": 36.638,
+			"end": 37.325
+		},
+		{
+			"index": 106,
+			"word": "and",
+			"start": 37.425,
+			"end": 37.537
+		},
+		{
+			"index": 107,
+			"word": "the",
+			"start": 37.537,
+			"end": 37.65
+		},
+		{
+			"index": 108,
+			"word": "editor",
+			"start": 37.65,
+			"end": 38.063
+		},
+		{
+			"index": 109,
+			"word": "ties",
+			"start": 38.063,
+			"end": 38.338
+		},
+		{
+			"index": 110,
+			"word": "it",
+			"start": 38.338,
+			"end": 38.425
+		},
+		{
+			"index": 111,
+			"word": "all",
+			"start": 38.425,
+			"end": 38.625
+		},
+		{
+			"index": 112,
+			"word": "together.",
+			"start": 38.625,
+			"end": 39.375
+		}
+	],
+	"textHash": "884f50988422438f",
+	"wordCount": 113,
+	"source": "generated"
+}

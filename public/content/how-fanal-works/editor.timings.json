@@ -1,0 +1,709 @@
+{
+	"wordTimings": [
+		{
+			"index": 0,
+			"word": "The",
+			"start": 0.25,
+			"end": 0.375
+		},
+		{
+			"index": 1,
+			"word": "editor",
+			"start": 0.375,
+			"end": 0.8
+		},
+		{
+			"index": 2,
+			"word": "is",
+			"start": 0.8,
+			"end": 0.925
+		},
+		{
+			"index": 3,
+			"word": "a",
+			"start": 0.925,
+			"end": 1.05
+		},
+		{
+			"index": 4,
+			"word": "Rune",
+			"start": 1.05,
+			"end": 1.375
+		},
+		{
+			"index": 5,
+			"word": "app",
+			"start": 1.375,
+			"end": 1.625
+		},
+		{
+			"index": 6,
+			"word": "that",
+			"start": 1.625,
+			"end": 1.775
+		},
+		{
+			"index": 7,
+			"word": "holds",
+			"start": 1.775,
+			"end": 2.1
+		},
+		{
+			"index": 8,
+			"word": "one",
+			"start": 2.1,
+			"end": 2.338
+		},
+		{
+			"index": 9,
+			"word": "Scene.",
+			"start": 2.338,
+			"end": 3.1
+		},
+		{
+			"index": 10,
+			"word": "Every",
+			"start": 3.263,
+			"end": 3.6
+		},
+		{
+			"index": 11,
+			"word": "edit,",
+			"start": 3.6,
+			"end": 3.975
+		},
+		{
+			"index": 12,
+			"word": "from",
+			"start": 4.025,
+			"end": 4.2
+		},
+		{
+			"index": 13,
+			"word": "dragging",
+			"start": 4.2,
+			"end": 4.588
+		},
+		{
+			"index": 14,
+			"word": "a",
+			"start": 4.588,
+			"end": 4.65
+		},
+		{
+			"index": 15,
+			"word": "box",
+			"start": 4.65,
+			"end": 5.025
+		},
+		{
+			"index": 16,
+			"word": "to",
+			"start": 5.025,
+			"end": 5.125
+		},
+		{
+			"index": 17,
+			"word": "typing",
+			"start": 5.125,
+			"end": 5.438
+		},
+		{
+			"index": 18,
+			"word": "a",
+			"start": 5.438,
+			"end": 5.5
+		},
+		{
+			"index": 19,
+			"word": "caption,",
+			"start": 5.5,
+			"end": 6.15
+		},
+		{
+			"index": 20,
+			"word": "goes",
+			"start": 6.263,
+			"end": 6.6
+		},
+		{
+			"index": 21,
+			"word": "through",
+			"start": 6.6,
+			"end": 6.813
+		},
+		{
+			"index": 22,
+			"word": "change.",
+			"start": 6.813,
+			"end": 7.675
+		},
+		{
+			"index": 23,
+			"word": "It",
+			"start": 7.85,
+			"end": 8
+		},
+		{
+			"index": 24,
+			"word": "keeps",
+			"start": 8,
+			"end": 8.238
+		},
+		{
+			"index": 25,
+			"word": "a",
+			"start": 8.238,
+			"end": 8.3
+		},
+		{
+			"index": 26,
+			"word": "copy",
+			"start": 8.3,
+			"end": 8.638
+		},
+		{
+			"index": 27,
+			"word": "of",
+			"start": 8.638,
+			"end": 8.713
+		},
+		{
+			"index": 28,
+			"word": "the",
+			"start": 8.713,
+			"end": 8.838
+		},
+		{
+			"index": 29,
+			"word": "scene",
+			"start": 8.838,
+			"end": 9.15
+		},
+		{
+			"index": 30,
+			"word": "for",
+			"start": 9.15,
+			"end": 9.275
+		},
+		{
+			"index": 31,
+			"word": "undo,",
+			"start": 9.275,
+			"end": 9.85
+		},
+		{
+			"index": 32,
+			"word": "applies",
+			"start": 9.988,
+			"end": 10.413
+		},
+		{
+			"index": 33,
+			"word": "the",
+			"start": 10.413,
+			"end": 10.525
+		},
+		{
+			"index": 34,
+			"word": "edit,",
+			"start": 10.525,
+			"end": 10.9
+		},
+		{
+			"index": 35,
+			"word": "and",
+			"start": 10.975,
+			"end": 11.1
+		},
+		{
+			"index": 36,
+			"word": "calls",
+			"start": 11.1,
+			"end": 11.45
+		},
+		{
+			"index": 37,
+			"word": "touch.",
+			"start": 11.45,
+			"end": 12.075
+		},
+		{
+			"index": 38,
+			"word": "touch",
+			"start": 13,
+			"end": 13.313
+		},
+		{
+			"index": 39,
+			"word": "throws",
+			"start": 13.313,
+			"end": 13.688
+		},
+		{
+			"index": 40,
+			"word": "the",
+			"start": 13.688,
+			"end": 13.775
+		},
+		{
+			"index": 41,
+			"word": "compiled",
+			"start": 13.775,
+			"end": 14.313
+		},
+		{
+			"index": 42,
+			"word": "scene",
+			"start": 14.313,
+			"end": 14.575
+		},
+		{
+			"index": 43,
+			"word": "away",
+			"start": 14.575,
+			"end": 15.113
+		},
+		{
+			"index": 44,
+			"word": "and",
+			"start": 15.113,
+			"end": 15.263
+		},
+		{
+			"index": 45,
+			"word": "checks",
+			"start": 15.263,
+			"end": 15.575
+		},
+		{
+			"index": 46,
+			"word": "the",
+			"start": 15.575,
+			"end": 15.7
+		},
+		{
+			"index": 47,
+			"word": "new",
+			"start": 15.7,
+			"end": 15.875
+		},
+		{
+			"index": 48,
+			"word": "one",
+			"start": 15.875,
+			"end": 16.1
+		},
+		{
+			"index": 49,
+			"word": "for",
+			"start": 16.1,
+			"end": 16.212
+		},
+		{
+			"index": 50,
+			"word": "mistakes.",
+			"start": 16.212,
+			"end": 17.175
+		},
+		{
+			"index": 51,
+			"word": "The",
+			"start": 17.313,
+			"end": 17.425
+		},
+		{
+			"index": 52,
+			"word": "next",
+			"start": 17.425,
+			"end": 17.7
+		},
+		{
+			"index": 53,
+			"word": "time",
+			"start": 17.7,
+			"end": 17.938
+		},
+		{
+			"index": 54,
+			"word": "the",
+			"start": 17.938,
+			"end": 18.025
+		},
+		{
+			"index": 55,
+			"word": "view",
+			"start": 18.025,
+			"end": 18.25
+		},
+		{
+			"index": 56,
+			"word": "draws,",
+			"start": 18.25,
+			"end": 18.875
+		},
+		{
+			"index": 57,
+			"word": "compiled",
+			"start": 18.975,
+			"end": 19.5
+		},
+		{
+			"index": 58,
+			"word": "builds",
+			"start": 19.5,
+			"end": 19.788
+		},
+		{
+			"index": 59,
+			"word": "it",
+			"start": 19.788,
+			"end": 19.863
+		},
+		{
+			"index": 60,
+			"word": "again,",
+			"start": 19.863,
+			"end": 20.425
+		},
+		{
+			"index": 61,
+			"word": "and",
+			"start": 20.525,
+			"end": 20.663
+		},
+		{
+			"index": 62,
+			"word": "sample",
+			"start": 20.663,
+			"end": 21.075
+		},
+		{
+			"index": 63,
+			"word": "gives",
+			"start": 21.075,
+			"end": 21.313
+		},
+		{
+			"index": 64,
+			"word": "the",
+			"start": 21.313,
+			"end": 21.413
+		},
+		{
+			"index": 65,
+			"word": "frame",
+			"start": 21.413,
+			"end": 21.763
+		},
+		{
+			"index": 66,
+			"word": "at",
+			"start": 21.763,
+			"end": 21.838
+		},
+		{
+			"index": 67,
+			"word": "the",
+			"start": 21.838,
+			"end": 21.925
+		},
+		{
+			"index": 68,
+			"word": "playhead.",
+			"start": 21.925,
+			"end": 22.65
+		},
+		{
+			"index": 69,
+			"word": "While",
+			"start": 23.15,
+			"end": 23.35
+		},
+		{
+			"index": 70,
+			"word": "playing,",
+			"start": 23.35,
+			"end": 23.875
+		},
+		{
+			"index": 71,
+			"word": "poll",
+			"start": 23.987,
+			"end": 24.35
+		},
+		{
+			"index": 72,
+			"word": "moves",
+			"start": 24.35,
+			"end": 24.638
+		},
+		{
+			"index": 73,
+			"word": "the",
+			"start": 24.638,
+			"end": 24.725
+		},
+		{
+			"index": 74,
+			"word": "playhead",
+			"start": 24.725,
+			"end": 25.088
+		},
+		{
+			"index": 75,
+			"word": "with",
+			"start": 25.088,
+			"end": 25.213
+		},
+		{
+			"index": 76,
+			"word": "the",
+			"start": 25.213,
+			"end": 25.3
+		},
+		{
+			"index": 77,
+			"word": "clock",
+			"start": 25.3,
+			"end": 25.763
+		},
+		{
+			"index": 78,
+			"word": "and",
+			"start": 25.763,
+			"end": 25.912
+		},
+		{
+			"index": 79,
+			"word": "plays",
+			"start": 25.912,
+			"end": 26.325
+		},
+		{
+			"index": 80,
+			"word": "the",
+			"start": 26.325,
+			"end": 26.438
+		},
+		{
+			"index": 81,
+			"word": "cues",
+			"start": 26.438,
+			"end": 26.763
+		},
+		{
+			"index": 82,
+			"word": "it",
+			"start": 26.763,
+			"end": 26.85
+		},
+		{
+			"index": 83,
+			"word": "passes.",
+			"start": 26.85,
+			"end": 27.825
+		},
+		{
+			"index": 84,
+			"word": "Saving",
+			"start": 27.987,
+			"end": 28.425
+		},
+		{
+			"index": 85,
+			"word": "writes",
+			"start": 28.425,
+			"end": 28.75
+		},
+		{
+			"index": 86,
+			"word": "the",
+			"start": 28.75,
+			"end": 28.888
+		},
+		{
+			"index": 87,
+			"word": "scene",
+			"start": 28.888,
+			"end": 29.2
+		},
+		{
+			"index": 88,
+			"word": "back",
+			"start": 29.2,
+			"end": 29.438
+		},
+		{
+			"index": 89,
+			"word": "as",
+			"start": 29.438,
+			"end": 29.588
+		},
+		{
+			"index": 90,
+			"word": "RON:",
+			"start": 29.588,
+			"end": 30.225
+		},
+		{
+			"index": 91,
+			"word": "the",
+			"start": 30.325,
+			"end": 30.463
+		},
+		{
+			"index": 92,
+			"word": "same",
+			"start": 30.463,
+			"end": 30.787
+		},
+		{
+			"index": 93,
+			"word": "file",
+			"start": 30.787,
+			"end": 31.15
+		},
+		{
+			"index": 94,
+			"word": "you",
+			"start": 31.15,
+			"end": 31.3
+		},
+		{
+			"index": 95,
+			"word": "can",
+			"start": 31.3,
+			"end": 31.475
+		},
+		{
+			"index": 96,
+			"word": "render",
+			"start": 31.475,
+			"end": 31.825
+		},
+		{
+			"index": 97,
+			"word": "from",
+			"start": 31.825,
+			"end": 31.963
+		},
+		{
+			"index": 98,
+			"word": "the",
+			"start": 31.963,
+			"end": 32.05
+		},
+		{
+			"index": 99,
+			"word": "command",
+			"start": 32.05,
+			"end": 32.45
+		},
+		{
+			"index": 100,
+			"word": "line.",
+			"start": 32.45,
+			"end": 33.075
+		},
+		{
+			"index": 101,
+			"word": "That",
+			"start": 33.6,
+			"end": 33.738
+		},
+		{
+			"index": 102,
+			"word": "is",
+			"start": 33.738,
+			"end": 33.875
+		},
+		{
+			"index": 103,
+			"word": "fanal:",
+			"start": 33.875,
+			"end": 34.5
+		},
+		{
+			"index": 104,
+			"word": "states",
+			"start": 34.613,
+			"end": 34.938
+		},
+		{
+			"index": 105,
+			"word": "in",
+			"start": 34.938,
+			"end": 35.013
+		},
+		{
+			"index": 106,
+			"word": "a",
+			"start": 35.013,
+			"end": 35.113
+		},
+		{
+			"index": 107,
+			"word": "file,",
+			"start": 35.113,
+			"end": 35.55
+		},
+		{
+			"index": 108,
+			"word": "tracks",
+			"start": 35.625,
+			"end": 35.963
+		},
+		{
+			"index": 109,
+			"word": "in",
+			"start": 35.963,
+			"end": 36.075
+		},
+		{
+			"index": 110,
+			"word": "time,",
+			"start": 36.075,
+			"end": 36.475
+		},
+		{
+			"index": 111,
+			"word": "and",
+			"start": 36.55,
+			"end": 36.663
+		},
+		{
+			"index": 112,
+			"word": "a",
+			"start": 36.663,
+			"end": 36.738
+		},
+		{
+			"index": 113,
+			"word": "frame",
+			"start": 36.738,
+			"end": 37.1
+		},
+		{
+			"index": 114,
+			"word": "for",
+			"start": 37.1,
+			"end": 37.225
+		},
+		{
+			"index": 115,
+			"word": "any",
+			"start": 37.225,
+			"end": 37.425
+		},
+		{
+			"index": 116,
+			"word": "moment.",
+			"start": 37.425,
+			"end": 38.05
+		}
+	],
+	"textHash": "862a2bc6284cfdef",
+	"wordCount": 117,
+	"source": "generated"
+}

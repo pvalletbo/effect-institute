@@ -1,0 +1,625 @@
+{
+	"wordTimings": [
+		{
+			"index": 0,
+			"word": "render",
+			"start": 0.325,
+			"end": 0.7
+		},
+		{
+			"index": 1,
+			"word": "turns",
+			"start": 0.7,
+			"end": 0.988
+		},
+		{
+			"index": 2,
+			"word": "a",
+			"start": 0.988,
+			"end": 1.088
+		},
+		{
+			"index": 3,
+			"word": "frame",
+			"start": 1.088,
+			"end": 1.488
+		},
+		{
+			"index": 4,
+			"word": "into",
+			"start": 1.488,
+			"end": 1.775
+		},
+		{
+			"index": 5,
+			"word": "Rune",
+			"start": 1.775,
+			"end": 2.1
+		},
+		{
+			"index": 6,
+			"word": "elements.",
+			"start": 2.1,
+			"end": 3.05
+		},
+		{
+			"index": 7,
+			"word": "stage",
+			"start": 3.213,
+			"end": 3.7
+		},
+		{
+			"index": 8,
+			"word": "builds",
+			"start": 3.7,
+			"end": 4.037
+		},
+		{
+			"index": 9,
+			"word": "one",
+			"start": 4.037,
+			"end": 4.275
+		},
+		{
+			"index": 10,
+			"word": "element",
+			"start": 4.275,
+			"end": 4.65
+		},
+		{
+			"index": 11,
+			"word": "tree",
+			"start": 4.65,
+			"end": 4.925
+		},
+		{
+			"index": 12,
+			"word": "for",
+			"start": 4.925,
+			"end": 5.038
+		},
+		{
+			"index": 13,
+			"word": "the",
+			"start": 5.038,
+			"end": 5.125
+		},
+		{
+			"index": 14,
+			"word": "whole",
+			"start": 5.125,
+			"end": 5.35
+		},
+		{
+			"index": 15,
+			"word": "picture,",
+			"start": 5.35,
+			"end": 5.9
+		},
+		{
+			"index": 16,
+			"word": "back",
+			"start": 6,
+			"end": 6.275
+		},
+		{
+			"index": 17,
+			"word": "to",
+			"start": 6.275,
+			"end": 6.4
+		},
+		{
+			"index": 18,
+			"word": "front:",
+			"start": 6.4,
+			"end": 7.025
+		},
+		{
+			"index": 19,
+			"word": "the",
+			"start": 7.125,
+			"end": 7.238
+		},
+		{
+			"index": 20,
+			"word": "page",
+			"start": 7.238,
+			"end": 7.7
+		},
+		{
+			"index": 21,
+			"word": "and",
+			"start": 7.7,
+			"end": 7.813
+		},
+		{
+			"index": 22,
+			"word": "its",
+			"start": 7.813,
+			"end": 7.975
+		},
+		{
+			"index": 23,
+			"word": "petals,",
+			"start": 7.975,
+			"end": 8.45
+		},
+		{
+			"index": 24,
+			"word": "the",
+			"start": 8.5,
+			"end": 8.663
+		},
+		{
+			"index": 25,
+			"word": "air,",
+			"start": 8.663,
+			"end": 9.05
+		},
+		{
+			"index": 26,
+			"word": "the",
+			"start": 9.125,
+			"end": 9.288
+		},
+		{
+			"index": 27,
+			"word": "arrows,",
+			"start": 9.288,
+			"end": 9.825
+		},
+		{
+			"index": 28,
+			"word": "every",
+			"start": 9.925,
+			"end": 10.225
+		},
+		{
+			"index": 29,
+			"word": "box",
+			"start": 10.225,
+			"end": 10.65
+		},
+		{
+			"index": 30,
+			"word": "and",
+			"start": 10.65,
+			"end": 10.763
+		},
+		{
+			"index": 31,
+			"word": "its",
+			"start": 10.763,
+			"end": 10.925
+		},
+		{
+			"index": 32,
+			"word": "label,",
+			"start": 10.925,
+			"end": 11.45
+		},
+		{
+			"index": 33,
+			"word": "the",
+			"start": 11.525,
+			"end": 11.625
+		},
+		{
+			"index": 34,
+			"word": "packets,",
+			"start": 11.625,
+			"end": 12.275
+		},
+		{
+			"index": 35,
+			"word": "and",
+			"start": 12.35,
+			"end": 12.463
+		},
+		{
+			"index": 36,
+			"word": "the",
+			"start": 12.463,
+			"end": 12.55
+		},
+		{
+			"index": 37,
+			"word": "captions",
+			"start": 12.55,
+			"end": 13.125
+		},
+		{
+			"index": 38,
+			"word": "on",
+			"start": 13.125,
+			"end": 13.325
+		},
+		{
+			"index": 39,
+			"word": "top.",
+			"start": 13.325,
+			"end": 13.925
+		},
+		{
+			"index": 40,
+			"word": "Rune",
+			"start": 14.875,
+			"end": 15.2
+		},
+		{
+			"index": 41,
+			"word": "could",
+			"start": 15.2,
+			"end": 15.388
+		},
+		{
+			"index": 42,
+			"word": "animate",
+			"start": 15.388,
+			"end": 15.825
+		},
+		{
+			"index": 43,
+			"word": "these",
+			"start": 15.825,
+			"end": 16.05
+		},
+		{
+			"index": 44,
+			"word": "elements",
+			"start": 16.05,
+			"end": 16.45
+		},
+		{
+			"index": 45,
+			"word": "itself,",
+			"start": 16.45,
+			"end": 17.325
+		},
+		{
+			"index": 46,
+			"word": "but",
+			"start": 17.425,
+			"end": 17.563
+		},
+		{
+			"index": 47,
+			"word": "the",
+			"start": 17.563,
+			"end": 17.713
+		},
+		{
+			"index": 48,
+			"word": "engine",
+			"start": 17.713,
+			"end": 18.175
+		},
+		{
+			"index": 49,
+			"word": "has",
+			"start": 18.175,
+			"end": 18.388
+		},
+		{
+			"index": 50,
+			"word": "already",
+			"start": 18.388,
+			"end": 18.775
+		},
+		{
+			"index": 51,
+			"word": "decided",
+			"start": 18.775,
+			"end": 19.3
+		},
+		{
+			"index": 52,
+			"word": "where",
+			"start": 19.3,
+			"end": 19.487
+		},
+		{
+			"index": 53,
+			"word": "everything",
+			"start": 19.487,
+			"end": 20.013
+		},
+		{
+			"index": 54,
+			"word": "is,",
+			"start": 20.013,
+			"end": 20.575
+		},
+		{
+			"index": 55,
+			"word": "so",
+			"start": 20.675,
+			"end": 20.85
+		},
+		{
+			"index": 56,
+			"word": "the",
+			"start": 20.85,
+			"end": 20.963
+		},
+		{
+			"index": 57,
+			"word": "stage",
+			"start": 20.963,
+			"end": 21.438
+		},
+		{
+			"index": 58,
+			"word": "asks",
+			"start": 21.438,
+			"end": 21.875
+		},
+		{
+			"index": 59,
+			"word": "for",
+			"start": 21.875,
+			"end": 22.038
+		},
+		{
+			"index": 60,
+			"word": "instant",
+			"start": 22.038,
+			"end": 22.45
+		},
+		{
+			"index": 61,
+			"word": "changes.",
+			"start": 22.45,
+			"end": 23.3
+		},
+		{
+			"index": 62,
+			"word": "In",
+			"start": 23.825,
+			"end": 23.913
+		},
+		{
+			"index": 63,
+			"word": "the",
+			"start": 23.913,
+			"end": 24.025
+		},
+		{
+			"index": 64,
+			"word": "editor,",
+			"start": 24.025,
+			"end": 24.6
+		},
+		{
+			"index": 65,
+			"word": "Rune",
+			"start": 24.738,
+			"end": 25.075
+		},
+		{
+			"index": 66,
+			"word": "lays",
+			"start": 25.075,
+			"end": 25.35
+		},
+		{
+			"index": 67,
+			"word": "the",
+			"start": 25.35,
+			"end": 25.45
+		},
+		{
+			"index": 68,
+			"word": "tree",
+			"start": 25.45,
+			"end": 25.7
+		},
+		{
+			"index": 69,
+			"word": "out",
+			"start": 25.7,
+			"end": 25.975
+		},
+		{
+			"index": 70,
+			"word": "and",
+			"start": 25.975,
+			"end": 26.113
+		},
+		{
+			"index": 71,
+			"word": "draws",
+			"start": 26.113,
+			"end": 26.488
+		},
+		{
+			"index": 72,
+			"word": "it",
+			"start": 26.488,
+			"end": 26.563
+		},
+		{
+			"index": 73,
+			"word": "in",
+			"start": 26.563,
+			"end": 26.638
+		},
+		{
+			"index": 74,
+			"word": "the",
+			"start": 26.638,
+			"end": 26.725
+		},
+		{
+			"index": 75,
+			"word": "window,",
+			"start": 26.725,
+			"end": 27.375
+		},
+		{
+			"index": 76,
+			"word": "many",
+			"start": 27.538,
+			"end": 27.825
+		},
+		{
+			"index": 77,
+			"word": "times",
+			"start": 27.825,
+			"end": 28.188
+		},
+		{
+			"index": 78,
+			"word": "a",
+			"start": 28.188,
+			"end": 28.25
+		},
+		{
+			"index": 79,
+			"word": "second.",
+			"start": 28.25,
+			"end": 29.075
+		},
+		{
+			"index": 80,
+			"word": "To",
+			"start": 29.213,
+			"end": 29.375
+		},
+		{
+			"index": 81,
+			"word": "export,",
+			"start": 29.375,
+			"end": 30.1
+		},
+		{
+			"index": 82,
+			"word": "fanal",
+			"start": 30.238,
+			"end": 30.638
+		},
+		{
+			"index": 83,
+			"word": "runs",
+			"start": 30.638,
+			"end": 30.95
+		},
+		{
+			"index": 84,
+			"word": "the",
+			"start": 30.95,
+			"end": 31.088
+		},
+		{
+			"index": 85,
+			"word": "same",
+			"start": 31.088,
+			"end": 31.425
+		},
+		{
+			"index": 86,
+			"word": "app",
+			"start": 31.425,
+			"end": 31.663
+		},
+		{
+			"index": 87,
+			"word": "with",
+			"start": 31.663,
+			"end": 31.788
+		},
+		{
+			"index": 88,
+			"word": "a",
+			"start": 31.788,
+			"end": 31.85
+		},
+		{
+			"index": 89,
+			"word": "virtual",
+			"start": 31.85,
+			"end": 32.275
+		},
+		{
+			"index": 90,
+			"word": "clock",
+			"start": 32.275,
+			"end": 32.625
+		},
+		{
+			"index": 91,
+			"word": "that",
+			"start": 32.625,
+			"end": 32.788
+		},
+		{
+			"index": 92,
+			"word": "ticks",
+			"start": 32.788,
+			"end": 33.075
+		},
+		{
+			"index": 93,
+			"word": "once",
+			"start": 33.075,
+			"end": 33.35
+		},
+		{
+			"index": 94,
+			"word": "per",
+			"start": 33.35,
+			"end": 33.538
+		},
+		{
+			"index": 95,
+			"word": "frame,",
+			"start": 33.538,
+			"end": 34.225
+		},
+		{
+			"index": 96,
+			"word": "and",
+			"start": 34.325,
+			"end": 34.463
+		},
+		{
+			"index": 97,
+			"word": "saves",
+			"start": 34.463,
+			"end": 34.863
+		},
+		{
+			"index": 98,
+			"word": "every",
+			"start": 34.863,
+			"end": 35.213
+		},
+		{
+			"index": 99,
+			"word": "picture",
+			"start": 35.213,
+			"end": 35.725
+		},
+		{
+			"index": 100,
+			"word": "as",
+			"start": 35.725,
+			"end": 35.838
+		},
+		{
+			"index": 101,
+			"word": "a",
+			"start": 35.838,
+			"end": 35.9
+		},
+		{
+			"index": 102,
+			"word": "PNG.",
+			"start": 35.9,
+			"end": 36.9
+		}
+	],
+	"textHash": "53845580abcbcb5a",
+	"wordCount": 103,
+	"source": "generated"
+}

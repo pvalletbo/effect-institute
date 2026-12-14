@@ -1,0 +1,637 @@
+{
+	"wordTimings": [
+		{
+			"index": 0,
+			"word": "Before",
+			"start": 0.25,
+			"end": 0.575
+		},
+		{
+			"index": 1,
+			"word": "anything",
+			"start": 0.575,
+			"end": 0.95
+		},
+		{
+			"index": 2,
+			"word": "moves,",
+			"start": 0.95,
+			"end": 1.575
+		},
+		{
+			"index": 3,
+			"word": "the",
+			"start": 1.65,
+			"end": 1.813
+		},
+		{
+			"index": 4,
+			"word": "engine",
+			"start": 1.813,
+			"end": 2.25
+		},
+		{
+			"index": 5,
+			"word": "lays",
+			"start": 2.25,
+			"end": 2.538
+		},
+		{
+			"index": 6,
+			"word": "the",
+			"start": 2.538,
+			"end": 2.625
+		},
+		{
+			"index": 7,
+			"word": "steps",
+			"start": 2.625,
+			"end": 2.95
+		},
+		{
+			"index": 8,
+			"word": "out",
+			"start": 2.95,
+			"end": 3.175
+		},
+		{
+			"index": 9,
+			"word": "in",
+			"start": 3.175,
+			"end": 3.325
+		},
+		{
+			"index": 10,
+			"word": "time.",
+			"start": 3.325,
+			"end": 4.15
+		},
+		{
+			"index": 11,
+			"word": "Every",
+			"start": 4.313,
+			"end": 4.638
+		},
+		{
+			"index": 12,
+			"word": "action",
+			"start": 4.638,
+			"end": 5.075
+		},
+		{
+			"index": 13,
+			"word": "knows",
+			"start": 5.075,
+			"end": 5.463
+		},
+		{
+			"index": 14,
+			"word": "how",
+			"start": 5.463,
+			"end": 5.688
+		},
+		{
+			"index": 15,
+			"word": "long",
+			"start": 5.688,
+			"end": 5.938
+		},
+		{
+			"index": 16,
+			"word": "it",
+			"start": 5.938,
+			"end": 6.025
+		},
+		{
+			"index": 17,
+			"word": "takes",
+			"start": 6.025,
+			"end": 6.325
+		},
+		{
+			"index": 18,
+			"word": "to",
+			"start": 6.325,
+			"end": 6.425
+		},
+		{
+			"index": 19,
+			"word": "play",
+			"start": 6.425,
+			"end": 6.675
+		},
+		{
+			"index": 20,
+			"word": "out,",
+			"start": 6.675,
+			"end": 7.15
+		},
+		{
+			"index": 21,
+			"word": "and",
+			"start": 7.25,
+			"end": 7.363
+		},
+		{
+			"index": 22,
+			"word": "the",
+			"start": 7.363,
+			"end": 7.45
+		},
+		{
+			"index": 23,
+			"word": "numbers",
+			"start": 7.45,
+			"end": 7.825
+		},
+		{
+			"index": 24,
+			"word": "come",
+			"start": 7.825,
+			"end": 8.075
+		},
+		{
+			"index": 25,
+			"word": "from",
+			"start": 8.075,
+			"end": 8.213
+		},
+		{
+			"index": 26,
+			"word": "the",
+			"start": 8.213,
+			"end": 8.313
+		},
+		{
+			"index": 27,
+			"word": "scene's",
+			"start": 8.313,
+			"end": 8.7
+		},
+		{
+			"index": 28,
+			"word": "feel.",
+			"start": 8.7,
+			"end": 9.275
+		},
+		{
+			"index": 29,
+			"word": "A",
+			"start": 9.8,
+			"end": 9.9
+		},
+		{
+			"index": 30,
+			"word": "Show",
+			"start": 9.9,
+			"end": 10.225
+		},
+		{
+			"index": 31,
+			"word": "takes",
+			"start": 10.225,
+			"end": 10.5
+		},
+		{
+			"index": 32,
+			"word": "the",
+			"start": 10.5,
+			"end": 10.613
+		},
+		{
+			"index": 33,
+			"word": "feel's",
+			"start": 10.613,
+			"end": 10.988
+		},
+		{
+			"index": 34,
+			"word": "show",
+			"start": 10.988,
+			"end": 11.225
+		},
+		{
+			"index": 35,
+			"word": "time,",
+			"start": 11.225,
+			"end": 11.775
+		},
+		{
+			"index": 36,
+			"word": "plus",
+			"start": 11.875,
+			"end": 12.113
+		},
+		{
+			"index": 37,
+			"word": "a",
+			"start": 12.113,
+			"end": 12.163
+		},
+		{
+			"index": 38,
+			"word": "little",
+			"start": 12.163,
+			"end": 12.375
+		},
+		{
+			"index": 39,
+			"word": "stagger",
+			"start": 12.375,
+			"end": 12.825
+		},
+		{
+			"index": 40,
+			"word": "for",
+			"start": 12.825,
+			"end": 12.988
+		},
+		{
+			"index": 41,
+			"word": "each",
+			"start": 12.988,
+			"end": 13.288
+		},
+		{
+			"index": 42,
+			"word": "extra",
+			"start": 13.288,
+			"end": 13.7
+		},
+		{
+			"index": 43,
+			"word": "element.",
+			"start": 13.7,
+			"end": 14.575
+		},
+		{
+			"index": 44,
+			"word": "A",
+			"start": 14.738,
+			"end": 14.875
+		},
+		{
+			"index": 45,
+			"word": "Send",
+			"start": 14.875,
+			"end": 15.313
+		},
+		{
+			"index": 46,
+			"word": "takes",
+			"start": 15.313,
+			"end": 15.563
+		},
+		{
+			"index": 47,
+			"word": "a",
+			"start": 15.563,
+			"end": 15.625
+		},
+		{
+			"index": 48,
+			"word": "moment",
+			"start": 15.625,
+			"end": 15.925
+		},
+		{
+			"index": 49,
+			"word": "to",
+			"start": 15.925,
+			"end": 16.025
+		},
+		{
+			"index": 50,
+			"word": "gather,",
+			"start": 16.025,
+			"end": 16.6
+		},
+		{
+			"index": 51,
+			"word": "one",
+			"start": 16.738,
+			"end": 17
+		},
+		{
+			"index": 52,
+			"word": "hop",
+			"start": 17,
+			"end": 17.275
+		},
+		{
+			"index": 53,
+			"word": "per",
+			"start": 17.275,
+			"end": 17.475
+		},
+		{
+			"index": 54,
+			"word": "arrow,",
+			"start": 17.475,
+			"end": 17.9
+		},
+		{
+			"index": 55,
+			"word": "and",
+			"start": 18,
+			"end": 18.113
+		},
+		{
+			"index": 56,
+			"word": "a",
+			"start": 18.113,
+			"end": 18.175
+		},
+		{
+			"index": 57,
+			"word": "landing.",
+			"start": 18.175,
+			"end": 18.925
+		},
+		{
+			"index": 58,
+			"word": "A",
+			"start": 19.85,
+			"end": 19.925
+		},
+		{
+			"index": 59,
+			"word": "step",
+			"start": 19.925,
+			"end": 20.25
+		},
+		{
+			"index": 60,
+			"word": "lasts",
+			"start": 20.25,
+			"end": 20.675
+		},
+		{
+			"index": 61,
+			"word": "as",
+			"start": 20.675,
+			"end": 20.838
+		},
+		{
+			"index": 62,
+			"word": "long",
+			"start": 20.838,
+			"end": 21.175
+		},
+		{
+			"index": 63,
+			"word": "as",
+			"start": 21.175,
+			"end": 21.287
+		},
+		{
+			"index": 64,
+			"word": "its",
+			"start": 21.287,
+			"end": 21.463
+		},
+		{
+			"index": 65,
+			"word": "slowest",
+			"start": 21.463,
+			"end": 21.95
+		},
+		{
+			"index": 66,
+			"word": "action",
+			"start": 21.95,
+			"end": 22.4
+		},
+		{
+			"index": 67,
+			"word": "plus",
+			"start": 22.4,
+			"end": 22.638
+		},
+		{
+			"index": 68,
+			"word": "a",
+			"start": 22.638,
+			"end": 22.738
+		},
+		{
+			"index": 69,
+			"word": "short",
+			"start": 22.738,
+			"end": 23.025
+		},
+		{
+			"index": 70,
+			"word": "hold,",
+			"start": 23.025,
+			"end": 23.625
+		},
+		{
+			"index": 71,
+			"word": "or",
+			"start": 23.737,
+			"end": 23.925
+		},
+		{
+			"index": 72,
+			"word": "as",
+			"start": 23.925,
+			"end": 24.075
+		},
+		{
+			"index": 73,
+			"word": "long",
+			"start": 24.075,
+			"end": 24.288
+		},
+		{
+			"index": 74,
+			"word": "as",
+			"start": 24.288,
+			"end": 24.388
+		},
+		{
+			"index": 75,
+			"word": "its",
+			"start": 24.388,
+			"end": 24.55
+		},
+		{
+			"index": 76,
+			"word": "caption",
+			"start": 24.55,
+			"end": 25.025
+		},
+		{
+			"index": 77,
+			"word": "takes",
+			"start": 25.025,
+			"end": 25.325
+		},
+		{
+			"index": 78,
+			"word": "to",
+			"start": 25.325,
+			"end": 25.45
+		},
+		{
+			"index": 79,
+			"word": "read,",
+			"start": 25.45,
+			"end": 25.95
+		},
+		{
+			"index": 80,
+			"word": "whichever",
+			"start": 26.025,
+			"end": 26.525
+		},
+		{
+			"index": 81,
+			"word": "is",
+			"start": 26.525,
+			"end": 26.675
+		},
+		{
+			"index": 82,
+			"word": "longer.",
+			"start": 26.675,
+			"end": 27.55
+		},
+		{
+			"index": 83,
+			"word": "Laid",
+			"start": 27.775,
+			"end": 28.1
+		},
+		{
+			"index": 84,
+			"word": "end",
+			"start": 28.1,
+			"end": 28.3
+		},
+		{
+			"index": 85,
+			"word": "to",
+			"start": 28.3,
+			"end": 28.425
+		},
+		{
+			"index": 86,
+			"word": "end,",
+			"start": 28.425,
+			"end": 28.875
+		},
+		{
+			"index": 87,
+			"word": "the",
+			"start": 28.975,
+			"end": 29.1
+		},
+		{
+			"index": 88,
+			"word": "steps",
+			"start": 29.1,
+			"end": 29.45
+		},
+		{
+			"index": 89,
+			"word": "get",
+			"start": 29.45,
+			"end": 29.612
+		},
+		{
+			"index": 90,
+			"word": "their",
+			"start": 29.612,
+			"end": 29.775
+		},
+		{
+			"index": 91,
+			"word": "start",
+			"start": 29.775,
+			"end": 30.075
+		},
+		{
+			"index": 92,
+			"word": "times.",
+			"start": 30.075,
+			"end": 30.8
+		},
+		{
+			"index": 93,
+			"word": "The",
+			"start": 31.325,
+			"end": 31.438
+		},
+		{
+			"index": 94,
+			"word": "gentle",
+			"start": 31.438,
+			"end": 31.838
+		},
+		{
+			"index": 95,
+			"word": "feel",
+			"start": 31.838,
+			"end": 32.125
+		},
+		{
+			"index": 96,
+			"word": "uses",
+			"start": 32.125,
+			"end": 32.45
+		},
+		{
+			"index": 97,
+			"word": "longer",
+			"start": 32.45,
+			"end": 32.8
+		},
+		{
+			"index": 98,
+			"word": "numbers,",
+			"start": 32.8,
+			"end": 33.5
+		},
+		{
+			"index": 99,
+			"word": "so",
+			"start": 33.6,
+			"end": 33.713
+		},
+		{
+			"index": 100,
+			"word": "the",
+			"start": 33.713,
+			"end": 33.838
+		},
+		{
+			"index": 101,
+			"word": "same",
+			"start": 33.838,
+			"end": 34.188
+		},
+		{
+			"index": 102,
+			"word": "scene",
+			"start": 34.188,
+			"end": 34.5
+		},
+		{
+			"index": 103,
+			"word": "breathes",
+			"start": 34.5,
+			"end": 34.875
+		},
+		{
+			"index": 104,
+			"word": "more.",
+			"start": 34.875,
+			"end": 35.425
+		}
+	],
+	"textHash": "35fecddcdc016f6f",
+	"wordCount": 105,
+	"source": "generated"
+}

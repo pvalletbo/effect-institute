@@ -1,0 +1,631 @@
+{
+	"wordTimings": [
+		{
+			"index": 0,
+			"word": "To",
+			"start": 0.275,
+			"end": 0.375
+		},
+		{
+			"index": 1,
+			"word": "draw",
+			"start": 0.375,
+			"end": 0.638
+		},
+		{
+			"index": 2,
+			"word": "a",
+			"start": 0.638,
+			"end": 0.7
+		},
+		{
+			"index": 3,
+			"word": "moment,",
+			"start": 0.7,
+			"end": 1.225
+		},
+		{
+			"index": 4,
+			"word": "the",
+			"start": 1.3,
+			"end": 1.463
+		},
+		{
+			"index": 5,
+			"word": "engine",
+			"start": 1.463,
+			"end": 1.875
+		},
+		{
+			"index": 6,
+			"word": "calls",
+			"start": 1.875,
+			"end": 2.188
+		},
+		{
+			"index": 7,
+			"word": "sample",
+			"start": 2.188,
+			"end": 2.588
+		},
+		{
+			"index": 8,
+			"word": "with",
+			"start": 2.588,
+			"end": 2.713
+		},
+		{
+			"index": 9,
+			"word": "the",
+			"start": 2.713,
+			"end": 2.8
+		},
+		{
+			"index": 10,
+			"word": "compiled",
+			"start": 2.8,
+			"end": 3.35
+		},
+		{
+			"index": 11,
+			"word": "scene",
+			"start": 3.35,
+			"end": 3.838
+		},
+		{
+			"index": 12,
+			"word": "and",
+			"start": 3.838,
+			"end": 3.963
+		},
+		{
+			"index": 13,
+			"word": "a",
+			"start": 3.963,
+			"end": 4.025
+		},
+		{
+			"index": 14,
+			"word": "time.",
+			"start": 4.025,
+			"end": 4.875
+		},
+		{
+			"index": 15,
+			"word": "It",
+			"start": 5,
+			"end": 5.175
+		},
+		{
+			"index": 16,
+			"word": "reads",
+			"start": 5.175,
+			"end": 5.513
+		},
+		{
+			"index": 17,
+			"word": "every",
+			"start": 5.513,
+			"end": 5.825
+		},
+		{
+			"index": 18,
+			"word": "track",
+			"start": 5.825,
+			"end": 6.088
+		},
+		{
+			"index": 19,
+			"word": "at",
+			"start": 6.088,
+			"end": 6.175
+		},
+		{
+			"index": 20,
+			"word": "that",
+			"start": 6.175,
+			"end": 6.4
+		},
+		{
+			"index": 21,
+			"word": "time",
+			"start": 6.4,
+			"end": 6.8
+		},
+		{
+			"index": 22,
+			"word": "and",
+			"start": 6.8,
+			"end": 6.913
+		},
+		{
+			"index": 23,
+			"word": "returns",
+			"start": 6.913,
+			"end": 7.338
+		},
+		{
+			"index": 24,
+			"word": "a",
+			"start": 7.338,
+			"end": 7.413
+		},
+		{
+			"index": 25,
+			"word": "Frame:",
+			"start": 7.413,
+			"end": 8.15
+		},
+		{
+			"index": 26,
+			"word": "for",
+			"start": 8.288,
+			"end": 8.45
+		},
+		{
+			"index": 27,
+			"word": "each",
+			"start": 8.45,
+			"end": 8.675
+		},
+		{
+			"index": 28,
+			"word": "element,",
+			"start": 8.675,
+			"end": 9.175
+		},
+		{
+			"index": 29,
+			"word": "its",
+			"start": 9.25,
+			"end": 9.45
+		},
+		{
+			"index": 30,
+			"word": "rectangle,",
+			"start": 9.45,
+			"end": 10.175
+		},
+		{
+			"index": 31,
+			"word": "how",
+			"start": 10.25,
+			"end": 10.45
+		},
+		{
+			"index": 32,
+			"word": "present",
+			"start": 10.45,
+			"end": 10.825
+		},
+		{
+			"index": 33,
+			"word": "it",
+			"start": 10.825,
+			"end": 10.963
+		},
+		{
+			"index": 34,
+			"word": "is,",
+			"start": 10.963,
+			"end": 11.425
+		},
+		{
+			"index": 35,
+			"word": "its",
+			"start": 11.538,
+			"end": 11.738
+		},
+		{
+			"index": 36,
+			"word": "status",
+			"start": 11.738,
+			"end": 12.363
+		},
+		{
+			"index": 37,
+			"word": "and",
+			"start": 12.363,
+			"end": 12.488
+		},
+		{
+			"index": 38,
+			"word": "its",
+			"start": 12.488,
+			"end": 12.675
+		},
+		{
+			"index": 39,
+			"word": "label.",
+			"start": 12.675,
+			"end": 13.35
+		},
+		{
+			"index": 40,
+			"word": "The",
+			"start": 14.25,
+			"end": 14.363
+		},
+		{
+			"index": 41,
+			"word": "feel",
+			"start": 14.363,
+			"end": 14.688
+		},
+		{
+			"index": 42,
+			"word": "adds",
+			"start": 14.688,
+			"end": 14.975
+		},
+		{
+			"index": 43,
+			"word": "character",
+			"start": 14.975,
+			"end": 15.475
+		},
+		{
+			"index": 44,
+			"word": "on",
+			"start": 15.475,
+			"end": 15.65
+		},
+		{
+			"index": 45,
+			"word": "top.",
+			"start": 15.65,
+			"end": 16.3
+		},
+		{
+			"index": 46,
+			"word": "Crisp",
+			"start": 16.438,
+			"end": 16.8
+		},
+		{
+			"index": 47,
+			"word": "leaves",
+			"start": 16.8,
+			"end": 17.125
+		},
+		{
+			"index": 48,
+			"word": "the",
+			"start": 17.125,
+			"end": 17.238
+		},
+		{
+			"index": 49,
+			"word": "frame",
+			"start": 17.238,
+			"end": 17.6
+		},
+		{
+			"index": 50,
+			"word": "as",
+			"start": 17.6,
+			"end": 17.725
+		},
+		{
+			"index": 51,
+			"word": "it",
+			"start": 17.725,
+			"end": 17.863
+		},
+		{
+			"index": 52,
+			"word": "is.",
+			"start": 17.863,
+			"end": 18.6
+		},
+		{
+			"index": 53,
+			"word": "Gentle",
+			"start": 18.75,
+			"end": 19.263
+		},
+		{
+			"index": 54,
+			"word": "adds",
+			"start": 19.263,
+			"end": 19.513
+		},
+		{
+			"index": 55,
+			"word": "a",
+			"start": 19.513,
+			"end": 19.575
+		},
+		{
+			"index": 56,
+			"word": "little",
+			"start": 19.575,
+			"end": 19.825
+		},
+		{
+			"index": 57,
+			"word": "air:",
+			"start": 19.825,
+			"end": 20.425
+		},
+		{
+			"index": 58,
+			"word": "things",
+			"start": 20.563,
+			"end": 20.913
+		},
+		{
+			"index": 59,
+			"word": "drift",
+			"start": 20.913,
+			"end": 21.288
+		},
+		{
+			"index": 60,
+			"word": "in",
+			"start": 21.288,
+			"end": 21.475
+		},
+		{
+			"index": 61,
+			"word": "from",
+			"start": 21.475,
+			"end": 21.65
+		},
+		{
+			"index": 62,
+			"word": "below",
+			"start": 21.65,
+			"end": 22.075
+		},
+		{
+			"index": 63,
+			"word": "with",
+			"start": 22.075,
+			"end": 22.213
+		},
+		{
+			"index": 64,
+			"word": "a",
+			"start": 22.213,
+			"end": 22.313
+		},
+		{
+			"index": 65,
+			"word": "slight",
+			"start": 22.313,
+			"end": 22.663
+		},
+		{
+			"index": 66,
+			"word": "tilt,",
+			"start": 22.663,
+			"end": 23.175
+		},
+		{
+			"index": 67,
+			"word": "float",
+			"start": 23.3,
+			"end": 23.65
+		},
+		{
+			"index": 68,
+			"word": "while",
+			"start": 23.65,
+			"end": 23.838
+		},
+		{
+			"index": 69,
+			"word": "they",
+			"start": 23.838,
+			"end": 23.975
+		},
+		{
+			"index": 70,
+			"word": "rest,",
+			"start": 23.975,
+			"end": 24.475
+		},
+		{
+			"index": 71,
+			"word": "each",
+			"start": 24.575,
+			"end": 24.85
+		},
+		{
+			"index": 72,
+			"word": "at",
+			"start": 24.85,
+			"end": 24.938
+		},
+		{
+			"index": 73,
+			"word": "its",
+			"start": 24.938,
+			"end": 25.075
+		},
+		{
+			"index": 74,
+			"word": "own",
+			"start": 25.075,
+			"end": 25.325
+		},
+		{
+			"index": 75,
+			"word": "pace,",
+			"start": 25.325,
+			"end": 25.8
+		},
+		{
+			"index": 76,
+			"word": "and",
+			"start": 25.875,
+			"end": 26
+		},
+		{
+			"index": 77,
+			"word": "moves",
+			"start": 26,
+			"end": 26.313
+		},
+		{
+			"index": 78,
+			"word": "bow",
+			"start": 26.313,
+			"end": 26.625
+		},
+		{
+			"index": 79,
+			"word": "into",
+			"start": 26.625,
+			"end": 26.9
+		},
+		{
+			"index": 80,
+			"word": "a",
+			"start": 26.9,
+			"end": 27
+		},
+		{
+			"index": 81,
+			"word": "low",
+			"start": 27,
+			"end": 27.225
+		},
+		{
+			"index": 82,
+			"word": "arc.",
+			"start": 27.225,
+			"end": 27.8
+		},
+		{
+			"index": 83,
+			"word": "These",
+			"start": 28.325,
+			"end": 28.563
+		},
+		{
+			"index": 84,
+			"word": "offsets",
+			"start": 28.563,
+			"end": 29.075
+		},
+		{
+			"index": 85,
+			"word": "are",
+			"start": 29.075,
+			"end": 29.213
+		},
+		{
+			"index": 86,
+			"word": "pure",
+			"start": 29.213,
+			"end": 29.538
+		},
+		{
+			"index": 87,
+			"word": "functions",
+			"start": 29.538,
+			"end": 29.963
+		},
+		{
+			"index": 88,
+			"word": "of",
+			"start": 29.963,
+			"end": 30.05
+		},
+		{
+			"index": 89,
+			"word": "time",
+			"start": 30.05,
+			"end": 30.4
+		},
+		{
+			"index": 90,
+			"word": "as",
+			"start": 30.4,
+			"end": 30.55
+		},
+		{
+			"index": 91,
+			"word": "well,",
+			"start": 30.55,
+			"end": 31.125
+		},
+		{
+			"index": 92,
+			"word": "so",
+			"start": 31.263,
+			"end": 31.45
+		},
+		{
+			"index": 93,
+			"word": "a",
+			"start": 31.45,
+			"end": 31.563
+		},
+		{
+			"index": 94,
+			"word": "gentle",
+			"start": 31.563,
+			"end": 31.963
+		},
+		{
+			"index": 95,
+			"word": "scene",
+			"start": 31.963,
+			"end": 32.275
+		},
+		{
+			"index": 96,
+			"word": "scrubs",
+			"start": 32.275,
+			"end": 32.875
+		},
+		{
+			"index": 97,
+			"word": "just",
+			"start": 32.875,
+			"end": 33.15
+		},
+		{
+			"index": 98,
+			"word": "as",
+			"start": 33.15,
+			"end": 33.275
+		},
+		{
+			"index": 99,
+			"word": "exactly",
+			"start": 33.275,
+			"end": 33.9
+		},
+		{
+			"index": 100,
+			"word": "as",
+			"start": 33.9,
+			"end": 34.013
+		},
+		{
+			"index": 101,
+			"word": "a",
+			"start": 34.013,
+			"end": 34.075
+		},
+		{
+			"index": 102,
+			"word": "crisp",
+			"start": 34.075,
+			"end": 34.425
+		},
+		{
+			"index": 103,
+			"word": "one.",
+			"start": 34.425,
+			"end": 34.975
+		}
+	],
+	"textHash": "9564364aab8308a0",
+	"wordCount": 104,
+	"source": "generated"
+}

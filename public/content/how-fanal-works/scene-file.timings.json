@@ -1,0 +1,601 @@
+{
+	"wordTimings": [
+		{
+			"index": 0,
+			"word": "Here",
+			"start": 0.275,
+			"end": 0.475
+		},
+		{
+			"index": 1,
+			"word": "is",
+			"start": 0.475,
+			"end": 0.588
+		},
+		{
+			"index": 2,
+			"word": "a",
+			"start": 0.588,
+			"end": 0.688
+		},
+		{
+			"index": 3,
+			"word": "small",
+			"start": 0.688,
+			"end": 1.063
+		},
+		{
+			"index": 4,
+			"word": "scene.",
+			"start": 1.063,
+			"end": 1.7
+		},
+		{
+			"index": 5,
+			"word": "Each",
+			"start": 1.838,
+			"end": 2.1
+		},
+		{
+			"index": 6,
+			"word": "element",
+			"start": 2.1,
+			"end": 2.5
+		},
+		{
+			"index": 7,
+			"word": "is",
+			"start": 2.5,
+			"end": 2.65
+		},
+		{
+			"index": 8,
+			"word": "placed",
+			"start": 2.65,
+			"end": 3.025
+		},
+		{
+			"index": 9,
+			"word": "once",
+			"start": 3.025,
+			"end": 3.375
+		},
+		{
+			"index": 10,
+			"word": "and",
+			"start": 3.375,
+			"end": 3.5
+		},
+		{
+			"index": 11,
+			"word": "gets",
+			"start": 3.5,
+			"end": 3.713
+		},
+		{
+			"index": 12,
+			"word": "an",
+			"start": 3.713,
+			"end": 3.838
+		},
+		{
+			"index": 13,
+			"word": "id:",
+			"start": 3.838,
+			"end": 4.35
+		},
+		{
+			"index": 14,
+			"word": "a",
+			"start": 4.488,
+			"end": 4.613
+		},
+		{
+			"index": 15,
+			"word": "client",
+			"start": 4.613,
+			"end": 5.025
+		},
+		{
+			"index": 16,
+			"word": "box,",
+			"start": 5.025,
+			"end": 5.525
+		},
+		{
+			"index": 17,
+			"word": "an",
+			"start": 5.6,
+			"end": 5.738
+		},
+		{
+			"index": 18,
+			"word": "API",
+			"start": 5.738,
+			"end": 6.325
+		},
+		{
+			"index": 19,
+			"word": "box,",
+			"start": 6.325,
+			"end": 6.75
+		},
+		{
+			"index": 20,
+			"word": "and",
+			"start": 6.8,
+			"end": 6.913
+		},
+		{
+			"index": 21,
+			"word": "an",
+			"start": 6.913,
+			"end": 7.025
+		},
+		{
+			"index": 22,
+			"word": "arrow",
+			"start": 7.025,
+			"end": 7.375
+		},
+		{
+			"index": 23,
+			"word": "from",
+			"start": 7.375,
+			"end": 7.575
+		},
+		{
+			"index": 24,
+			"word": "one",
+			"start": 7.575,
+			"end": 7.8
+		},
+		{
+			"index": 25,
+			"word": "to",
+			"start": 7.8,
+			"end": 7.888
+		},
+		{
+			"index": 26,
+			"word": "the",
+			"start": 7.888,
+			"end": 8.025
+		},
+		{
+			"index": 27,
+			"word": "other.",
+			"start": 8.025,
+			"end": 8.725
+		},
+		{
+			"index": 28,
+			"word": "Nothing",
+			"start": 8.9,
+			"end": 9.3
+		},
+		{
+			"index": 29,
+			"word": "here",
+			"start": 9.3,
+			"end": 9.525
+		},
+		{
+			"index": 30,
+			"word": "says",
+			"start": 9.525,
+			"end": 9.75
+		},
+		{
+			"index": 31,
+			"word": "how",
+			"start": 9.75,
+			"end": 9.925
+		},
+		{
+			"index": 32,
+			"word": "anything",
+			"start": 9.925,
+			"end": 10.3
+		},
+		{
+			"index": 33,
+			"word": "moves.",
+			"start": 10.3,
+			"end": 11.025
+		},
+		{
+			"index": 34,
+			"word": "The",
+			"start": 11.925,
+			"end": 12.025
+		},
+		{
+			"index": 35,
+			"word": "steps",
+			"start": 12.025,
+			"end": 12.375
+		},
+		{
+			"index": 36,
+			"word": "only",
+			"start": 12.375,
+			"end": 12.675
+		},
+		{
+			"index": 37,
+			"word": "say",
+			"start": 12.675,
+			"end": 12.875
+		},
+		{
+			"index": 38,
+			"word": "what",
+			"start": 12.875,
+			"end": 13.025
+		},
+		{
+			"index": 39,
+			"word": "changes.",
+			"start": 13.025,
+			"end": 13.9
+		},
+		{
+			"index": 40,
+			"word": "This",
+			"start": 14.013,
+			"end": 14.213
+		},
+		{
+			"index": 41,
+			"word": "one",
+			"start": 14.213,
+			"end": 14.35
+		},
+		{
+			"index": 42,
+			"word": "has",
+			"start": 14.35,
+			"end": 14.563
+		},
+		{
+			"index": 43,
+			"word": "two",
+			"start": 14.563,
+			"end": 14.788
+		},
+		{
+			"index": 44,
+			"word": "actions.",
+			"start": 14.788,
+			"end": 15.75
+		},
+		{
+			"index": 45,
+			"word": "Show",
+			"start": 15.913,
+			"end": 16.225
+		},
+		{
+			"index": 46,
+			"word": "makes",
+			"start": 16.225,
+			"end": 16.463
+		},
+		{
+			"index": 47,
+			"word": "the",
+			"start": 16.463,
+			"end": 16.575
+		},
+		{
+			"index": 48,
+			"word": "API",
+			"start": 16.575,
+			"end": 17.15
+		},
+		{
+			"index": 49,
+			"word": "appear,",
+			"start": 17.15,
+			"end": 17.725
+		},
+		{
+			"index": 50,
+			"word": "and",
+			"start": 17.825,
+			"end": 17.963
+		},
+		{
+			"index": 51,
+			"word": "Send",
+			"start": 17.963,
+			"end": 18.313
+		},
+		{
+			"index": 52,
+			"word": "carries",
+			"start": 18.313,
+			"end": 18.725
+		},
+		{
+			"index": 53,
+			"word": "a",
+			"start": 18.725,
+			"end": 18.813
+		},
+		{
+			"index": 54,
+			"word": "packet",
+			"start": 18.813,
+			"end": 19.275
+		},
+		{
+			"index": 55,
+			"word": "along",
+			"start": 19.275,
+			"end": 19.538
+		},
+		{
+			"index": 56,
+			"word": "the",
+			"start": 19.538,
+			"end": 19.688
+		},
+		{
+			"index": 57,
+			"word": "arrow,",
+			"start": 19.688,
+			"end": 20.175
+		},
+		{
+			"index": 58,
+			"word": "labeled",
+			"start": 20.288,
+			"end": 20.725
+		},
+		{
+			"index": 59,
+			"word": "GET.",
+			"start": 20.725,
+			"end": 21.275
+		},
+		{
+			"index": 60,
+			"word": "How",
+			"start": 21.825,
+			"end": 22
+		},
+		{
+			"index": 61,
+			"word": "long",
+			"start": 22,
+			"end": 22.25
+		},
+		{
+			"index": 62,
+			"word": "that",
+			"start": 22.25,
+			"end": 22.487
+		},
+		{
+			"index": 63,
+			"word": "takes,",
+			"start": 22.487,
+			"end": 22.95
+		},
+		{
+			"index": 64,
+			"word": "and",
+			"start": 23.025,
+			"end": 23.15
+		},
+		{
+			"index": 65,
+			"word": "how",
+			"start": 23.15,
+			"end": 23.338
+		},
+		{
+			"index": 66,
+			"word": "it",
+			"start": 23.338,
+			"end": 23.425
+		},
+		{
+			"index": 67,
+			"word": "moves,",
+			"start": 23.425,
+			"end": 23.85
+		},
+		{
+			"index": 68,
+			"word": "is",
+			"start": 23.9,
+			"end": 24.05
+		},
+		{
+			"index": 69,
+			"word": "not",
+			"start": 24.05,
+			"end": 24.275
+		},
+		{
+			"index": 70,
+			"word": "written",
+			"start": 24.275,
+			"end": 24.55
+		},
+		{
+			"index": 71,
+			"word": "down:",
+			"start": 24.55,
+			"end": 25.3
+		},
+		{
+			"index": 72,
+			"word": "the",
+			"start": 25.425,
+			"end": 25.588
+		},
+		{
+			"index": 73,
+			"word": "engine",
+			"start": 25.588,
+			"end": 26
+		},
+		{
+			"index": 74,
+			"word": "works",
+			"start": 26,
+			"end": 26.237
+		},
+		{
+			"index": 75,
+			"word": "it",
+			"start": 26.237,
+			"end": 26.325
+		},
+		{
+			"index": 76,
+			"word": "out",
+			"start": 26.325,
+			"end": 26.525
+		},
+		{
+			"index": 77,
+			"word": "from",
+			"start": 26.525,
+			"end": 26.662
+		},
+		{
+			"index": 78,
+			"word": "the",
+			"start": 26.662,
+			"end": 26.763
+		},
+		{
+			"index": 79,
+			"word": "scene's",
+			"start": 26.763,
+			"end": 27.188
+		},
+		{
+			"index": 80,
+			"word": "feel,",
+			"start": 27.188,
+			"end": 27.725
+		},
+		{
+			"index": 81,
+			"word": "which",
+			"start": 27.825,
+			"end": 28.025
+		},
+		{
+			"index": 82,
+			"word": "is",
+			"start": 28.025,
+			"end": 28.188
+		},
+		{
+			"index": 83,
+			"word": "gentle",
+			"start": 28.188,
+			"end": 28.625
+		},
+		{
+			"index": 84,
+			"word": "for",
+			"start": 28.625,
+			"end": 28.737
+		},
+		{
+			"index": 85,
+			"word": "the",
+			"start": 28.737,
+			"end": 28.825
+		},
+		{
+			"index": 86,
+			"word": "sakura",
+			"start": 28.825,
+			"end": 29.275
+		},
+		{
+			"index": 87,
+			"word": "theme.",
+			"start": 29.275,
+			"end": 30.025
+		},
+		{
+			"index": 88,
+			"word": "You",
+			"start": 30.162,
+			"end": 30.3
+		},
+		{
+			"index": 89,
+			"word": "describe",
+			"start": 30.3,
+			"end": 30.787
+		},
+		{
+			"index": 90,
+			"word": "states,",
+			"start": 30.787,
+			"end": 31.425
+		},
+		{
+			"index": 91,
+			"word": "one",
+			"start": 31.537,
+			"end": 31.825
+		},
+		{
+			"index": 92,
+			"word": "after",
+			"start": 31.825,
+			"end": 32.088
+		},
+		{
+			"index": 93,
+			"word": "another,",
+			"start": 32.088,
+			"end": 32.6
+		},
+		{
+			"index": 94,
+			"word": "and",
+			"start": 32.675,
+			"end": 32.825
+		},
+		{
+			"index": 95,
+			"word": "fanal",
+			"start": 32.825,
+			"end": 33.263
+		},
+		{
+			"index": 96,
+			"word": "animates",
+			"start": 33.263,
+			"end": 33.775
+		},
+		{
+			"index": 97,
+			"word": "between",
+			"start": 33.775,
+			"end": 34.113
+		},
+		{
+			"index": 98,
+			"word": "them.",
+			"start": 34.113,
+			"end": 34.625
+		}
+	],
+	"textHash": "5759463ee5fd4a3c",
+	"wordCount": 99,
+	"source": "generated"
+}

@@ -1,0 +1,583 @@
+{
+	"wordTimings": [
+		{
+			"index": 0,
+			"word": "With",
+			"start": 0.25,
+			"end": 0.388
+		},
+		{
+			"index": 1,
+			"word": "the",
+			"start": 0.388,
+			"end": 0.475
+		},
+		{
+			"index": 2,
+			"word": "start",
+			"start": 0.475,
+			"end": 0.775
+		},
+		{
+			"index": 3,
+			"word": "times",
+			"start": 0.775,
+			"end": 1.1
+		},
+		{
+			"index": 4,
+			"word": "known,",
+			"start": 1.1,
+			"end": 1.675
+		},
+		{
+			"index": 5,
+			"word": "compile",
+			"start": 1.775,
+			"end": 2.288
+		},
+		{
+			"index": 6,
+			"word": "walks",
+			"start": 2.288,
+			"end": 2.6
+		},
+		{
+			"index": 7,
+			"word": "through",
+			"start": 2.6,
+			"end": 2.75
+		},
+		{
+			"index": 8,
+			"word": "the",
+			"start": 2.75,
+			"end": 2.85
+		},
+		{
+			"index": 9,
+			"word": "steps",
+			"start": 2.85,
+			"end": 3.438
+		},
+		{
+			"index": 10,
+			"word": "and",
+			"start": 3.438,
+			"end": 3.563
+		},
+		{
+			"index": 11,
+			"word": "applies",
+			"start": 3.563,
+			"end": 4.013
+		},
+		{
+			"index": 12,
+			"word": "every",
+			"start": 4.013,
+			"end": 4.338
+		},
+		{
+			"index": 13,
+			"word": "action",
+			"start": 4.338,
+			"end": 4.775
+		},
+		{
+			"index": 14,
+			"word": "at",
+			"start": 4.775,
+			"end": 4.863
+		},
+		{
+			"index": 15,
+			"word": "its",
+			"start": 4.863,
+			"end": 5
+		},
+		{
+			"index": 16,
+			"word": "step's",
+			"start": 5,
+			"end": 5.3
+		},
+		{
+			"index": 17,
+			"word": "start,",
+			"start": 5.3,
+			"end": 5.9
+		},
+		{
+			"index": 18,
+			"word": "or",
+			"start": 6.038,
+			"end": 6.175
+		},
+		{
+			"index": 19,
+			"word": "a",
+			"start": 6.175,
+			"end": 6.25
+		},
+		{
+			"index": 20,
+			"word": "little",
+			"start": 6.25,
+			"end": 6.525
+		},
+		{
+			"index": 21,
+			"word": "later",
+			"start": 6.525,
+			"end": 6.875
+		},
+		{
+			"index": 22,
+			"word": "when",
+			"start": 6.875,
+			"end": 7.013
+		},
+		{
+			"index": 23,
+			"word": "an",
+			"start": 7.013,
+			"end": 7.138
+		},
+		{
+			"index": 24,
+			"word": "After",
+			"start": 7.138,
+			"end": 7.5
+		},
+		{
+			"index": 25,
+			"word": "delays",
+			"start": 7.5,
+			"end": 7.963
+		},
+		{
+			"index": 26,
+			"word": "it.",
+			"start": 7.963,
+			"end": 8.55
+		},
+		{
+			"index": 27,
+			"word": "An",
+			"start": 8.713,
+			"end": 8.888
+		},
+		{
+			"index": 28,
+			"word": "action",
+			"start": 8.888,
+			"end": 9.338
+		},
+		{
+			"index": 29,
+			"word": "never",
+			"start": 9.338,
+			"end": 9.675
+		},
+		{
+			"index": 30,
+			"word": "moves",
+			"start": 9.675,
+			"end": 10.013
+		},
+		{
+			"index": 31,
+			"word": "anything",
+			"start": 10.013,
+			"end": 10.425
+		},
+		{
+			"index": 32,
+			"word": "by",
+			"start": 10.425,
+			"end": 10.6
+		},
+		{
+			"index": 33,
+			"word": "itself.",
+			"start": 10.6,
+			"end": 11.35
+		},
+		{
+			"index": 34,
+			"word": "It",
+			"start": 11.825,
+			"end": 11.95
+		},
+		{
+			"index": 35,
+			"word": "adds",
+			"start": 11.95,
+			"end": 12.188
+		},
+		{
+			"index": 36,
+			"word": "a",
+			"start": 12.188,
+			"end": 12.288
+		},
+		{
+			"index": 37,
+			"word": "key",
+			"start": 12.288,
+			"end": 12.525
+		},
+		{
+			"index": 38,
+			"word": "to",
+			"start": 12.525,
+			"end": 12.612
+		},
+		{
+			"index": 39,
+			"word": "a",
+			"start": 12.612,
+			"end": 12.675
+		},
+		{
+			"index": 40,
+			"word": "track:",
+			"start": 12.675,
+			"end": 13.325
+		},
+		{
+			"index": 41,
+			"word": "from",
+			"start": 13.45,
+			"end": 13.612
+		},
+		{
+			"index": 42,
+			"word": "this",
+			"start": 13.612,
+			"end": 13.8
+		},
+		{
+			"index": 43,
+			"word": "moment,",
+			"start": 13.8,
+			"end": 14.25
+		},
+		{
+			"index": 44,
+			"word": "head",
+			"start": 14.325,
+			"end": 14.55
+		},
+		{
+			"index": 45,
+			"word": "for",
+			"start": 14.55,
+			"end": 14.663
+		},
+		{
+			"index": 46,
+			"word": "this",
+			"start": 14.663,
+			"end": 14.85
+		},
+		{
+			"index": 47,
+			"word": "value,",
+			"start": 14.85,
+			"end": 15.25
+		},
+		{
+			"index": 48,
+			"word": "on",
+			"start": 15.288,
+			"end": 15.388
+		},
+		{
+			"index": 49,
+			"word": "this",
+			"start": 15.388,
+			"end": 15.525
+		},
+		{
+			"index": 50,
+			"word": "spring.",
+			"start": 15.525,
+			"end": 16.225
+		},
+		{
+			"index": 51,
+			"word": "Show",
+			"start": 17.2,
+			"end": 17.4
+		},
+		{
+			"index": 52,
+			"word": "keys",
+			"start": 17.4,
+			"end": 17.663
+		},
+		{
+			"index": 53,
+			"word": "the",
+			"start": 17.663,
+			"end": 17.775
+		},
+		{
+			"index": 54,
+			"word": "element's",
+			"start": 17.775,
+			"end": 18.2
+		},
+		{
+			"index": 55,
+			"word": "presence",
+			"start": 18.2,
+			"end": 18.625
+		},
+		{
+			"index": 56,
+			"word": "towards",
+			"start": 18.625,
+			"end": 18.975
+		},
+		{
+			"index": 57,
+			"word": "one,",
+			"start": 18.975,
+			"end": 19.45
+		},
+		{
+			"index": 58,
+			"word": "so",
+			"start": 19.55,
+			"end": 19.7
+		},
+		{
+			"index": 59,
+			"word": "it",
+			"start": 19.7,
+			"end": 19.863
+		},
+		{
+			"index": 60,
+			"word": "fades",
+			"start": 19.863,
+			"end": 20.375
+		},
+		{
+			"index": 61,
+			"word": "and",
+			"start": 20.375,
+			"end": 20.513
+		},
+		{
+			"index": 62,
+			"word": "settles",
+			"start": 20.513,
+			"end": 20.9
+		},
+		{
+			"index": 63,
+			"word": "in.",
+			"start": 20.9,
+			"end": 21.525
+		},
+		{
+			"index": 64,
+			"word": "Move",
+			"start": 21.725,
+			"end": 22.05
+		},
+		{
+			"index": 65,
+			"word": "keys",
+			"start": 22.05,
+			"end": 22.288
+		},
+		{
+			"index": 66,
+			"word": "its",
+			"start": 22.288,
+			"end": 22.475
+		},
+		{
+			"index": 67,
+			"word": "x",
+			"start": 22.475,
+			"end": 22.85
+		},
+		{
+			"index": 68,
+			"word": "and",
+			"start": 22.85,
+			"end": 22.975
+		},
+		{
+			"index": 69,
+			"word": "y",
+			"start": 22.975,
+			"end": 23.2
+		},
+		{
+			"index": 70,
+			"word": "towards",
+			"start": 23.2,
+			"end": 23.538
+		},
+		{
+			"index": 71,
+			"word": "the",
+			"start": 23.538,
+			"end": 23.625
+		},
+		{
+			"index": 72,
+			"word": "new",
+			"start": 23.625,
+			"end": 23.8
+		},
+		{
+			"index": 73,
+			"word": "place.",
+			"start": 23.8,
+			"end": 24.45
+		},
+		{
+			"index": 74,
+			"word": "When",
+			"start": 24.95,
+			"end": 25.075
+		},
+		{
+			"index": 75,
+			"word": "compile",
+			"start": 25.075,
+			"end": 25.5
+		},
+		{
+			"index": 76,
+			"word": "returns,",
+			"start": 25.5,
+			"end": 26.275
+		},
+		{
+			"index": 77,
+			"word": "every",
+			"start": 26.375,
+			"end": 26.675
+		},
+		{
+			"index": 78,
+			"word": "element,",
+			"start": 26.675,
+			"end": 27.175
+		},
+		{
+			"index": 79,
+			"word": "arrow",
+			"start": 27.287,
+			"end": 27.638
+		},
+		{
+			"index": 80,
+			"word": "and",
+			"start": 27.638,
+			"end": 27.75
+		},
+		{
+			"index": 81,
+			"word": "packet",
+			"start": 27.75,
+			"end": 28.15
+		},
+		{
+			"index": 82,
+			"word": "has",
+			"start": 28.15,
+			"end": 28.313
+		},
+		{
+			"index": 83,
+			"word": "its",
+			"start": 28.313,
+			"end": 28.475
+		},
+		{
+			"index": 84,
+			"word": "tracks,",
+			"start": 28.475,
+			"end": 29.15
+		},
+		{
+			"index": 85,
+			"word": "and",
+			"start": 29.225,
+			"end": 29.338
+		},
+		{
+			"index": 86,
+			"word": "the",
+			"start": 29.338,
+			"end": 29.438
+		},
+		{
+			"index": 87,
+			"word": "sounds",
+			"start": 29.438,
+			"end": 29.825
+		},
+		{
+			"index": 88,
+			"word": "have",
+			"start": 29.825,
+			"end": 30.013
+		},
+		{
+			"index": 89,
+			"word": "their",
+			"start": 30.013,
+			"end": 30.188
+		},
+		{
+			"index": 90,
+			"word": "cues.",
+			"start": 30.188,
+			"end": 31.05
+		},
+		{
+			"index": 91,
+			"word": "Nothing",
+			"start": 31.2,
+			"end": 31.625
+		},
+		{
+			"index": 92,
+			"word": "has",
+			"start": 31.625,
+			"end": 31.8
+		},
+		{
+			"index": 93,
+			"word": "been",
+			"start": 31.8,
+			"end": 32
+		},
+		{
+			"index": 94,
+			"word": "drawn",
+			"start": 32,
+			"end": 32.375
+		},
+		{
+			"index": 95,
+			"word": "yet.",
+			"start": 32.375,
+			"end": 32.9
+		}
+	],
+	"textHash": "d2c4728d44f7d5af",
+	"wordCount": 96,
+	"source": "generated"
+}
