@@ -3,6 +3,10 @@ import { ArrowDownIcon } from "@phosphor-icons/react"
 import { motion } from "motion/react"
 import { useCallback } from "react"
 import { hoverSessionAtom, optionHeldAtom, overrideTooltipAtom } from "@/atoms/cursor"
+import { STANDALONE } from "@/lib/standalone"
+
+/** A single-file lesson has no home page; its last prompt starts it over (see `finishCourse` in useAudioController) */
+const HOME_LABEL = STANDALONE ? "Watch Again" : "Go Home"
 
 interface SpacePromptProps {
 	variant: "begin" | "continue" | "home"
@@ -20,7 +24,7 @@ export function SpacePrompt({ variant, onClick }: SpacePromptProps) {
 			if (variant === "begin" || optionHeld) return
 			e.stopPropagation()
 			setHoverSession({ type: "inactive" })
-			const label = variant === "home" ? "Go Home" : "Continue"
+			const label = variant === "home" ? HOME_LABEL : "Continue"
 			setOverrideTooltip({ icon: <ArrowDownIcon size={14} weight="bold" />, label })
 		},
 		[variant, optionHeld, setHoverSession, setOverrideTooltip],
@@ -36,7 +40,7 @@ export function SpacePrompt({ variant, onClick }: SpacePromptProps) {
 	)
 
 	const isBegin = variant === "begin"
-	const displayText = variant === "home" ? "go home" : variant
+	const displayText = variant === "home" ? HOME_LABEL.toLowerCase() : variant
 
 	return (
 		<motion.div

@@ -12,6 +12,7 @@ import { SectionFiles } from "@/components/chapters/review/SectionFiles"
 import { SpacePrompt } from "@/components/chapters/SpacePrompt"
 import { NarratedSection } from "@/components/narrated/NarratedText"
 import { useClickSound } from "@/hooks/useClickSound"
+import { STANDALONE } from "@/lib/standalone"
 import { appSounds } from "@/sounds/AppSounds"
 
 interface SectionRowProps {
@@ -89,7 +90,7 @@ export const SectionRow = memo(function SectionRow({
 			lastClickTimeRef.current = now
 
 			// Option+click: copy deep link to clipboard
-			if (event.altKey) {
+			if (event.altKey && !STANDALONE) {
 				event.preventDefault()
 				const url = `${window.location.origin}/chapters/${chapter}?section=${section.id}`
 				navigator.clipboard.writeText(url).catch(console.error)

@@ -105,6 +105,8 @@ export interface ChapterDef {
 	readonly source?: ReviewSource
 	/** Suggested order for reading the diff, one note per file (see `docs/review-guides.md`) */
 	readonly reviewOrder?: readonly ReviewStep[]
+	/** An agent wrote the lesson. Exported lessons say so (see `docs/pr-lessons.md`). */
+	readonly generated?: boolean
 }
 
 // ============================================================================
@@ -133,8 +135,14 @@ export type FileRefInput = string | FileRef
  * (links go to the file at that commit or branch).
  */
 export type ReviewSource =
-	| { readonly pullRequest: string; readonly repository?: never; readonly ref?: never }
-	| { readonly repository: string; readonly ref: string; readonly pullRequest?: never }
+	| {
+			readonly pullRequest: string
+			/** Full SHA of the pull request's head when the lesson was written: the version it describes */
+			readonly commit?: string
+			readonly repository?: never
+			readonly ref?: never
+	  }
+	| { readonly repository: string; readonly ref: string; readonly pullRequest?: never; readonly commit?: never }
 
 /** One file in the suggested reading order of the diff */
 export interface ReviewStep {
@@ -219,6 +227,7 @@ export function chapter(
 		comingSoon?: boolean
 		order?: number
 		language?: CodeLanguage
+		generated?: boolean
 	} & ReviewGuideOptions,
 ): ChapterDef {
 	return { id: ChapterId.make(id), title, items, ...options }

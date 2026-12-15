@@ -36,6 +36,8 @@ export type ParsedSource =
 			readonly owner: string
 			readonly repo: string
 			readonly number: number
+			/** The head commit the lesson describes */
+			readonly commit?: string
 	  }
 	| {
 			readonly kind: "repository"
@@ -106,6 +108,9 @@ export function parseSource(source: ReviewSource): ParsedSource {
 				`source.pullRequest must look like https://github.com/<owner>/<repo>/pull/<number>, got "${source.pullRequest}"`,
 			)
 		}
+		if (source.commit !== undefined && !/^[0-9a-f]{40}$/.test(source.commit)) {
+			throw new Error(`source.commit must be a full commit SHA (40 lowercase hex digits), got "${source.commit}"`)
+		}
 		const { origin, owner, repo } = parsed
 		return {
 			kind: "pullRequest",
@@ -113,6 +118,7 @@ export function parseSource(source: ReviewSource): ParsedSource {
 			owner,
 			repo,
 			number: Number(number),
+			...(source.commit && { commit: source.commit }),
 		}
 	}
 

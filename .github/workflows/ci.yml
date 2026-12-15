@@ -42,3 +42,5 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       - run: bun run build
+      - name: Build the player of exported lessons
+        run: bunx vite build --config vite.standalone.config.ts

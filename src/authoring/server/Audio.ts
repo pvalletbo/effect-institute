@@ -82,6 +82,8 @@ export class Audio extends Context.Service<
 			output: string,
 			options: ProcessOptions,
 		) => Effect.Effect<ProcessResult, AudioError>
+		/** Re-encode finished narration at a lower bitrate (e.g. `"32k"`), for pages that embed it. */
+		readonly compress: (input: string, output: string, bitrate: string) => Effect.Effect<void, AudioError>
 		/** Duration of an audio file in seconds. */
 		readonly duration: (file: string) => Effect.Effect<number, AudioError>
 		/** The installed ffmpeg version line, or None when ffmpeg is not on PATH. */
@@ -208,12 +210,17 @@ export class Audio extends Context.Service<
 					),
 			)
 
+			const compress = (input: string, output: string, bitrate: string) =>
+				ffmpeg(["-i", input, "-vn", "-ac", "1", "-c:a", "libopus", "-b:a", bitrate, "-f", "webm", output]).pipe(
+					Effect.asVoid,
+				)
+
 			const ffmpegVersion = run({ command: "ffmpeg", args: ["-version"] }, "ffmpeg").pipe(
 				Effect.map(({ stdout }) => Option.some(stdout.split("\n")[0] ?? "ffmpeg")),
 				Effect.orElseSucceed(() => Option.none<string>()),
 			)
 
-			return Audio.of({ process, duration, ffmpegVersion })
+			return Audio.of({ process, compress, duration, ffmpegVersion })
 		}),
 	)
 }

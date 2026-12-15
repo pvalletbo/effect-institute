@@ -1,0 +1,7 @@
+/*
+ * The lesson fills its frame, within limits. A frame that takes its height from its content would otherwise
+ * collapse (the player has no height of its own) or, if it adds a margin each time, never stop growing.
+ */
+:root {
+	--app-height: clamp(600px, 100dvh, 1200px);
+}

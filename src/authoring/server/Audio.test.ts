@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from "node:child_process"
-import { existsSync, mkdtempSync, rmSync } from "node:fs"
+import { existsSync, mkdtempSync, rmSync, statSync } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
 import { NodeServices } from "@effect/platform-node"
@@ -135,6 +135,23 @@ describe.skipIf(!hasFfmpeg)("Audio.process (ffmpeg)", () => {
 				const audio = yield* Audio
 				const result = yield* audio.process(input, output, { voice: false })
 				expect(result.durationSeconds).toBeGreaterThan(4.8)
+			}).pipe(Effect.provide(layerWith({}))),
+		30_000,
+	)
+
+	it.effect(
+		"compresses narration to smaller mono Opus WebM of the same length",
+		() =>
+			Effect.gen(function* () {
+				const input = path.join(dir, "take4.webm")
+				const output = path.join(dir, "small.webm")
+				synthesizeTake(input)
+				const audio = yield* Audio
+				yield* audio.compress(input, output, "16k")
+				const { streams, format } = probe(output)
+				expect(streams[0]).toMatchObject({ codec_name: "opus", channels: 1 })
+				expect(Number(format.duration)).toBeCloseTo(yield* audio.duration(input), 1)
+				expect(statSync(output).size).toBeLessThan(statSync(input).size / 2)
 			}).pipe(Effect.provide(layerWith({}))),
 		30_000,
 	)

@@ -36,6 +36,7 @@ import { useNarrationHmr } from "@/hooks/useNarrationHmr"
 import { usePreloadComponents } from "@/hooks/usePreloadComponents"
 import { browserStorage } from "@/lib/browser-storage"
 import { fetchChapterManifest, fetchChapterSections } from "@/lib/content/delivery"
+import { STANDALONE } from "@/lib/standalone"
 import type { ChapterManifest, SectionData } from "@/lib/tooling/types"
 
 // Cache lastSection values at module load time, BEFORE kvs atoms can overwrite them
@@ -320,7 +321,8 @@ export function ChapterPage({ chapter, manifest: preloadedManifest }: ChapterPag
 			setLastChapter(chapter)
 			navigate({ to: "/" })
 		},
-		onScrollAttempt: handleScrollAttempt,
+		// In a frame, the wheel scrolls the page around the lesson: not an attempt to navigate it
+		...(!STANDALONE && { onScrollAttempt: handleScrollAttempt }),
 	})
 
 	if (error) {

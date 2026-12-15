@@ -14,12 +14,15 @@ import { Layer, ManagedRuntime } from "effect"
 import { KeyValueStore } from "effect/persistence"
 import { Atom } from "effect/reactivity"
 import { browserStorage } from "@/lib/browser-storage"
+import { STANDALONE } from "@/lib/standalone"
+import { embeddedAudioPlayerLayer } from "@/standalone/EmbeddedAudioPlayer"
 import { AudioPlayer, ProgressService, WakeLockService } from "./services"
 
 // Without localStorage (a sandboxed frame, blocked site data), settings and progress last as long as the page
 const StorageLive = browserStorage() ? BrowserKeyValueStore.layerLocalStorage : KeyValueStore.layerMemory
+const PlayerLive = STANDALONE ? embeddedAudioPlayerLayer : AudioPlayer.layer
 
-const FrontendBase = Layer.mergeAll(StorageLive, AudioPlayer.layer)
+const FrontendBase = Layer.mergeAll(StorageLive, PlayerLive)
 
 const FrontendLive = Layer.mergeAll(ProgressService.layer, WakeLockService.layer).pipe(Layer.provideMerge(FrontendBase))
 

@@ -46,6 +46,8 @@ import {
 	sectionsAtom,
 } from "@/atoms/narration"
 import { markCompletedAtom } from "@/atoms/progress"
+import { reviewGuideOpenAtom } from "@/components/chapters/review/reviewGuideState"
+import { STANDALONE } from "@/lib/standalone"
 import { appSounds } from "@/sounds/AppSounds"
 
 export function useAudioController() {
@@ -237,11 +239,24 @@ export function useAudioController() {
 	}, [nextChapter, navigate, cancelDelayedPlay])
 
 	const setLastChapter = useAtomSet(lastChapterAtom)
-	const goHome = useCallback(() => {
+	const setReviewGuideOpen = useAtomSet(reviewGuideOpenAtom)
+	/** At the end of the last chapter: back to the chapter list, or from the top in a single-file lesson */
+	const finishCourse = useCallback(() => {
 		cancelDelayedPlay()
-		setLastChapter(chapter)
-		navigate({ to: "/" })
-	}, [navigate, chapter, setLastChapter, cancelDelayedPlay])
+		if (!STANDALONE) {
+			setLastChapter(chapter)
+			navigate({ to: "/" })
+			return
+		}
+		// It opened by itself at the end, over the narration
+		setReviewGuideOpen(false)
+		if (activeIndex === 0) {
+			restart()
+		} else {
+			playAfterNavRef.current = true
+			startTransition(() => setGoToSection(0))
+		}
+	}, [navigate, chapter, setLastChapter, setReviewGuideOpen, cancelDelayedPlay, activeIndex, restart, setGoToSection])
 
 	// Combined action: if finished, advance and play; otherwise toggle
 	// Play sound only when a prompt is visible (begin, continue, next chapter, home)
@@ -255,9 +270,8 @@ export function useAudioController() {
 			appSounds.playKeyPress()
 			goToNextChapter()
 		} else if (isFinished && !canGoNext && !canGoNextChapter && courseManifestLoaded) {
-			// End of all available chapters, go home
 			appSounds.playKeyPress()
-			goHome()
+			finishCourse()
 		} else if (isFinished && !canGoNext && !courseManifestLoaded) {
 			fetchCourseManifest()
 		} else {
@@ -273,7 +287,7 @@ export function useAudioController() {
 		courseManifestLoaded,
 		continueToNext,
 		goToNextChapter,
-		goHome,
+		finishCourse,
 		toggle,
 		showBeginPrompt,
 		fetchCourseManifest,
@@ -295,6 +309,7 @@ export function useAudioController() {
 		goToNextChapter,
 		canGoNextChapter,
 		nextChapter,
+		finishCourse,
 	}
 }
 

@@ -24,6 +24,7 @@ import { Slider } from "@/components/ui/slider"
 import { useClickSound } from "@/hooks/useClickSound"
 import { usePlaybackRateControls } from "@/hooks/usePlaybackRateControls"
 import { useVolumeControls } from "@/hooks/useVolumeControls"
+import { STANDALONE } from "@/lib/standalone"
 import { NavIconButton } from "../NavIconButton"
 import { NavDropdownContent, NavDropdownItem } from "./NavDropdown"
 
@@ -97,29 +98,33 @@ export function HeaderMenu({ openFeedback }: HeaderMenuProps) {
 					<Slider value={[volume]} onValueChange={([v]) => setVolume(v)} min={0} max={1} step={0.01} />
 				</div>
 
-				<DropdownMenuSeparator className="bg-[var(--border-subtle)]" />
-				<NavDropdownItem asChild className="text-white/80 hover:text-white">
-					<Link to="/hotkeys" onClick={playClick}>
-						<KeyboardIcon size={16} weight="bold" />
-						<span>Hotkeys</span>
-					</Link>
-				</NavDropdownItem>
-				<NavDropdownItem
-					onSelect={() => {
-						playClick()
-						openFeedback()
-					}}
-					className="text-white/80 hover:text-white"
-				>
-					<ChatCenteredDotsIcon size={16} weight="bold" />
-					<span>Feedback</span>
-				</NavDropdownItem>
-				<NavDropdownItem asChild className="text-white/80 hover:text-white">
-					<a href={DISCORD_URL} target="_blank" rel="noopener noreferrer" onClick={playClick}>
-						<DiscordLogoIcon size={16} weight="fill" />
-						<span>Discord</span>
-					</a>
-				</NavDropdownItem>
+				{!STANDALONE && (
+					<>
+						<DropdownMenuSeparator className="bg-[var(--border-subtle)]" />
+						<NavDropdownItem asChild className="text-white/80 hover:text-white">
+							<Link to="/hotkeys" onClick={playClick}>
+								<KeyboardIcon size={16} weight="bold" />
+								<span>Hotkeys</span>
+							</Link>
+						</NavDropdownItem>
+						<NavDropdownItem
+							onSelect={() => {
+								playClick()
+								openFeedback()
+							}}
+							className="text-white/80 hover:text-white"
+						>
+							<ChatCenteredDotsIcon size={16} weight="bold" />
+							<span>Feedback</span>
+						</NavDropdownItem>
+						<NavDropdownItem asChild className="text-white/80 hover:text-white">
+							<a href={DISCORD_URL} target="_blank" rel="noopener noreferrer" onClick={playClick}>
+								<DiscordLogoIcon size={16} weight="fill" />
+								<span>Discord</span>
+							</a>
+						</NavDropdownItem>
+					</>
+				)}
 				<DropdownMenuSeparator className="bg-[var(--border-subtle)]" />
 				<NavDropdownItem
 					onSelect={() => {

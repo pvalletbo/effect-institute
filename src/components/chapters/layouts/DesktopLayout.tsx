@@ -1,16 +1,17 @@
 import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react"
 import { LinkIcon } from "@phosphor-icons/react"
-import { useNavigate } from "@tanstack/react-router"
 import { AnimatePresence, motion } from "motion/react"
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { playbackStateAtom } from "@/atoms/audioPlayer"
 import { hoverSessionAtom, optionHeldAtom, overrideTooltipAtom } from "@/atoms/cursor"
-import { activeIndexAtom, lastChapterAtom, type SectionData } from "@/atoms/narration"
+import { activeIndexAtom, type SectionData } from "@/atoms/narration"
 import { outlineModeAtom } from "@/atoms/outline"
 import { responsiveSettingsAtom } from "@/atoms/responsiveSettings"
 import type { AudioController } from "@/hooks/useAudioController"
 import { useClickSound } from "@/hooks/useClickSound"
 import { useDesktopLayoutScroll } from "@/hooks/useDesktopLayoutScroll"
+import { STANDALONE } from "@/lib/standalone"
+import { LessonSubject } from "@/standalone/LessonSubject"
 import { FooterLinks } from "../../FooterLinks"
 import { CompletionRingPortal } from "../../narrated/CompletionRingPortal"
 import { PulsingDotGrid } from "../backgrounds/PulsingDotGrid"
@@ -18,6 +19,7 @@ import { CodePanel } from "../code-panel/CodePanel"
 import { NAV_BAR_HEIGHT } from "../constants"
 import { StickyGroupHeader } from "../group-headers/StickyGroupHeader"
 import { ChapterTitleBar } from "../header/ChapterTitleBar"
+import { TapToStart } from "../phone/PhoneChrome"
 import { DesktopReviewGuide } from "../review/DesktopReviewGuide"
 import { ReviewGuideButton } from "../review/ReviewGuideButton"
 import { GroupOutline } from "./GroupOutline"
@@ -50,7 +52,6 @@ export function DesktopLayout({
 }: DesktopLayoutProps) {
 	const activeIndex = useAtomValue(activeIndexAtom)
 	const [outlineMode, setOutlineMode] = useAtom(outlineModeAtom)
-	const navigate = useNavigate()
 	const playClick = useClickSound()
 	const playbackState = useAtomValue(playbackStateAtom)
 	const [, setHoverSession] = useAtom(hoverSessionAtom)
@@ -64,7 +65,19 @@ export function DesktopLayout({
 	const setOverrideTooltip = useAtomSet(overrideTooltipAtom)
 	const setOptionHeld = useAtomSet(optionHeldAtom)
 
+	// A frame gets no key presses until it has been clicked, so a single-file lesson asks for a click instead of Space
+	const [started, setStarted] = useState(!STANDALONE)
 	useEffect(() => {
+		if (playbackState === "playing") setStarted(true)
+	}, [playbackState])
+	const handleStart = useCallback(() => {
+		setStarted(true)
+		controller.toggle()
+	}, [controller])
+
+	useEffect(() => {
+		// Sections of a single-file lesson have no URL to copy
+		if (STANDALONE) return
 		const handleKeyDown = (e: KeyboardEvent) => {
 			if (e.key === "Alt") {
 				setOptionHeld(true)
@@ -167,13 +180,9 @@ export function DesktopLayout({
 		clickAnd(() => controller?.goToNextChapter?.())
 	}, [clickAnd, controller])
 
-	const setLastChapter = useAtomSet(lastChapterAtom)
 	const handleGoHome = useCallback(() => {
-		clickAnd(() => {
-			setLastChapter(chapter)
-			navigate({ to: "/" })
-		})
-	}, [clickAnd, navigate, setLastChapter, chapter])
+		clickAnd(() => controller?.finishCourse?.())
+	}, [clickAnd, controller])
 
 	const handleRowMouseEnter = useCallback(
 		(index: number) => {
@@ -202,7 +211,7 @@ export function DesktopLayout({
 
 	return (
 		<div
-			className="h-screen bg-black flex justify-center"
+			className="h-[var(--app-height,100vh)] bg-black flex justify-center"
 			style={
 				{
 					"--left-text-size": `${fontSize}px`,
@@ -326,12 +335,28 @@ export function DesktopLayout({
 									<AuthoringBar chapter={chapter} sectionId={activeSection.id} />
 								</Suspense>
 							) : null}
-							<FooterLinks uppercase />
+							{STANDALONE ? (
+								<LessonSubject className="min-w-0 truncate px-4 text-xs text-white/50 uppercase tracking-wide" />
+							) : (
+								<FooterLinks uppercase />
+							)}
 						</div>
 					</div>
 				)}
 
 				<CompletionRingPortal />
+
+				<AnimatePresence>
+					{!started && (
+						<TapToStart
+							title={chapterTitle}
+							sectionLabel={`Section ${activeIndex + 1} of ${sections.length}`}
+							hint="Click to start · sound on"
+							top="0px"
+							onStart={handleStart}
+						/>
+					)}
+				</AnimatePresence>
 			</div>
 		</div>
 	)

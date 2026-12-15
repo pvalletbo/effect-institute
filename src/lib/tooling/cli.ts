@@ -9,14 +9,17 @@
 import { NodeRuntime, NodeServices } from "@effect/platform-node"
 import { Console, Effect, Layer } from "effect"
 import { Command } from "effect/cli"
+import { Audio } from "@/authoring/server/Audio"
 import { Narration } from "@/authoring/server/Narration"
 import { CourseService } from "@/backend/services"
 import { AppConfig } from "@/backend/services/AppConfig"
 import { alignCmd } from "./commands/align"
 import { buildCmd } from "./commands/build"
 import { doctorCmd } from "./commands/doctor"
+import { exportCmd } from "./commands/export"
 import { generateCmd } from "./commands/generate"
 import { newCmd } from "./commands/new"
+import { publishCmd } from "./commands/publish"
 import { readCmd } from "./commands/read"
 import { recordCmd } from "./commands/record"
 import { statsCmd } from "./commands/stats"
@@ -36,6 +39,8 @@ const mainCmd = Command.make("narrate").pipe(
 		alignCmd,
 		generateCmd,
 		doctorCmd,
+		exportCmd,
+		publishCmd,
 	]),
 )
 
@@ -43,6 +48,7 @@ const mainCmd = Command.make("narrate").pipe(
 const CliLive = Layer.mergeAll(
 	CourseService.defaultLayer,
 	Narration.defaultLayer,
+	Audio.layer.pipe(Layer.provide(NodeServices.layer)),
 	AppConfig.defaultLayer,
 	NodeServices.layer,
 )

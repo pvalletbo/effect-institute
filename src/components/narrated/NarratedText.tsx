@@ -1,11 +1,12 @@
 import { useAtomSet, useAtomValue } from "@effect/atom-react"
-import { ArrowRightIcon, ArrowSquareOutIcon, BookOpenIcon } from "@phosphor-icons/react"
+import { ArrowRightIcon, ArrowSquareOutIcon, BookOpenIcon, CheckIcon } from "@phosphor-icons/react"
 import { Atom, AsyncResult as Result } from "effect/reactivity"
 import { motion } from "motion/react"
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { audioStateAtom, recentSeekAtom, seekToAtom } from "@/atoms/audioPlayer"
 import { optionHeldAtom, overrideTooltipAtom } from "@/atoms/cursor"
 import type { SectionData } from "@/atoms/narration"
+import { openLink } from "@/lib/open-link"
 import type { WordStyle, WordTiming } from "@/lib/tooling/types"
 
 export type { WordStyle, WordTiming }
@@ -303,7 +304,7 @@ const Word = memo(function Word({
 		if (hasLink && word.link) {
 			e.preventDefault()
 			e.stopPropagation()
-			window.open(word.link, "_blank", "noopener,noreferrer")
+			if (openLink(word.link) === "copied") setOverride({ label: "Link copied", icon: <CheckIcon size={14} /> })
 		}
 	}
 

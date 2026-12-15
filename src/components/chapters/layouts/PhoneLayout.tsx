@@ -147,7 +147,7 @@ export function PhoneLayout({ chapter, chapterTitle, sections, activeSection, co
 
 	const rootStyle = {
 		...SAFE_AREA,
-		height: "100dvh",
+		height: "var(--app-height, 100dvh)",
 		"--code-text-size": `${fontSize}px`,
 		"--code-line-height": lineHeightRatio,
 		"--code-line-height-px": `${lineHeightPx}px`,

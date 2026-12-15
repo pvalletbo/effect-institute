@@ -1,5 +1,6 @@
 import { useAtomValue } from "@effect/atom-react"
 import {
+	ArrowCounterClockwiseIcon,
 	ArrowRightIcon,
 	CheckIcon,
 	ClosedCaptioningIcon,
@@ -19,7 +20,9 @@ import { type ReactNode, useMemo } from "react"
 import { audioStateAtom, type PlaybackState } from "@/atoms/audioPlayer"
 import { completedSectionsAtom } from "@/atoms/narration"
 import { useClickSound } from "@/hooks/useClickSound"
+import { STANDALONE } from "@/lib/standalone"
 import { cn } from "@/lib/utils"
+import { LessonSubject } from "@/standalone/LessonSubject"
 import type { PhoneVisual } from "./visualSchedule"
 
 /** Square touch target: at least 44 px, Apple's minimum */
@@ -67,7 +70,7 @@ export function PhoneTopBar({
 			>
 				<HouseIcon size={18} weight="fill" />
 			</Link>
-			<div className="flex-1 min-w-0 px-1 leading-tight">
+			<div className={cn("flex-1 min-w-0 leading-tight", STANDALONE ? "px-4" : "px-1")}>
 				<h1 className="truncate text-[11px] font-bold uppercase tracking-wider text-white/80">{title}</h1>
 				{subtitle ? (
 					<p className="truncate text-[10px] uppercase tracking-wider text-white/40" data-phone-group>
@@ -299,6 +302,8 @@ export function Transport({
 			<SkipForwardIcon size={compact ? 22 : 28} weight="fill" />
 		) : finishedAction === "nextChapter" ? (
 			<ArrowRightIcon size={compact ? 22 : 28} weight="bold" />
+		) : STANDALONE ? (
+			<ArrowCounterClockwiseIcon size={compact ? 22 : 28} weight="bold" />
 		) : (
 			<CheckIcon size={compact ? 22 : 28} weight="bold" />
 		)
@@ -313,7 +318,9 @@ export function Transport({
 				? "Next section"
 				: finishedAction === "nextChapter"
 					? "Next chapter"
-					: "Back to chapters"
+					: STANDALONE
+						? "Watch again"
+						: "Back to chapters"
 			: "Play"
 
 	const main = compact ? 52 : 68
@@ -378,11 +385,13 @@ export function Transport({
 export function TapToStart({
 	title,
 	sectionLabel,
+	hint = "Tap to start · sound on",
 	top,
 	onStart,
 }: {
 	title: string
 	sectionLabel: string
+	hint?: string
 	/** Where the overlay starts, so the top bar (home, captions) stays usable */
 	top: string
 	onStart: () => void
@@ -395,18 +404,23 @@ export function TapToStart({
 			animate={{ opacity: 1 }}
 			exit={{ opacity: 0, transition: { duration: 0.2 } }}
 			style={{ top }}
-			className="absolute inset-x-0 bottom-0 z-50 flex flex-col items-center justify-center gap-6 px-8 text-center bg-black/80 backdrop-blur-sm [touch-action:manipulation] [-webkit-tap-highlight-color:transparent]"
+			className={cn(
+				"absolute inset-x-0 bottom-0 z-50 flex flex-col items-center justify-center gap-6 px-8 text-center backdrop-blur-sm [touch-action:manipulation] [-webkit-tap-highlight-color:transparent]",
+				// A frame is short, so the player's own text would sit right behind this one
+				STANDALONE ? "bg-black/95" : "bg-black/80",
+			)}
 			aria-label={`Start ${title}`}
 			data-phone-tap-to-start
 		>
 			<div className="space-y-2">
 				<p className="text-[10px] uppercase tracking-[0.2em] text-white/45">{sectionLabel}</p>
 				<p className="text-base font-bold uppercase tracking-wider text-white/90 text-balance">{title}</p>
+				{STANDALONE ? <LessonSubject className="block text-xs text-white/60" /> : null}
 			</div>
 			<span className="flex items-center justify-center size-20 rounded-full bg-[var(--color-text)] text-black">
 				<PlayIcon size={34} weight="fill" className="translate-x-[2px]" />
 			</span>
-			<p className="text-xs text-white/50">Tap to start · sound on</p>
+			<p className="text-xs text-white/50">{hint}</p>
 		</motion.button>
 	)
 }

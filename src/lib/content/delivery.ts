@@ -12,10 +12,20 @@ const decodeCourseManifest = Schema.decodeUnknownSync(CourseManifest)
 const decodeChapterManifest = Schema.decodeUnknownSync(ChapterManifest)
 const decodeSectionData = Schema.decodeUnknownSync(SectionData)
 
+/** Reads a content URL. The response only needs a status and a JSON body. */
+export type ContentFetch = (url: string, init?: RequestInit) => Promise<Response>
+
 export interface ContentDeliveryOptions {
 	readonly origin?: string
 	readonly cache?: RequestCache
-	readonly fetch?: typeof globalThis.fetch
+	readonly fetch?: ContentFetch
+}
+
+let defaultFetch: ContentFetch = (url, init) => globalThis.fetch(url, init)
+
+/** Read content from somewhere other than the network. The single-file build embeds its content in the page. */
+export function setContentFetch(contentFetch: ContentFetch) {
+	defaultFetch = contentFetch
 }
 
 function resolveContentUrl(path: string, origin: string | undefined) {
@@ -29,7 +39,7 @@ async function fetchJson<A>(
 	options: ContentDeliveryOptions = {},
 ): Promise<A> {
 	const requestUrl = resolveContentUrl(path, options.origin)
-	const fetchImpl = options.fetch ?? globalThis.fetch
+	const fetchImpl = options.fetch ?? defaultFetch
 	const response = await fetchImpl(requestUrl, options.cache === undefined ? undefined : { cache: options.cache })
 	if (!response.ok) {
 		throw new Error(`Failed to fetch ${requestUrl}: ${response.status}`)

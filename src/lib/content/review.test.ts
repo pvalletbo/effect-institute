@@ -95,6 +95,16 @@ describe("sources", () => {
 		expect(() => parseSource({ pullRequest: url })).toThrow("source.pullRequest must look like")
 	})
 
+	it("keep the commit a pull request lesson describes, and reject anything but a full SHA", () => {
+		const pullRequest = "https://github.com/o/r/pull/7"
+		const commit = "4bffaea4e8cdc877df332220f86915366e1e418a"
+		expect(parseSource({ pullRequest, commit })).toMatchObject({ commit })
+		expect(parseSource({ pullRequest })).not.toHaveProperty("commit")
+		for (const bad of ["4bffaea", "main", "", commit.toUpperCase()]) {
+			expect(() => parseSource({ pullRequest, commit: bad })).toThrow("source.commit must be a full commit SHA")
+		}
+	})
+
 	it("reject a repository URL with extra path, or an empty ref", () => {
 		expect(() => parseSource({ repository: "https://github.com/o/r/tree/main", ref: "main" })).toThrow(
 			"source.repository must look like",

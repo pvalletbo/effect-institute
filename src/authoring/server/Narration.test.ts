@@ -41,6 +41,7 @@ const fakeAudio = Layer.effect(
 		return Audio.of({
 			process: (input, output) =>
 				fs.copyFile(input, output).pipe(Effect.as({ durationSeconds: 3, customChain: false }), Effect.orDie),
+			compress: (input, output) => fs.copyFile(input, output).pipe(Effect.orDie),
 			duration: () => Effect.succeed(3),
 			ffmpegVersion: Effect.succeedSome("ffmpeg fake"),
 		})

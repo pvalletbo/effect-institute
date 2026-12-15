@@ -9,6 +9,7 @@ import {
 	ContextMenuSeparator,
 	ContextMenuTrigger,
 } from "@/components/ui/context-menu"
+import { STANDALONE } from "@/lib/standalone"
 
 // Dev-only narration actions; the DEV ternary lets the bundler drop them from production builds.
 const AuthoringMenuItems = import.meta.env.DEV
@@ -38,6 +39,9 @@ export function SectionContextMenu({
 	const isDev = import.meta.env.DEV
 
 	const dslPath = target.type === "section" ? `content/${chapter}/${target.sectionId}.ts` : null
+
+	// Its one item outside development opens the feedback form, which a single-file lesson leaves out
+	if (STANDALONE) return children
 
 	return (
 		<ContextMenu>
