@@ -1,0 +1,39 @@
+# Puts a lesson built by "Build lesson" on its pull request, in the Artifacts tab. See docs/pr-lessons.md.
+#
+# A workflow_run workflow always comes from the default branch, so a lesson branch can't change what this does or
+# read its token. From the build it takes only a page and the pull request's URL, and runs neither.
+name: Publish lesson
+
+on:
+  workflow_run:
+    workflows: [Build lesson]
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: read
+  pull-requests: write
+
+jobs:
+  publish:
+    name: Publish to the pull request
+    # Only pushes to this repository: a fork's pull request can bring its own "Build lesson"
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/download-artifact@v4
+        with:
+          name: lesson
+          path: lesson
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+      - run: bun scripts/publish-lesson/main.ts lesson
+        env:
+          # The workflow's own token only reaches this repository's pull requests
+          GH_TOKEN: ${{ secrets.LESSON_PR_TOKEN || github.token }}
+          LESSON_REPOSITORIES: ${{ vars.LESSON_REPOSITORIES || github.repository }}

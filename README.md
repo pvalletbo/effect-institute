@@ -46,6 +46,9 @@ recordings/                 Raw takes from the recording bar (gitignored)
 backups/                    Audio replaced by a new take (gitignored)
 docs/animation-*.md         DSL reference: primitives, flow steps, patterns
 docs/architecture-diagrams.md   Architecture diagram DSL reference
+docs/review-guides.md       Linking a lesson to the files of a pull request
+docs/pr-lessons.md          Putting a lesson on a pull request, from your machine or CI
+.claude/skills/pr-lesson/   Teaches a coding agent to write one
 src/
   authoring/                Dev-only authoring tools (never in the production build)
     core/                   Timing alignment and estimation, speech planning (pure, unit tested)
@@ -60,11 +63,13 @@ src/
   lib/neo-code-block/       Morphing, Shiki-highlighted code renderer
   lib/tooling/              The bun narrate CLI
   lib/site.ts               Site name, description, URL and repository link
+  standalone/               Lessons as one HTML file: page, embedded player, pitch-preserving speed
   routes/                   TanStack Start routes
   worker.ts                 Cloudflare Worker entry (serves /content/* with byte ranges)
 scripts/kokoro/             Runs the Kokoro-82M model (Python, run by uv from a lock file)
 scripts/deploy/             Guarded Cloudflare deploy
 scripts/check-dist/         Fails the build if authoring code reaches dist/
+scripts/publish-lesson/     Puts an exported lesson on its pull request (no dependencies; run by CI)
 ```
 
 Which files you edit and which the tools write:
@@ -298,13 +303,24 @@ bun scripts/deploy/cf-deploy.ts production --dry-run
 
 The Deploy workflow is off until you opt in: set the repository variable `CLOUDFLARE_DEPLOY` to `true`, and add two secrets to the repository's `production` environment: `CLOUDFLARE_API_TOKEN` (an API token with permission to edit Workers) and `CLOUDFLARE_ACCOUNT_ID`. It then runs on every push to `main` and on manual runs; it typechecks, tests, builds and deploys. To deploy from your machine, run `bunx wrangler login`, then `bun run cf:deploy` with `CONFIRM_PRODUCTION_DEPLOY=code-walkthroughs`. The site needs no runtime secrets: ElevenLabs settings are only read by the local tools and are never deployed.
 
+### Put a lesson on a pull request
+
+A lesson can also go straight to the pull request it explains, as one HTML file in GitHub's Artifacts tab, with no site to deploy:
+
+```bash
+bun narrate export my-chapter
+bun narrate publish my-chapter
+```
+
+Pushing a `lesson/<chapter>` branch does the same in CI, narration included, and `/pr-lesson <url>` has Claude Code write the lesson. See [`docs/pr-lessons.md`](docs/pr-lessons.md).
+
 ### Rename the site
 
 The name, badge words, description, canonical URL and repository link all come from `src/lib/site.ts`. After changing them, also update `public/site.webmanifest` and the sitemap URL in `public/robots.txt`, then regenerate the share image with `bun run og` (it needs Playwright's Chromium: `bunx playwright install chromium`).
 
 ## 4. Guide for coding agents
 
-Read [`docs/animation-dsl.md`](docs/animation-dsl.md), [`docs/animation-flow.md`](docs/animation-flow.md) and [`docs/animation-patterns.md`](docs/animation-patterns.md) before editing `content/**`, and [`docs/architecture-diagrams.md`](docs/architecture-diagrams.md) before adding a diagram.
+Read [`docs/animation-dsl.md`](docs/animation-dsl.md), [`docs/animation-flow.md`](docs/animation-flow.md) and [`docs/animation-patterns.md`](docs/animation-patterns.md) before editing `content/**`, and [`docs/architecture-diagrams.md`](docs/architecture-diagrams.md) before adding a diagram. To write a lesson about a pull request, follow [`.claude/skills/pr-lesson/SKILL.md`](.claude/skills/pr-lesson/SKILL.md).
 
 Hard invariants:
 
@@ -353,6 +369,8 @@ Commands that work on a section take the chapter as `-c <chapter>` (default `exa
 | `bun narrate align -c <chapter> <section>`, `--all` | Align existing audio to the current transcript | `ELEVENLABS_API_KEY` |
 | `bun narrate generate -c <chapter> <section> [--provider kokoro\|elevenlabs] [--voice <id>] [--model <id>]`, `--all` | Generate narration and timings; `--all` covers sections without audio | ffmpeg, plus uv (Kokoro) or `ELEVENLABS_API_KEY` and a voice (ElevenLabs) |
 | `bun narrate doctor` | Check ffmpeg, settings, and every section's audio and timings | nothing |
+| `bun narrate export <chapter> [--bitrate 32k\|original]` | Write a chapter as one HTML file, voice included, to `.authoring/lessons/<chapter>/` | ffmpeg |
+| `bun narrate publish <chapter> [--pr <url>]` | Put an exported lesson in its pull request's Artifacts tab | `gh`, signed in |
 
 `record`, `align` and `generate` accept `--json`, which prints the result as one JSON line; the dev server uses it.
 

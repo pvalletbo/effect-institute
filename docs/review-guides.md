@@ -46,7 +46,7 @@ The same file can appear more than once with different lines.
 
 Where the files live, so they can be linked:
 
-- `{ pullRequest: "https://github.com/<owner>/<repo>/pull/<n>" }`: links go to the pull request's diff.
+- `{ pullRequest: "https://github.com/<owner>/<repo>/pull/<n>" }`: links go to the pull request's diff. Add `commit`, the full SHA of its head when you wrote the lesson, to say which version the lesson describes; [exported lessons](pr-lessons.md) show it.
 - `{ repository: "https://github.com/<owner>/<repo>", ref: "<sha or branch>" }`: links go to the files at that commit or branch. Prefer a commit SHA, so lines don't drift.
 
 Without a source the player shows plain paths. Other hosts that use GitHub's URL scheme (GitHub Enterprise) work too.
