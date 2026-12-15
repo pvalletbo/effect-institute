@@ -87,4 +87,33 @@ describe("WakeLockService", () => {
 			)
 		}),
 	)
+
+	it.effect("asks once each time playback starts, not on every clock tick, when the lock is refused", () =>
+		Effect.gen(function* () {
+			const state: AudioPlayerState = { playbackState: "idle", duration: 10, currentTime: 0, loadedSectionId: "s1" }
+			const stateRef = yield* SubscriptionRef.make(state)
+			const player = Layer.succeed(AudioPlayer, {
+				changes: SubscriptionRef.changes(stateRef),
+				get: SubscriptionRef.get(stateRef),
+			} as AudioPlayer["Service"])
+			const request = vi.fn(async () => {
+				throw new DOMException("Not allowed in this document", "NotAllowedError")
+			})
+			vi.stubGlobal("navigator", { wakeLock: { request } })
+
+			const set = (changes: Partial<AudioPlayerState>) =>
+				SubscriptionRef.update(stateRef, (current) => ({ ...current, ...changes })).pipe(
+					Effect.andThen(Effect.promise(() => new Promise((resolve) => setImmediate(resolve)))),
+				)
+			const scope = yield* Scope.make()
+			yield* Layer.buildWithScope(WakeLockService.layer.pipe(Layer.provide(player)), scope)
+			for (const currentTime of [0, 1, 2, 3]) yield* set({ playbackState: "playing", currentTime })
+			expect(request).toHaveBeenCalledTimes(1)
+
+			yield* set({ playbackState: "paused" })
+			yield* set({ playbackState: "playing" })
+			expect(request).toHaveBeenCalledTimes(2)
+			yield* Scope.close(scope, Exit.void)
+		}).pipe(Effect.ensuring(Effect.sync(() => vi.unstubAllGlobals()))),
+	)
 })

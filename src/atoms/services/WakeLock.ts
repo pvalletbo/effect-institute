@@ -51,9 +51,12 @@ export class WakeLockService extends Context.Service<WakeLockService, WakeLockSe
 
 			yield* Effect.addFinalizer(() => release)
 
-			// Watch playback state and acquire/release accordingly within the layer scope
+			// Acquire when playback starts and release when it stops, within the layer scope. The player's state also
+			// changes on every frame while playing; asking each time would never end where the lock is refused.
 			yield* audioPlayer.changes.pipe(
-				Stream.runForEach((state) => (state.playbackState === "playing" ? acquire : release)),
+				Stream.map((state) => state.playbackState === "playing"),
+				Stream.changes,
+				Stream.runForEach((playing) => (playing ? acquire : release)),
 				Effect.forkScoped,
 			)
 
