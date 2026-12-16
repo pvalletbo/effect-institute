@@ -184,7 +184,7 @@ interface SectionClock {
 const NO_CLOCK: SectionClock = { currentTime: 0, duration: 0 }
 
 /** The active section's audio clock, rounded to tenths of a second */
-function useSectionClock(sectionId: string): SectionClock {
+export function useSectionClock(sectionId: string): SectionClock {
 	const clockAtom = useMemo(
 		() =>
 			Atom.readable((get): SectionClock => {
@@ -198,7 +198,7 @@ function useSectionClock(sectionId: string): SectionClock {
 	return useAtomValue(clockAtom)
 }
 
-const formatTime = (seconds: number) => {
+export const formatTime = (seconds: number) => {
 	const s = Math.max(0, Math.floor(seconds))
 	return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`
 }

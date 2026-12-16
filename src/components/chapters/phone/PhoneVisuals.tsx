@@ -43,7 +43,16 @@ export function PhoneDiagram({
  * The section's animated code in a sized box: centered when it fits, scrollable
  * when it doesn't. The code block takes the box's width.
  */
-export function PhoneCode({ section, sectionIndex }: { section: SectionData; sectionIndex: number }) {
+export function PhoneCode({
+	section,
+	sectionIndex,
+	padding = "px-3",
+}: {
+	section: SectionData
+	sectionIndex: number
+	/** Horizontal padding around the code (a class) */
+	padding?: string
+}) {
 	return (
 		<div className="w-full h-full overflow-auto hide-scrollbar overscroll-contain" data-phone-visual="code">
 			<div className="min-h-full flex flex-col justify-center py-3">
@@ -52,7 +61,7 @@ export function PhoneCode({ section, sectionIndex }: { section: SectionData; sec
 					initial={{ opacity: 0, filter: "blur(4px)" }}
 					animate={{ opacity: 1, filter: "blur(0px)" }}
 					transition={{ duration: 0.3 }}
-					className="w-full max-w-full px-3"
+					className={`w-full max-w-full ${padding}`}
 				>
 					<AnimatedCodeBlock section={section} sectionIndex={sectionIndex} />
 				</motion.div>

@@ -1,31 +1,39 @@
-import { useAtom, useAtomSet, useAtomValue } from "@effect/atom-react"
-import { LinkIcon } from "@phosphor-icons/react"
+import { useAtom, useAtomValue } from "@effect/atom-react"
+import {
+	ArrowCounterClockwiseIcon,
+	ArrowRightIcon,
+	CheckIcon,
+	ClosedCaptioningIcon,
+	PauseIcon,
+	PlayIcon,
+	SkipBackIcon,
+	SkipForwardIcon,
+} from "@phosphor-icons/react"
 import { AnimatePresence, motion } from "motion/react"
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { playbackStateAtom } from "@/atoms/audioPlayer"
-import { hoverSessionAtom, optionHeldAtom, overrideTooltipAtom } from "@/atoms/cursor"
+import { type CSSProperties, lazy, type ReactNode, Suspense, useCallback, useEffect, useMemo, useState } from "react"
+import { type PlaybackState, playbackStateAtom } from "@/atoms/audioPlayer"
 import { activeIndexAtom, type SectionData } from "@/atoms/narration"
 import { outlineModeAtom } from "@/atoms/outline"
 import { responsiveSettingsAtom } from "@/atoms/responsiveSettings"
 import type { AudioController } from "@/hooks/useAudioController"
 import { useClickSound } from "@/hooks/useClickSound"
-import { useDesktopLayoutScroll } from "@/hooks/useDesktopLayoutScroll"
 import { STANDALONE } from "@/lib/standalone"
+import { cn } from "@/lib/utils"
 import { LessonSubject } from "@/standalone/LessonSubject"
 import { FooterLinks } from "../../FooterLinks"
 import { CompletionRingPortal } from "../../narrated/CompletionRingPortal"
-import { PulsingDotGrid } from "../backgrounds/PulsingDotGrid"
-import { CodePanel } from "../code-panel/CodePanel"
 import { NAV_BAR_HEIGHT } from "../constants"
-import { StickyGroupHeader } from "../group-headers/StickyGroupHeader"
 import { ChapterTitleBar } from "../header/ChapterTitleBar"
-import { TapToStart } from "../phone/PhoneChrome"
+import { PhoneCaption } from "../phone/PhoneCaption"
+import { ChapterProgress, formatTime, TapToStart, useSectionClock } from "../phone/PhoneChrome"
+import { PhoneCode, PhoneDiagram } from "../phone/PhoneVisuals"
+import { phoneCaptionsAtom } from "../phone/phoneAtoms"
+import { sectionHasCode } from "../phone/usePhoneVisual"
 import { DesktopReviewGuide } from "../review/DesktopReviewGuide"
 import { ReviewGuideButton } from "../review/ReviewGuideButton"
+import { SectionFiles } from "../review/SectionFiles"
+import { longestCodeLine } from "./codeWidth"
 import { GroupOutline } from "./GroupOutline"
-import { SectionContextMenu } from "./SectionContextMenu"
-import { SectionIndicator } from "./SectionIndicator"
-import { SectionRow } from "./SectionRow"
 
 // Dev-only recording bar. Keep both the definition and the use below as ternaries on import.meta.env.DEV:
 // that is the form the bundler removes from production builds (an early return without an else is not).
@@ -42,6 +50,49 @@ interface DesktopLayoutProps {
 	controller: AudioController
 }
 
+/** Caption text size per breakpoint: the narration is read here, so it is larger than the code */
+const CAPTION_SIZES = { mobile: 16, narrow: 18, medium: 20, full: 22 } as const
+
+/** Room around the code's longest line: the code block's padding and the scrollbar gutter */
+const CODE_PADDING = "4.5rem"
+
+/** Side panels (the outline, the review guide) take this much of the player */
+const PANEL_WIDTH = "w-[min(640px,50%)]"
+
+interface GroupBoundary {
+	groupId: string
+	groupTitle: string
+	groupDraft?: boolean
+	firstIndex: number
+	lastIndex: number
+}
+
+/** The chapter's groups, with the first and last section of each, for the outline */
+function groupBoundariesOf(sections: readonly SectionData[]): GroupBoundary[] {
+	const boundaries: GroupBoundary[] = []
+	for (const [index, section] of sections.entries()) {
+		if (!section.isFirstInGroup || !section.groupId || !section.groupTitle) continue
+		const previous = boundaries[boundaries.length - 1]
+		if (previous) previous.lastIndex = index - 1
+		boundaries.push({
+			groupId: section.groupId,
+			groupTitle: section.groupTitle,
+			...(section.groupDraft && { groupDraft: section.groupDraft }),
+			firstIndex: index,
+			lastIndex: sections.length - 1,
+		})
+	}
+	return boundaries
+}
+
+/**
+ * The chapter player on desktops and tablets: a stage with the section's code on the left and its
+ * diagram on the right, the narration as captions under it, and the controls at the bottom.
+ *
+ * The code takes the width its longest line needs (at most half the stage) and the diagram the
+ * rest; a section without code gives the whole stage to its diagram, and one without a diagram to
+ * its code.
+ */
 export function DesktopLayout({
 	chapter,
 	chapterTitle,
@@ -52,18 +103,12 @@ export function DesktopLayout({
 }: DesktopLayoutProps) {
 	const activeIndex = useAtomValue(activeIndexAtom)
 	const [outlineMode, setOutlineMode] = useAtom(outlineModeAtom)
-	const playClick = useClickSound()
 	const playbackState = useAtomValue(playbackStateAtom)
-	const [, setHoverSession] = useAtom(hoverSessionAtom)
-
-	const hoveringSectionRef = useRef<number>(-1)
-	const settleTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+	const [captionsOn, setCaptionsOn] = useAtom(phoneCaptionsAtom)
+	const { fontSize, lineHeightPx, lineHeightRatio, breakpoint } = useAtomValue(responsiveSettingsAtom)
+	const groupBoundaries = useMemo(() => groupBoundariesOf(sections), [sections])
 
 	const [feedbackOpen, setFeedbackOpen] = useState(false)
-	const [feedbackSectionId, setFeedbackSectionId] = useState<string | null>(null)
-
-	const setOverrideTooltip = useAtomSet(overrideTooltipAtom)
-	const setOptionHeld = useAtomSet(optionHeldAtom)
 
 	// A frame gets no key presses until it has been clicked, so a single-file lesson asks for a click instead of Space
 	const [started, setStarted] = useState(!STANDALONE)
@@ -75,245 +120,78 @@ export function DesktopLayout({
 		controller.toggle()
 	}, [controller])
 
-	useEffect(() => {
-		// Sections of a single-file lesson have no URL to copy
-		if (STANDALONE) return
-		const handleKeyDown = (e: KeyboardEvent) => {
-			if (e.key === "Alt") {
-				setOptionHeld(true)
-				setOverrideTooltip({ icon: <LinkIcon size={14} weight="bold" />, label: "Copy link" })
-			}
-		}
-		const handleKeyUp = (e: KeyboardEvent) => {
-			if (e.key === "Alt") {
-				setOptionHeld(false)
-				setOverrideTooltip(null)
-			}
-		}
-		const handleBlur = () => {
-			setOptionHeld(false)
-			setOverrideTooltip(null)
-		}
-
-		window.addEventListener("keydown", handleKeyDown)
-		window.addEventListener("keyup", handleKeyUp)
-		window.addEventListener("blur", handleBlur)
-		return () => {
-			window.removeEventListener("keydown", handleKeyDown)
-			window.removeEventListener("keyup", handleKeyUp)
-			window.removeEventListener("blur", handleBlur)
-		}
-	}, [setOverrideTooltip, setOptionHeld])
-
-	const copyToClipboard = useCallback((value: string) => {
-		if (typeof navigator === "undefined" || !navigator.clipboard) return
-		navigator.clipboard.writeText(value).catch((err) => {
-			console.error("[ContextMenu] Copy failed", err)
-		})
-	}, [])
-
-	const handleFeedback = useCallback((sectionId: string) => {
-		setFeedbackSectionId(sectionId)
-		setFeedbackOpen(true)
-	}, [])
-
-	const openInEditor = useCallback((path: string) => {
-		if (!import.meta.env.DEV) return
-		fetch(`/__open-in-editor?file=${encodeURIComponent(path)}`).catch((err) => {
-			console.error("[ContextMenu] Open in editor failed", err)
-		})
-	}, [])
-
 	const handleSelectGroup = useCallback(
 		(firstIndex: number) => {
 			setOutlineMode(false)
-			controller?.goToSection(firstIndex)
+			controller.goToSection(firstIndex)
 		},
 		[controller, setOutlineMode],
 	)
+	const toggleCaptions = useCallback(() => setCaptionsOn((on) => !on), [setCaptionsOn])
 
-	const { fontSize, lineHeightPx, lineHeightRatio, leftMaxWidth } = useAtomValue(responsiveSettingsAtom)
-
-	const {
-		containerRef,
-		contentRef,
-		sectionRefs,
-		groupHeaderRefs,
-		offset,
-		stickyGroup,
-		nextGroupApproaching,
-		pushProgress,
-		groupBoundaries,
-	} = useDesktopLayoutScroll({
-		sections,
-		activeIndex,
-		fontSize,
-		lineHeightPx,
-		leftMaxWidth,
-	})
-
-	const groupHeaderIndexById = useMemo(() => {
-		const map = new Map<string, number>()
-		for (const [index, boundary] of groupBoundaries.entries()) {
-			map.set(boundary.groupId, index)
-		}
-		return map
-	}, [groupBoundaries])
-
-	const clickAnd = useCallback(
-		(action?: () => void) => {
-			playClick()
-			action?.()
-		},
-		[playClick],
-	)
-
-	const handlePressSpace = useCallback(() => {
-		clickAnd(() => controller?.toggle())
-	}, [clickAnd, controller])
-
-	const handleNextSection = useCallback(() => {
-		clickAnd(() => controller?.continueToNext?.())
-	}, [clickAnd, controller])
-
-	const handleNextChapter = useCallback(() => {
-		clickAnd(() => controller?.goToNextChapter?.())
-	}, [clickAnd, controller])
-
-	const handleGoHome = useCallback(() => {
-		clickAnd(() => controller?.finishCourse?.())
-	}, [clickAnd, controller])
-
-	const handleRowMouseEnter = useCallback(
-		(index: number) => {
-			if (settleTimeoutRef.current) {
-				clearTimeout(settleTimeoutRef.current)
-				settleTimeoutRef.current = null
-			}
-			hoveringSectionRef.current = index
-
-			setHoverSession({
-				type: "active",
-				sectionIndex: index,
-			})
-		},
-		[setHoverSession],
-	)
-
-	const handleRowMouseLeave = useCallback(() => {
-		hoveringSectionRef.current = -1
-		settleTimeoutRef.current = setTimeout(() => {
-			if (hoveringSectionRef.current === -1) {
-				setHoverSession({ type: "inactive" })
-			}
-		}, 50)
-	}, [setHoverSession])
+	const rootStyle = {
+		"--code-text-size": `${fontSize}px`,
+		"--code-line-height": lineHeightRatio,
+		"--code-line-height-px": `${lineHeightPx}px`,
+	} as CSSProperties
 
 	return (
-		<div
-			className="h-[var(--app-height,100vh)] bg-black flex justify-center"
-			style={
-				{
-					"--left-text-size": `${fontSize}px`,
-					"--code-text-size": `${fontSize}px`,
-					"--code-line-height": lineHeightRatio,
-					"--code-line-height-px": `${lineHeightPx}px`,
-				} as React.CSSProperties
-			}
-		>
-			<div className="flex w-full max-w-screen-2xl border-x border-[var(--border-subtle)] relative">
-				{/* Left side: Narrated text */}
-				<div
-					ref={containerRef}
-					className="h-full overflow-hidden border-r border-[var(--border-subtle)] relative"
-					style={{
-						width: "50%",
-						flexBasis: "50%",
-						maxWidth: leftMaxWidth,
-					}}
-				>
-					<PulsingDotGrid className="z-0" />
-
+		<div className="h-[var(--app-height,100vh)] bg-black flex justify-center" style={rootStyle}>
+			<div className="flex flex-col w-full max-w-screen-2xl border-x border-[var(--border-subtle)] relative overflow-hidden">
+				<div className="relative flex-none" style={{ height: NAV_BAR_HEIGHT }}>
 					<ChapterTitleBar
 						title={chapterTitle}
 						chapterId={chapter}
 						activeSectionId={activeSection?.id}
 						feedbackOpen={feedbackOpen}
 						onFeedbackOpenChange={setFeedbackOpen}
-						feedbackSectionId={feedbackSectionId}
+						feedbackSectionId={activeSection?.id ?? null}
 						actions={<ReviewGuideButton chapter={chapter} />}
 					/>
+				</div>
 
-					<AnimatePresence>
-						{stickyGroup && (
-							<StickyGroupHeader
-								group={stickyGroup}
-								nextGroupApproaching={nextGroupApproaching}
-								pushProgress={pushProgress}
-								firstIndex={stickyGroup.firstIndex}
-								lastIndex={stickyGroup.lastIndex}
-							/>
-						)}
-					</AnimatePresence>
+				{activeSection ? (
+					<>
+						<Stage section={activeSection} sectionIndex={activeIndex} />
+						{captionsOn ? (
+							<div className="flex-none px-8 pt-4 pb-2">
+								<PhoneCaption
+									section={activeSection}
+									lines={2}
+									fontSize={CAPTION_SIZES[breakpoint]}
+									message={activeSection.audioFile ? undefined : "No narration for this section yet"}
+									className="mx-auto w-full max-w-[1100px]"
+								/>
+							</div>
+						) : null}
+						<Controls
+							chapter={chapter}
+							section={activeSection}
+							activeIndex={activeIndex}
+							total={sections.length}
+							playbackState={playbackState}
+							restartTrigger={restartTrigger}
+							captionsOn={captionsOn}
+							onToggleCaptions={toggleCaptions}
+							controller={controller}
+						/>
+					</>
+				) : (
+					<div className="flex-1" />
+				)}
 
-					<SectionContextMenu
-						chapter={chapter}
-						onFeedback={handleFeedback}
-						onOpenInEditor={openInEditor}
-						onCopyPath={copyToClipboard}
-					>
-						<motion.div
-							ref={contentRef}
-							className="w-full absolute left-0 z-15"
-							style={{ top: 0, fontSize: "var(--left-text-size)", y: offset }}
-						>
-							{sections.map((section, index) => {
-								const groupHeaderIndex =
-									section.isFirstInGroup && section.groupId ? (groupHeaderIndexById.get(section.groupId) ?? -1) : -1
-								const groupBoundary = groupHeaderIndex >= 0 ? groupBoundaries[groupHeaderIndex] : null
-								const showDivider =
-									index === sections.length - 1 || (index < sections.length - 1 && !sections[index + 1].isFirstInGroup)
-
-								return (
-									<SectionRow
-										key={section.id}
-										section={section}
-										index={index}
-										groupHeaderIndex={groupHeaderIndex}
-										groupBoundary={groupBoundary}
-										sectionRefs={sectionRefs}
-										groupHeaderRefs={groupHeaderRefs}
-										onPressSpace={handlePressSpace}
-										onNextSection={handleNextSection}
-										onNextChapter={handleNextChapter}
-										onGoHome={handleGoHome}
-										onTogglePlayback={controller.toggle}
-										onSelectSection={controller.goToSection}
-										onMouseEnter={handleRowMouseEnter}
-										onMouseLeave={handleRowMouseLeave}
-										showDivider={showDivider}
-									/>
-								)
-							})}
-						</motion.div>
-					</SectionContextMenu>
-
-					<SectionIndicator
-						activeIndex={activeIndex}
-						totalSections={sections.length}
-						isPlaying={playbackState === "playing"}
-						isUnavailable={playbackState === "unavailable"}
-						restartTrigger={restartTrigger}
-						onPlayPause={() => controller?.toggle()}
-						onRestart={() => controller?.restart()}
-						onPrev={() => controller?.prevSection()}
-						onNext={() => controller?.nextSection()}
-					/>
-
-					{outlineMode && (
+				{outlineMode && (
+					<div className={cn("absolute left-0 top-0 bottom-0 z-30", PANEL_WIDTH)}>
 						<GroupOutline groupBoundaries={groupBoundaries} sections={sections} onSelectSection={handleSelectGroup} />
-					)}
+					</div>
+				)}
 
+				<div
+					className={cn(
+						"absolute left-0 top-0 bottom-0 z-30 pointer-events-none [&>*]:pointer-events-auto",
+						PANEL_WIDTH,
+					)}
+				>
 					<DesktopReviewGuide
 						chapter={chapter}
 						sections={sections}
@@ -321,28 +199,6 @@ export function DesktopLayout({
 						onSelectSection={controller.goToSection}
 					/>
 				</div>
-
-				{/* Right side: Code + optional component */}
-				{activeSection && (
-					<div className="flex-1 flex flex-col min-h-0 relative">
-						<CodePanel section={activeSection} sectionIndex={activeIndex} />
-						<div
-							className="absolute bottom-0 left-0 right-0 flex items-center justify-end border-t border-[var(--border-subtle)] bg-black z-20"
-							style={{ height: NAV_BAR_HEIGHT }}
-						>
-							{import.meta.env.DEV && AuthoringBar ? (
-								<Suspense fallback={null}>
-									<AuthoringBar chapter={chapter} sectionId={activeSection.id} />
-								</Suspense>
-							) : null}
-							{STANDALONE ? (
-								<LessonSubject className="min-w-0 truncate px-4 text-xs text-white/50 uppercase tracking-wide" />
-							) : (
-								<FooterLinks uppercase />
-							)}
-						</div>
-					</div>
-				)}
 
 				<CompletionRingPortal />
 
@@ -357,6 +213,215 @@ export function DesktopLayout({
 						/>
 					)}
 				</AnimatePresence>
+			</div>
+		</div>
+	)
+}
+
+// =============================================================================
+// Stage: code on the left, diagram on the right
+// =============================================================================
+
+function Stage({ section, sectionIndex }: { section: SectionData; sectionIndex: number }) {
+	const componentFlow = section.componentFlow
+	const hasCode = sectionHasCode(section)
+	const files = section.files && section.files.length > 0 ? section.files : null
+
+	// Under the diagram, which rarely needs the stage's full height, so the code keeps all of it
+	const filesList = files ? (
+		<div className="flex-none px-8 pb-3" style={{ fontSize: "var(--code-text-size)" }}>
+			<SectionFiles files={files} className="mt-0" />
+		</div>
+	) : null
+
+	// The code is as wide as its longest line needs, between a third and half of the stage
+	const codeWidth = `min(50%, max(32%, calc(${longestCodeLine(section)}ch + ${CODE_PADDING})))`
+
+	return (
+		<div className="relative flex-1 min-h-0 flex border-b border-[var(--border-subtle)]" data-stage>
+			{hasCode ? (
+				<div
+					className={cn(
+						"relative h-full flex flex-col min-w-0",
+						componentFlow ? "flex-none border-r border-[var(--border-subtle)]" : "flex-1",
+					)}
+					style={{
+						width: componentFlow ? codeWidth : undefined,
+						fontSize: "var(--code-text-size)",
+						lineHeight: "var(--code-line-height)",
+					}}
+					data-stage-code
+				>
+					<div className="relative flex-1 min-h-0">
+						<div className={cn("absolute inset-0", !componentFlow && "mx-auto max-w-[110ch]")}>
+							<PhoneCode section={section} sectionIndex={sectionIndex} padding="px-8" />
+						</div>
+					</div>
+					{componentFlow ? null : filesList}
+				</div>
+			) : null}
+			{componentFlow ? (
+				<div className="relative flex-1 min-w-0 h-full flex flex-col" data-stage-diagram>
+					<div className="relative flex-1 min-h-0 px-6 pt-4 pb-2">
+						{/* A small diagram doesn't grow past a readable size on a large screen */}
+						<div className="mx-auto h-full w-full max-w-[1200px] max-h-[760px]">
+							<PhoneDiagram section={section} sectionIndex={sectionIndex} componentFlow={componentFlow} />
+						</div>
+					</div>
+					{filesList}
+				</div>
+			) : null}
+			{!hasCode && !componentFlow ? <div className="flex-1" /> : null}
+		</div>
+	)
+}
+
+// =============================================================================
+// Controls
+// =============================================================================
+
+const barButton =
+	"flex items-center justify-center shrink-0 h-10 w-10 text-white/60 hover:text-white hover:bg-white/8 disabled:text-white/20 disabled:hover:bg-transparent"
+
+function Controls({
+	chapter,
+	section,
+	activeIndex,
+	total,
+	playbackState,
+	restartTrigger,
+	captionsOn,
+	onToggleCaptions,
+	controller,
+}: {
+	chapter: string
+	section: SectionData
+	activeIndex: number
+	total: number
+	playbackState: PlaybackState
+	restartTrigger: number
+	captionsOn: boolean
+	onToggleCaptions: () => void
+	controller: AudioController
+}) {
+	const playClick = useClickSound()
+	const hasAudio = !!section.audioFile
+	const state: PlaybackState = hasAudio ? playbackState : "unavailable"
+	const hasPrev = activeIndex > 0
+	const hasNext = activeIndex < total - 1
+	const clock = useSectionClock(section.id)
+	const playing = state === "playing"
+	const finished = state === "finished"
+
+	const click = (action: () => void) => () => {
+		playClick()
+		action()
+	}
+
+	const finishedLabel = hasNext
+		? "Next section"
+		: controller.canGoNextChapter
+			? "Next chapter"
+			: STANDALONE
+				? "Watch again"
+				: "Back to chapters"
+	const finishedIcon: ReactNode = hasNext ? (
+		<SkipForwardIcon size={20} weight="fill" />
+	) : controller.canGoNextChapter ? (
+		<ArrowRightIcon size={20} weight="bold" />
+	) : STANDALONE ? (
+		<ArrowCounterClockwiseIcon size={20} weight="bold" />
+	) : (
+		<CheckIcon size={20} weight="bold" />
+	)
+
+	return (
+		<div className="flex-none px-4 pb-1">
+			<ChapterProgress
+				sectionId={section.id}
+				hasAudio={hasAudio}
+				activeIndex={activeIndex}
+				total={total}
+				showLabels={false}
+				className="px-2"
+			/>
+			<div className="flex items-center gap-1 text-xs uppercase tracking-wide text-white/50" style={{ height: 52 }}>
+				<motion.button
+					key={restartTrigger}
+					type="button"
+					onClick={click(() => controller.restart())}
+					aria-label="Restart section"
+					className={barButton}
+					initial={restartTrigger > 0 ? { color: "rgb(255,255,255)" } : false}
+					animate={{ color: "rgba(255,255,255,0.6)" }}
+					transition={{ duration: 0.6 }}
+				>
+					<ArrowCounterClockwiseIcon size={18} weight="bold" />
+				</motion.button>
+				<button
+					type="button"
+					onClick={click(() => controller.prevSection())}
+					disabled={!hasPrev}
+					aria-label="Previous section"
+					className={barButton}
+				>
+					<SkipBackIcon size={18} weight="fill" />
+				</button>
+				<button
+					type="button"
+					onClick={click(() => controller.spaceAction())}
+					disabled={state === "unavailable"}
+					aria-label={playing ? "Pause" : finished ? finishedLabel : "Play"}
+					className="flex items-center justify-center shrink-0 h-10 w-10 mx-1 rounded-full bg-[var(--color-text)] text-black hover:bg-white disabled:bg-white/15"
+					data-desktop-play={state}
+				>
+					{playing ? (
+						<PauseIcon size={20} weight="fill" />
+					) : finished ? (
+						finishedIcon
+					) : (
+						<PlayIcon size={20} weight="fill" className="translate-x-[1px]" />
+					)}
+				</button>
+				<button
+					type="button"
+					onClick={click(() => controller.nextSection())}
+					disabled={!hasNext}
+					aria-label="Next section"
+					className={barButton}
+				>
+					<SkipForwardIcon size={18} weight="fill" />
+				</button>
+
+				<div className="ml-3 flex min-w-0 items-baseline gap-3">
+					<span className="tabular-nums text-white/70">
+						{activeIndex + 1} / {total}
+					</span>
+					{section.groupTitle ? <span className="truncate text-white/50">{section.groupTitle}</span> : null}
+				</div>
+
+				<div className="flex-1" />
+
+				{import.meta.env.DEV && AuthoringBar ? (
+					<Suspense fallback={null}>
+						<AuthoringBar chapter={chapter} sectionId={section.id} />
+					</Suspense>
+				) : null}
+				{hasAudio ? (
+					<span className="tabular-nums text-white/40 px-2" data-desktop-time>
+						{formatTime(clock.currentTime)} / {formatTime(clock.duration)}
+					</span>
+				) : null}
+				<button
+					type="button"
+					onClick={click(onToggleCaptions)}
+					aria-label={captionsOn ? "Hide captions" : "Show captions"}
+					aria-pressed={captionsOn}
+					className={barButton}
+				>
+					<ClosedCaptioningIcon size={20} weight={captionsOn ? "fill" : "regular"} />
+				</button>
+				{STANDALONE ? <LessonSubject className="min-w-0 truncate px-2 text-white/50" /> : <FooterLinks uppercase />}
 			</div>
 		</div>
 	)
