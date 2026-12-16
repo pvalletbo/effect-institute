@@ -29,6 +29,7 @@ import { ChapterProgress, formatTime, TapToStart, useSectionClock } from "../pho
 import { PhoneCode, PhoneDiagram } from "../phone/PhoneVisuals"
 import { phoneCaptionsAtom } from "../phone/phoneAtoms"
 import { sectionHasCode } from "../phone/usePhoneVisual"
+import { lessonTime } from "../progress/lessonTime"
 import { DesktopReviewGuide } from "../review/DesktopReviewGuide"
 import { ReviewGuideButton } from "../review/ReviewGuideButton"
 import { SectionFiles } from "../review/SectionFiles"
@@ -167,8 +168,8 @@ export function DesktopLayout({
 						<Controls
 							chapter={chapter}
 							section={activeSection}
+							sections={sections}
 							activeIndex={activeIndex}
-							total={sections.length}
 							playbackState={playbackState}
 							restartTrigger={restartTrigger}
 							captionsOn={captionsOn}
@@ -286,8 +287,8 @@ const barButton =
 function Controls({
 	chapter,
 	section,
+	sections,
 	activeIndex,
-	total,
 	playbackState,
 	restartTrigger,
 	captionsOn,
@@ -296,8 +297,8 @@ function Controls({
 }: {
 	chapter: string
 	section: SectionData
+	sections: readonly SectionData[]
 	activeIndex: number
-	total: number
 	playbackState: PlaybackState
 	restartTrigger: number
 	captionsOn: boolean
@@ -307,9 +308,11 @@ function Controls({
 	const playClick = useClickSound()
 	const hasAudio = !!section.audioFile
 	const state: PlaybackState = hasAudio ? playbackState : "unavailable"
+	const total = sections.length
 	const hasPrev = activeIndex > 0
 	const hasNext = activeIndex < total - 1
-	const clock = useSectionClock(section.id)
+	const sectionClock = useSectionClock(section.id)
+	const lesson = lessonTime(sections, activeIndex, hasAudio ? sectionClock : { currentTime: 0, duration: 0 })
 	const playing = state === "playing"
 	const finished = state === "finished"
 
@@ -342,6 +345,11 @@ function Controls({
 				hasAudio={hasAudio}
 				activeIndex={activeIndex}
 				total={total}
+				sections={sections}
+				onSelectSection={(index) => {
+					playClick()
+					controller.goToSection(index, { play: playing || finished })
+				}}
 				showLabels={false}
 				className="px-2"
 			/>
@@ -407,9 +415,9 @@ function Controls({
 						<AuthoringBar chapter={chapter} sectionId={section.id} />
 					</Suspense>
 				) : null}
-				{hasAudio ? (
+				{lesson.total > 0 ? (
 					<span className="tabular-nums text-white/40 px-2" data-desktop-time>
-						{formatTime(clock.currentTime)} / {formatTime(clock.duration)}
+						{formatTime(lesson.elapsed)} / {formatTime(lesson.total)}
 					</span>
 				) : null}
 				<button

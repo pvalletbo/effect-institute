@@ -23,7 +23,13 @@ import { useClickSound } from "@/hooks/useClickSound"
 import { STANDALONE } from "@/lib/standalone"
 import { cn } from "@/lib/utils"
 import { LessonSubject } from "@/standalone/LessonSubject"
+import { lessonTime } from "../progress/lessonTime"
 import type { PhoneVisual } from "./visualSchedule"
+
+interface TimedSection {
+	readonly audioFile?: string | undefined
+	readonly wordTimings: readonly { readonly end: number }[]
+}
 
 /** Square touch target: at least 44 px, Apple's minimum */
 const TOUCH = 48
@@ -203,12 +209,18 @@ export const formatTime = (seconds: number) => {
 	return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`
 }
 
-/** One segment per section: completed ones lit, the current one filling as it plays */
+/**
+ * One segment per section: completed ones lit, the current one filling as it plays. Given the
+ * sections, it is the lesson's timeline: each segment as long as its section, and the time is the
+ * whole lesson's. Given `onSelectSection`, a segment is a button to that section.
+ */
 export function ChapterProgress({
 	sectionId,
 	hasAudio,
 	activeIndex,
 	total,
+	sections,
+	onSelectSection,
 	showLabels = true,
 	className,
 }: {
@@ -216,6 +228,8 @@ export function ChapterProgress({
 	hasAudio: boolean
 	activeIndex: number
 	total: number
+	sections?: readonly TimedSection[] | undefined
+	onSelectSection?: ((index: number) => void) | undefined
 	showLabels?: boolean
 	className?: string
 }) {
@@ -223,11 +237,14 @@ export function ChapterProgress({
 	const sectionClock = useSectionClock(sectionId)
 	const clock = hasAudio ? sectionClock : NO_CLOCK
 	const fraction = clock.duration > 0 ? Math.min(1, clock.currentTime / clock.duration) : 0
+	const lesson = sections ? lessonTime(sections, activeIndex, clock) : null
+	// Sections without narration (or a lesson with none yet) still get a sliver, or equal shares
+	const weights = lesson && lesson.total > 0 ? lesson.lengths.map((length) => Math.max(length, 1)) : null
 
 	return (
 		<div className={className} data-phone-progress>
 			<div
-				className="flex gap-[3px] h-[3px]"
+				className={cn("flex gap-[3px] items-center", onSelectSection ? "h-[15px]" : "h-[3px]")}
 				role="progressbar"
 				aria-label="Chapter progress"
 				aria-valuemin={0}
@@ -237,9 +254,22 @@ export function ChapterProgress({
 				{Array.from({ length: total }, (_, index) => {
 					const done = completed.has(index)
 					const current = index === activeIndex
-					return (
-						<div key={index} className={cn("relative flex-1 overflow-hidden", current ? "bg-white/25" : "bg-white/12")}>
-							{done ? <div className="absolute inset-0 bg-[var(--color-success-mid)]" /> : null}
+					const bar = (
+						<div
+							className={cn(
+								"relative h-[3px] w-full overflow-hidden",
+								current ? "bg-white/25" : "bg-white/12",
+								onSelectSection && "group-hover:bg-white/35",
+							)}
+						>
+							{/* On the lesson's timeline everything before the playhead is played; otherwise finished sections are lit */}
+							{lesson ? (
+								index < activeIndex ? (
+									<div className="absolute inset-0 bg-white/70" />
+								) : null
+							) : done ? (
+								<div className="absolute inset-0 bg-[var(--color-success-mid)]" />
+							) : null}
 							{current ? (
 								<div
 									className="absolute inset-0 bg-white origin-left"
@@ -247,6 +277,23 @@ export function ChapterProgress({
 									data-phone-progress-fill={fraction.toFixed(3)}
 								/>
 							) : null}
+						</div>
+					)
+					const style = weights ? { flexGrow: weights[index], flexBasis: 0 } : undefined
+					return onSelectSection ? (
+						<button
+							key={index}
+							type="button"
+							className="group flex-1 min-w-0 h-full flex items-center"
+							style={style}
+							onClick={() => onSelectSection(index)}
+							aria-label={`Section ${index + 1} of ${total}`}
+						>
+							{bar}
+						</button>
+					) : (
+						<div key={index} className="flex-1 min-w-0" style={style}>
+							{bar}
 						</div>
 					)
 				})}
@@ -257,7 +304,9 @@ export function ChapterProgress({
 						Section {activeIndex + 1} of {total}
 					</span>
 					<span data-phone-time>
-						{formatTime(clock.currentTime)} / {formatTime(clock.duration)}
+						{lesson
+							? `${formatTime(lesson.elapsed)} / ${formatTime(lesson.total)}`
+							: `${formatTime(clock.currentTime)} / ${formatTime(clock.duration)}`}
 					</span>
 				</div>
 			) : null}

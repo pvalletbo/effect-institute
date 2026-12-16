@@ -14,7 +14,7 @@ export interface ChapterControlsOptions {
 		spaceAction: () => void
 		prevSection: () => void
 		nextSection: () => void
-		goToSection: (index: number) => void
+		goToSection: (index: number, options?: { readonly play?: boolean }) => void
 		restart: () => void
 		seekBy: (seconds: number) => void
 		seekTo: (seconds: number) => void

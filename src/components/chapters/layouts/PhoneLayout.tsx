@@ -179,6 +179,7 @@ export function PhoneLayout({ chapter, chapterTitle, sections, activeSection, co
 					</div>
 					<ChapterProgress
 						sectionId={activeSection.id}
+						sections={sections}
 						hasAudio={hasAudio}
 						activeIndex={activeIndex}
 						total={total}
@@ -230,7 +231,13 @@ export function PhoneLayout({ chapter, chapterTitle, sections, activeSection, co
 						/>
 					) : null}
 					<div className="flex-none px-5 pt-3 pb-4 space-y-3">
-						<ChapterProgress sectionId={activeSection.id} hasAudio={hasAudio} activeIndex={activeIndex} total={total} />
+						<ChapterProgress
+							sectionId={activeSection.id}
+							sections={sections}
+							hasAudio={hasAudio}
+							activeIndex={activeIndex}
+							total={total}
+						/>
 						<Transport
 							playbackState={playbackState}
 							hasPrev={hasPrev}

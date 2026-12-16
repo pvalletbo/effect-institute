@@ -50,6 +50,9 @@ import { reviewGuideOpenAtom } from "@/components/chapters/review/reviewGuideSta
 import { STANDALONE } from "@/lib/standalone"
 import { appSounds } from "@/sounds/AppSounds"
 
+/** Pause between one section's end and the next one's start (the next also waits for its audio, ~300 ms) */
+const SECTION_PAUSE_MS = 500
+
 export function useAudioController() {
 	const navigate = useNavigate()
 	const setGoToSection = useAtomSet(goToSectionAtom)
@@ -196,10 +199,13 @@ export function useAudioController() {
 
 	// Navigation actions - uses goToSectionAtom which updates URL + state atomically
 	// Wrapped in startTransition to avoid blocking input during re-renders
+	// The lesson plays as one: moving to another section while it plays (or just finished one) keeps it playing
+	const keepPlaying = playbackState === "playing" || isFinished
+
 	const goToSection = useCallback(
-		(index: number) => {
+		(index: number, options?: { readonly play?: boolean }) => {
 			cancelDelayedPlay()
-			playAfterNavRef.current = false
+			playAfterNavRef.current = options?.play ?? false
 			startTransition(() => setGoToSection(index))
 		},
 		[setGoToSection, cancelDelayedPlay],
@@ -208,9 +214,9 @@ export function useAudioController() {
 	const nextSection = useCallback(() => {
 		if (!canGoNext) return
 		cancelDelayedPlay()
-		playAfterNavRef.current = false
+		playAfterNavRef.current = keepPlaying
 		startTransition(() => setGoToSection(activeIndex + 1))
-	}, [canGoNext, activeIndex, setGoToSection, cancelDelayedPlay])
+	}, [canGoNext, activeIndex, setGoToSection, cancelDelayedPlay, keepPlaying])
 
 	const continueToNext = useCallback(() => {
 		if (!canGoNext) return
@@ -222,9 +228,24 @@ export function useAudioController() {
 	const prevSection = useCallback(() => {
 		if (!canGoPrev) return
 		cancelDelayedPlay()
-		playAfterNavRef.current = false
+		playAfterNavRef.current = keepPlaying
 		startTransition(() => setGoToSection(activeIndex - 1))
-	}, [canGoPrev, activeIndex, setGoToSection, cancelDelayedPlay])
+	}, [canGoPrev, activeIndex, setGoToSection, cancelDelayedPlay, keepPlaying])
+
+	// When a section ends, the next one starts by itself after a breath: the lesson plays straight through.
+	// Anything the user does meanwhile (Space, another section) cancels the timer and takes over.
+	const wasFinishedRef = useRef(isFinished)
+	useEffect(() => {
+		const justFinished = isFinished && !wasFinishedRef.current
+		wasFinishedRef.current = isFinished
+		if (!justFinished || !canGoNext) return
+		cancelDelayedPlay()
+		delayedPlayRef.current = setTimeout(() => {
+			delayedPlayRef.current = null
+			playAfterNavRef.current = true
+			startTransition(() => setGoToSection(activeIndex + 1))
+		}, SECTION_PAUSE_MS)
+	}, [isFinished, canGoNext, activeIndex, setGoToSection, cancelDelayedPlay])
 
 	// Navigate to next chapter (fresh=1 bypasses localStorage restoration)
 	const goToNextChapter = useCallback(() => {
