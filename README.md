@@ -164,13 +164,19 @@ export const overview = section("overview", {
 
 Element IDs are type-checked, and the build fails on steps that reference something not in view. The full reference is [`docs/architecture-diagrams.md`](docs/architecture-diagrams.md); `content/threads-to-tokio/` is a complete five-section lesson that uses it.
 
+#### How it plays
+
+A chapter plays as one: when a section ends, the next one starts by itself, and the progress bar is the chapter's timeline, each section as long as its narration. Nothing changes in how you write a lesson, but it helps to know what the viewer sees.
+
+On desktops and tablets the narration isn't shown as text. The section's code is on the left, as wide as its longest line needs (at most half the stage), and its diagram fills the rest; a section without code gives its diagram the whole stage. Under them, a caption shows the sentence being spoken with the current word lit (the CC button hides it), and the section's files are listed under the diagram. The layout is `src/components/chapters/layouts/DesktopLayout.tsx`.
+
 #### On phones
 
 Phones get their own player: any viewport narrower than 768 px, or a touch screen whose shorter side is under 768 px (so a phone in landscape too; iPads keep the desktop layout). Nothing changes in how you write a lesson, but it helps to know how it plays:
 
 - **Portrait shows one visual at a time.** A section with a diagram and code shows whichever one stepped last. When both step on the same word, the player switches to the one that wasn't showing, so a section that always steps both on the same words alternates between them; give each visual its own trigger words where you want the viewer to see a particular change. A visual stays at least about a second before the next switch. Viewers can tap the visual or the Diagram/Code switch to pick one; their choice holds until the narration next switches on its own, or the section changes.
 - **Landscape shows both side by side.**
-- **No transcript, only a caption**: the sentence being spoken, cut into one or two lines, with the current word lit. The CC button hides it.
+- **A caption, as on desktop**: the sentence being spoken, cut into one or two lines, with the current word lit. The CC button hides it.
 - **Playback starts from a tap** (iOS needs a user gesture). Previous and next keep playing.
 - **The review guide is a bottom sheet**, behind the top bar's diff button when the chapter has one ([`docs/review-guides.md`](docs/review-guides.md)).
 

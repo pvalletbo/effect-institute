@@ -252,49 +252,40 @@ export function ChapterProgress({
 				aria-valuenow={activeIndex + fraction}
 			>
 				{Array.from({ length: total }, (_, index) => {
-					const done = completed.has(index)
 					const current = index === activeIndex
-					const bar = (
-						<div
-							className={cn(
-								"relative h-[3px] w-full overflow-hidden",
-								current ? "bg-white/25" : "bg-white/12",
-								onSelectSection && "group-hover:bg-white/35",
-							)}
-						>
-							{/* On the lesson's timeline everything before the playhead is played; otherwise finished sections are lit */}
-							{lesson ? (
-								index < activeIndex ? (
-									<div className="absolute inset-0 bg-white/70" />
-								) : null
-							) : done ? (
-								<div className="absolute inset-0 bg-[var(--color-success-mid)]" />
-							) : null}
-							{current ? (
-								<div
-									className="absolute inset-0 bg-white origin-left"
-									style={{ transform: `scaleX(${fraction})` }}
-									data-phone-progress-fill={fraction.toFixed(3)}
-								/>
-							) : null}
-						</div>
-					)
-					const style = weights ? { flexGrow: weights[index], flexBasis: 0 } : undefined
-					return onSelectSection ? (
-						<button
+					// On the lesson's timeline everything before the playhead is played; otherwise finished sections are lit
+					const filled = lesson ? (index < activeIndex ? "played" : null) : completed.has(index) ? "done" : null
+					return (
+						<ProgressSegment
 							key={index}
-							type="button"
-							className="group flex-1 min-w-0 h-full flex items-center"
-							style={style}
-							onClick={() => onSelectSection(index)}
-							aria-label={`Section ${index + 1} of ${total}`}
+							label={`Section ${index + 1} of ${total}`}
+							weight={weights?.[index]}
+							onSelect={onSelectSection && (() => onSelectSection(index))}
 						>
-							{bar}
-						</button>
-					) : (
-						<div key={index} className="flex-1 min-w-0" style={style}>
-							{bar}
-						</div>
+							<div
+								className={cn(
+									"relative h-[3px] w-full overflow-hidden",
+									current ? "bg-white/25" : "bg-white/12",
+									onSelectSection && "group-hover:bg-white/35",
+								)}
+							>
+								{filled ? (
+									<div
+										className={cn(
+											"absolute inset-0",
+											filled === "played" ? "bg-white/70" : "bg-[var(--color-success-mid)]",
+										)}
+									/>
+								) : null}
+								{current ? (
+									<div
+										className="absolute inset-0 bg-white origin-left"
+										style={{ transform: `scaleX(${fraction})` }}
+										data-phone-progress-fill={fraction.toFixed(3)}
+									/>
+								) : null}
+							</div>
+						</ProgressSegment>
 					)
 				})}
 			</div>
@@ -310,6 +301,37 @@ export function ChapterProgress({
 					</span>
 				</div>
 			) : null}
+		</div>
+	)
+}
+
+/** One section's share of the progress bar: a button to the section when it can be selected */
+function ProgressSegment({
+	label,
+	weight,
+	onSelect,
+	children,
+}: {
+	label: string
+	/** Its length relative to the others (default: equal shares) */
+	weight: number | undefined
+	onSelect: (() => void) | undefined
+	children: ReactNode
+}) {
+	const style = weight === undefined ? undefined : { flexGrow: weight, flexBasis: 0 }
+	return onSelect ? (
+		<button
+			type="button"
+			className="group flex-1 min-w-0 h-full flex items-center"
+			style={style}
+			onClick={onSelect}
+			aria-label={label}
+		>
+			{children}
+		</button>
+	) : (
+		<div className="flex-1 min-w-0" style={style}>
+			{children}
 		</div>
 	)
 }

@@ -86,7 +86,7 @@ It fetches the pull request's changed files with the GitHub CLI (`gh`, signed in
 
 ## In the player
 
-On desktop, each section lists its files under its transcript; a file opens its link in a new tab. The title bar's diff button shows the **review guide** over the narration column: the files in suggested order with their notes and links, and the sections that cover each one (`§2`), which jump to that section. Files the active section talks about are marked. The guide also opens by itself when the last section finishes, and Escape closes it.
+On desktop, each section lists its files under its diagram (under its code when it has no diagram); a file opens its link in a new tab. The title bar's diff button shows the **review guide** in a panel over the left of the stage: the files in suggested order with their notes and links, and the sections that cover each one (`§2`), which jump to that section. Files the active section talks about are marked. The guide also opens by itself when the last section finishes, and Escape closes it.
 
 On phones there's no transcript, so the top bar's diff button opens a bottom sheet instead: the current section's files under "This section", then the guide. Opening it pauses the narration, and closing it (the X, a tap above it, or a swipe down on its header) doesn't resume. It also opens by itself when the last section finishes. The sheet is `src/components/chapters/phone/PhoneReviewSheet.tsx`.
 

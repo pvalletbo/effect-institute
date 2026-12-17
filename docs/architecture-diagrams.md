@@ -49,7 +49,7 @@ Hidden elements keep their space, so edges go around those as well.
 
 ## Narrow containers
 
-A diagram is written for the wide panel beside the narration. Scaled into a portrait box, such as the phone player or the desktop's right panel on a narrow window, a long row gets too small to read. So the diagram measures its container and, when it has to, lays the same view out again with **rows turned into columns**:
+A diagram is written for the wide side of the player's stage. Scaled into a portrait box, such as the phone player, or the desktop stage beside long code on a narrow window, a long row gets too small to read. So the diagram measures its container and, when it has to, lays the same view out again with **rows turned into columns**:
 
 - **Level 1** turns the outermost rows into columns. A column standing directly in a turned row (things stacked beside the flow, like two clients feeding one service) turns into a row, so it stays beside the flow. Framed groups keep their own arrangement until their level comes.
 - **Level 2** also turns the rows inside those, and so on, one level of rows at a time.
@@ -82,8 +82,8 @@ Use `keep` for a row whose left-to-right order is the point, such as a timeline,
 
 `ArchitectureDiagram` is always as wide as its container. Its root asks for `height: 100%`, which only takes effect when the container's height is definite:
 
-- **Flow:** in a container whose height comes from its content (beside the narration, above the code), the drawing is as tall as its aspect ratio makes it, at most `min(44vh, 420px)`, with the legend under it. This is the desktop look.
-- **Fill:** in a container of definite height (the phone player's stage), the component is exactly the container's height, and the drawing fills what the legend leaves, scaled to fit and centered. The vh cap doesn't apply.
+- **Flow:** in a container whose height comes from its content, the drawing is as tall as its aspect ratio makes it, at most `min(44vh, 420px)`, with the legend under it.
+- **Fill:** in a container of definite height (the player's stage, on desktop and phones), the component is exactly the container's height, and the drawing fills what the legend leaves, scaled to fit and centered. The vh cap doesn't apply.
 
 It tells the two apart by comparing its root's height with its content's, and measures the space with a ResizeObserver: the container's width, and either the cap or the height it fills. The arrangement is chosen from that space. Window size and breakpoints play no part, except through the `44vh` cap in flow mode.
 
